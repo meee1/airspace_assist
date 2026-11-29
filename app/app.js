@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1795983997817;
+const APP_BUILT=1795986295666;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -1637,7 +1637,7 @@ function wxBox(a){ const el=$('adWx'), M=NTN&&NTN.met&&NTN.met[a.i], AQ=NTN&&NTN
   h=atisHtml(AT)+h;   // the ATIS first: it's what you'll be flying with
   if(AH) h=`<div class="nt"><div class="h"><b>ATIS ${esc(AH.l||'')}</b> heard ${hhmmZ(AH.heard||AH.t)} (transcribed: check it)</div><div class="wxd">${ATIS_FK.filter(([k])=>k!=='info'&&AH.f[k]!=null&&AH.f[k]!=='').map(([k,l])=>`${l} <b>${esc(String(AH.f[k]))}</b>`).join(' · ')}</div></div>`+h;
   if(AQ) h+=`<div class="nt"><div class="h"><b>Area QNH</b> (briefing)</div><div class="wxd">${AQ.map(q=>esc(aqTxt(q))).join('<br>')}</div></div>`;
-  el.innerHTML=`<summary>Weather ${esc(a.i)}${AT?' · ATIS '+esc(AT.info):''}${d&&d.spd!=null?' · '+(d.vrb?'VRB':String(d.dir).padStart(3,'0'))+'/'+d.spd+(d.gust?'G'+d.gust:'')+(d.qnh?' · Q'+d.qnh:''):''} <small>(NAIPS briefing, trial)</small></summary>`+h; el.open=was; }
+  el.innerHTML=`<summary>Weather ${esc(a.i)}${AT?' · ATIS '+esc(AT.info):''}${d&&d.spd!=null?' · '+(d.vrb?'VRB':String(d.dir).padStart(3,'0'))+'/'+d.spd+(d.gust?'G'+d.gust:'')+(d.qnh?' · Q'+d.qnh:''):''} <small>(NAIPS briefing)</small></summary>`+h; el.open=was; }
 function goTarget(){ // the Go to point (flight plan waypoints set it too) and its aerodrome: the point itself, or the nearest within 10 NM
   if(!GO||!st.pos) return null;
   let ad=GO.k==='AD'? DATA.ap.find(x=>x.i===GO.c) : null, dA=0;
