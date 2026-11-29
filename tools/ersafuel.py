@@ -1,0 +1,74 @@
+"""Fuel at each aerodrome, from the ERSA -> tools/fuel.json (put into app.js by assemble.py at /*__FUEL__*/null).
+
+    python3 tools/ersafuel.py [data/aip/txt/ersa_rds_index_<cycle>.txt] [app/ersa/<cycle>/index.json]
+
+Each aerodrome's FAC entry is cut from the ERSA text (pdftotext -layout, the stored Linux copy in data/aip/txt) using the
+FAC sheet page index (tools/facsplit.py) and the entry's own state/UTC/ICAO line to the next entry's. Fuel is listed under
+HANDLING SERVICES AND FACILITIES (older ERSAs: FUEL). Output {cycle, n, items: {ICAO: {f: ['JET A1', 'AVGAS', 'AVGAS UL91',
+'MOGAS'], no: [types the text says are not available], h24: bool, txt: the section's fuel-related text}}}. Types are only what
+the text names; an entry that names no fuel is left out (the app says "ERSA lists no fuel", not "no fuel").
+"""
+import io, json, os, re, sys, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from facsplit import ICAOL
+
+HEAD = re.compile(r'^[A-Z][A-Z /&,()-]{3,}$')
+TYPES = [('JET A1', re.compile(r'\bJET\s*A-?1\b|\bJETA1\b|\bAVTUR\b', re.I)),
+         ('AVGAS UL91', re.compile(r'\bAVPULP\b|\bUL\s?91\b|\bunleaded\b', re.I)),
+         ('AVGAS', re.compile(r'\bAVGAS\b|\b100\s?LL\b', re.I)),
+         ('MOGAS', re.compile(r'\bMOGAS\b', re.I))]
+FUELY = re.compile(r'\b(FUEL|JET\s*A-?1|AVGAS|AVPULP|UL91|MOGAS|AVTUR|BOWSER|REFUEL)', re.I)
+# a type the text says is not available ("JET A1 not AVBL", "AVGAS U/S") doesn't count, and is kept as a 'no' (26 Nov 2026: YMNG, YNTM)
+NEG = re.compile(r'(JET\s*A-?1|AVGAS(?:\s*100\s?LL)?|MOGAS|AVPULP|UL\s?91)(?:\s+fuel)?\s+(?:is\s+)?(?:not\s+AVBL|not\s+available|unavailable|U/S|NIL)\b', re.I)
+
+def entry(pages, icao, a, b):
+    L = '\n'.join(pages[a - 1:b + 1]).split('\n')
+    s = next((i for i, l in enumerate(L) if (m := ICAOL.search(l)) and m.group('i') == icao), None)
+    if s is None: return []
+    e = next((i for i in range(s + 1, len(L)) if (m := ICAOL.search(L[i])) and m.group('i') != icao), len(L))
+    return L[s:e]
+
+def section(L, names):
+    out, on = [], False
+    for l in L:
+        if HEAD.match(l.rstrip()): on = l.strip() in names; continue
+        if on and l.strip(): out.append(l.strip())
+    return out
+
+def build(txt, idxp):
+    pages = io.open(txt, encoding='utf-8', errors='replace').read().split('\f')
+    idx = json.load(open(idxp)); items = {}
+    for icao, (a, b) in idx.items():
+        sec = section(entry(pages, icao, a, b), ('HANDLING SERVICES AND FACILITIES', 'FUEL', 'FUEL AND OIL'))
+        if not sec: continue
+        # paragraphs: a line that starts a new supplier/sentence block joins the previous; keep the paragraphs that talk about fuel
+        paras, cur = [], ''
+        for l in sec:
+            if cur and (re.match(r"^[A-Z][\w&/ .'-]{1,40}:", l) or cur.endswith('.') and re.match(r'^[A-Z]', l)): paras.append(cur); cur = l
+            else: cur = (cur + ' ' + l).strip()
+        if cur: paras.append(cur)
+        fp = [p for p in paras if FUELY.search(p)]
+        if not fp: continue
+        t = ' '.join(fp).replace('�', '"')
+        neg = [n for n, r in TYPES if any(r.search(m.group(1)) for m in NEG.finditer(t))]
+        tp = NEG.sub(' ', t)
+        f = [n for n, r in TYPES if r.search(tp)]
+        if 'AVGAS UL91' in f and 'AVGAS' in f and not re.search(r'\bAVGAS\b(?!\s*UL)|\b100\s?LL\b', tp, re.I): f.remove('AVGAS')   # AVPULP only
+        if not f and not re.search(r'\bfuel\b', t, re.I): continue
+        items[icao] = {'f': f, 'h24': bool(re.search(r'\bH24\b', t)), 'txt': t[:700]}
+        if neg: items[icao]['no'] = [n for n in neg if n not in f]
+        if not items[icao].get('no'): items[icao].pop('no', None)
+    return items
+
+if __name__ == '__main__':
+    here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, '..')
+    txt = sys.argv[1] if len(sys.argv) > 1 else max(glob.glob(os.path.join(root, 'data', 'aip', 'txt', 'ersa_rds_index_*.txt')), key=os.path.getmtime)
+    cyc = re.search(r'(\d{2}[A-Z]{3}\d{4})', os.path.basename(txt)).group(1)
+    idxp = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, 'app', 'ersa', cyc, 'index.json')
+    items = build(txt, idxp)
+    out = {'cycle': cyc[:2] + ' ' + cyc[2:5] + ' ' + cyc[5:], 'n': len(items), 'items': items}
+    json.dump(out, open(os.path.join(here, 'fuel.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    from collections import Counter
+    c = Counter(t for v in items.values() for t in v['f'])
+    print(f"{out['cycle']}: fuel listed at {len(items)} aerodromes; {dict(c)}; named fuel but no type: {sum(1 for v in items.values() if not v['f'])}; "
+          f"a type said not available at {sum(1 for v in items.values() if v.get('no'))}")

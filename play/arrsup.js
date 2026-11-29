@@ -4,6 +4,7 @@ const {chromium}=require('playwright'); const {PX9}=require('./px9.js'); const f
 (async()=>{ const b=await chromium.launch(), errs=[], fail=[]; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail.push(m); };
   const ctx=await b.newContext({...PX9,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:'false'},{name:'rc_airacTest',value:'true'},{name:'rc_mapSide',value:'true'}]}]}});
   const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
+  await p.clock.setFixedTime(new Date('2026-11-27T02:00:00Z'));   // 1 pm in Melbourne: Moorabbin Tower open (before 0800 local the card rightly gives the CTAF)
   await p.goto('http://localhost:8811/index.html?sim=YMMB&alt=1500&trk=000&gs=0'); await p.waitForFunction(()=>typeof render==='function'&&st.pos);
   // 9. SUPs
   let r=await p.evaluate(()=>{ render(); const a=DATA.ap.find(x=>x.i==='YMMB'), L=supFor(a), el=$('adSup');

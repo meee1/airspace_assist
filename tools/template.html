@@ -187,11 +187,15 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--f-body);
 .arrdlg .arr-sec{font:700 12px var(--f-label);letter-spacing:.6px;color:var(--dim);text-transform:uppercase;margin:12px 0 4px}
 .arrdlg table{border-collapse:collapse;width:100%} .arrdlg td{padding:4px 6px;border-top:1px solid var(--rule);vertical-align:top;font-size:14px} .arrdlg td.k{white-space:nowrap;font:700 13px var(--f-mono)}
 .arrdlg tr.best td{background:color-mix(in srgb,var(--freq) 14%,transparent)} .arrdlg .fq{font:700 17px var(--f-mono);color:var(--freq)} .arrdlg .w{color:var(--warn)} .arrdlg .a{color:var(--accent)}
+.arrdlg .arrj{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .arrdlg .arrjoin{flex:none;max-width:100%}
 .arrdlg .arr-top{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px} .arrdlg .arr-top b{font-family:var(--f-mono)}
 #airacBody h4{margin:12px 0 4px;font:700 13px var(--f-label);letter-spacing:.5px;text-transform:uppercase;color:var(--dim)} #airacBody ul{margin:0;padding-left:18px} #airacBody li{margin:3px 0;font-size:14px} #airacBody li b{font-family:var(--f-mono)}
 #airacBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--fsPeek,0px) + 12px);z-index:60;display:flex;gap:2px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #airacBar[hidden]{display:none} #airacBar button{background:none;border:0;color:var(--ink);font:600 14px var(--f-body);padding:10px 12px;min-height:44px;text-align:left} #airacBar #airacX{color:var(--dim)}
 #sInbound .arrb{margin-top:4px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:8px;font:600 13px var(--f-body);padding:6px 10px;min-height:36px}
+.fuelleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:var(--dim);margin:4px 0} .fuelleg[hidden]{display:none} .fuelleg b{display:inline-block;min-width:15px;text-align:center;border-radius:4px;color:#fff;font:700 11px var(--f-mono);padding:1px 2px}
+.fuelleg .fj,.adfuel .fj{background:#0e8a6a} .fuelleg .fa,.adfuel .fa{background:#2f62c8} .fuelleg .fm,.adfuel .fm{background:#8a5a12} .fuelleg .btn{min-height:30px;padding:3px 8px;font-size:12px}
+.adfuel{margin:8px 0} .adfuel summary{cursor:pointer;font-weight:600} .adfuel b.fj,.adfuel b.fa,.adfuel b.fm{display:inline-block;border-radius:4px;color:#fff;font:700 11px var(--f-mono);padding:1px 4px;margin-right:3px} .adfuel .tx{font-size:13px;color:var(--dim);margin-top:4px} .adfuel .no{color:var(--warn)}
 .atiscap{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
 .atiscap table{border-collapse:collapse;width:100%;margin:4px 0} .atiscap td{padding:3px 4px;border-top:1px solid var(--rule);vertical-align:top} .atiscap td.k{color:var(--dim);font:600 12px var(--f-label);white-space:nowrap;width:1%} .atiscap .ctl{margin-top:6px}
 .sttlog .rb,.stt .rb{display:inline-block;font:600 11px var(--f-label);letter-spacing:.3px;padding:0 5px;border-radius:5px;margin-left:4px} .rb.ok{color:var(--ok,#2a9d6a);border:1px solid currentColor} .rb.bad{color:var(--warn,#d04a2a);border:1px solid currentColor}
@@ -420,7 +424,7 @@ button.chgo{flex:none;padding:0;border:0;background:none;position:relative;curso
 .mapctl #mapOut,.mapctl #mapIn{padding:8px 10px} .mapctl #mapTraffic,.mapctl #mapUp{padding:8px 8px}
 .mapctl .btn{padding:8px 11px;font-size:14px}
 .mapctl #mapUp{font-size:12px}
-.mapctl .brk{flex-basis:100%;height:0} .mapctl #mapCtaf,.mapctl #mapTer,.mapctl #mapSat,.mapctl #mapChart,.mapctl #mapLead,.mapctl #mapLog,.mapctl #mapWire,.mapctl #mapCoast,.mapctl #mapRadar,.mapctl #mapMeas,.mapctl #mapRange,.mapctl #mapWx,.mapctl #mapSide{font-size:11px;flex:1 1 0;min-width:58px;padding:6px 3px 5px;flex-direction:column;gap:3px;justify-content:center}   /* the layer row: icon over label */
+.mapctl .brk{flex-basis:100%;height:0} .mapctl #mapCtaf,.mapctl #mapTer,.mapctl #mapSat,.mapctl #mapChart,.mapctl #mapLead,.mapctl #mapLog,.mapctl #mapWire,.mapctl #mapCoast,.mapctl #mapFuel,.mapctl #mapRadar,.mapctl #mapMeas,.mapctl #mapRange,.mapctl #mapWx,.mapctl #mapSide{font-size:11px;flex:1 1 0;min-width:58px;padding:6px 3px 5px;flex-direction:column;gap:3px;justify-content:center}   /* the layer row: icon over label */
 .ctafleg{font:600 11px var(--f-mono);color:var(--ink)}
 .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;opacity:.85}
 .mapctl #mapRng{min-width:52px;text-align:center}
@@ -718,6 +722,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <button class="btn" id="mapChart" aria-pressed="false" title="VTC/VNC chart underlay (import the Airservices PDFs once below)">Charts</button>
         <button class="btn" id="mapLead" aria-pressed="true" title="Lead line: 10 NM ahead of your arrow, a cross line every NM">Lead</button>
         <button class="btn" id="mapWire" aria-pressed="false" title="Power lines: Geoscience Australia transmission lines (66 kV and up; local distribution lines are not included)">Wires</button>
+        <button class="btn" id="mapFuel" aria-pressed="false" title="Fuel: aerodromes where ERSA lists fuel. J = Jet A1, A = AVGAS (or unleaded AVGAS), M = MOGAS. From the ERSA's handling services; check the FAC entry, hours and payment before you rely on it">Fuel</button>
         <button class="btn" id="mapCoast" aria-pressed="false" title="Coastline: Geoscience Australia 1:100,000 coast and islands (CC BY 4.0), the same data as coast legs. Stored on the device, so it works offline">Coast</button>
         <button class="btn" id="mapRadar" aria-pressed="false" title="Rain radar from RainViewer, the latest image (10-minute steps, online only)">Radar</button>
         <button class="btn" id="mapMeas" aria-pressed="false" title="Measure: tap points on the map (aerodromes and waypoints snap) for distance, magnetic bearing and time at your groundspeed">Measure</button>
@@ -741,6 +746,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
           <div class="hint">The Melbourne VNC and VTC (both panels) come with the app: they download in the background the first time you open it with signal (about 12 MB) and are then stored for offline use. The VTC is drawn above the VNC. To use a newer edition before the app is updated, import the Airservices PDF here; it is rendered on this device and used instead. The airspace and frequencies drawn on top come from the AIP data, not the chart.</div>
         </div>
       </details>
+    <div class="fuelleg" id="fuelLeg" hidden><b class="fj">J</b> Jet A1 <b class="fa">A</b> AVGAS <b class="fm">M</b> MOGAS · <span id="fuelLegSrc"></span> <button type="button" class="btn" id="fuelJetOnly" aria-pressed="false">Jet A1 only</button></div>
       <div class="legend" id="mapLeg" title="Tap an item to show or hide it on the map"><span id="wxLeg" hidden title="Weather from your NAIPS briefing: METAR now, TAF at your ETA for plan aerodromes"><i class="wxr" style="border-color:#2e9d4a"></i>VFR <i class="wxr" style="border-color:#2f6fd0"></i>MVFR <i class="wxr" style="border-color:#c8202f"></i>IFR <i class="wxr" style="border-color:#9b2fb8"></i>LIFR <span id="wxLegT"></span></span><span id="logLeg" hidden title="Log track colour by altitude"><i class="rbramp" style="background:linear-gradient(90deg,hsl(230,85%,45%),hsl(172,85%,45%),hsl(115,85%,42%),hsl(57,85%,42%),hsl(0,85%,42%))"></i>Log SFC→6000 ft</span><span data-leg="C"><i class="sw c-C"></i>C</span><span data-leg="D"><i class="sw c-D dash"></i>D / CTR</span><span data-leg="E"><i class="sw c-E"></i>E</span><span data-leg="R"><i class="sw c-R"></i>R</span><span data-leg="Q"><i class="sw c-Q dash"></i>Danger</span><span data-leg="FIA"><i class="sw c-FIA dot"></i>Area freq boundary</span><span data-leg="VFR"><i class="dotc" style="background:var(--wp);border-radius:1px;transform:rotate(45deg);width:8px;height:8px"></i>VFR waypoint · tap for options</span><span data-leg="VOR" title="Navaids: NDB, VOR, DME, VOR/DME and TACAN beacons (hidden unless turned on here)"><svg width="30" height="12" viewBox="-7 -6 30 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="-6" y="-5.2" width="12" height="10.4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="16" cy="0" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="1.5 2"/><circle cx="16" cy="0" r="1.5" fill="currentColor"/></svg>Navaids</span><span id="terLeg" data-leg="TER" hidden><i class="sw" style="border-color:var(--warn);border-top-width:6px"></i>Terrain at/above you <i class="sw" style="border-color:var(--accent);border-top-width:6px"></i>within 500 ft<span id="terRbLeg" hidden style="white-space:nowrap"> · <i class="rbramp"></i>SFC→7000 ft</span></span></div>
     </div>
   </section>
@@ -841,6 +847,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
       <div class="rwlist" id="rwList"></div>
     </div>
     <div class="stack" id="ctafRow"></div>
+    <details class="adfuel" id="adFuel" hidden></details>
     <details class="notams wx" id="adWx" hidden></details>
     <details class="notams" id="adNotam" hidden></details>
     <details class="notams sup" id="adSup" hidden></details>
@@ -1006,7 +1013,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
     <div class="pc-in"><label>Altitude ft <input id="pcAlt" type="number" inputmode="numeric" step="100" min="0"></label><label><span id="pcGsLbl">GS kt</span> <input id="pcGs" type="number" inputmode="numeric" step="5" min="20"></label><label title="Wind for the times, headings and fuel. Entered: one wind for the whole route, read from the grid point wind chart. Nearest TAF: each leg takes the surface wind forecast for the closest aerodrome with a TAF in the loaded NAIPS briefing, at the time you'd be there">Wind <select id="pcWsrc"><option value="none">none</option><option value="set">entered</option><option value="taf">nearest TAF</option></select></label><label id="pcWdirL" hidden>From °T <input id="pcWdir" type="number" inputmode="numeric" step="10" min="0" max="360" placeholder="240"></label><label id="pcWktL" hidden>kt <input id="pcWkt" type="number" inputmode="numeric" step="5" min="0" max="99" placeholder="15"></label><label>Departure (local) <input id="pcDep" type="time"></label><label>Burn L/h <input id="pcBurn" type="number" inputmode="decimal" step="1" min="0" placeholder="e.g. 100"></label><label>Fuel L <input id="pcFuel" type="number" inputmode="decimal" step="1" min="0" placeholder="on board"></label><label title="Final reserve in minutes. Empty: CASA Part 91 MOS 19.02 by category and day/night (helicopter 20/30, aeroplane 30/45)">Reserve min <input id="pcRes" type="number" inputmode="numeric" step="5" min="0" max="180" placeholder="CASA"></label><label title="Outside air temperature for the hover performance check where there is no TAF or METAR temperature">OAT °C <input id="pcOat" type="number" inputmode="numeric" step="1" min="-40" max="55" placeholder="TAF"></label><button class="btn" id="pcRun">Check</button></div>
     <div class="vnote" id="pcStat"></div>
     <div id="pcOut"></div>
-    <div class="ctl"><button class="btn" id="pcCopy">Copy text</button><button class="btn" id="pcPrint">Print / PDF</button></div>
+    <div class="ctl"><button class="btn" id="pcCopy">Copy text</button><button class="btn" id="pcPrint">Print / PDF</button><button class="btn" id="pcPlog" title="A printable nav log: legs, tracks, headings, times, fuel, frequencies and LSALT, with blank columns for your actual times and a QR code back to the plan">Nav log</button></div>
   </dialog>
 
   <dialog class="opts sosdlg" id="sosDlg" aria-labelledby="sosTitle">
@@ -1403,8 +1410,8 @@ function parseGPX(xml){
   if(!nodes.length) throw new Error('No route, waypoints or track found in that GPX file.');
   let pts=nodes.map((n,k)=>{ const la=parseFloat(n.getAttribute('lat')), lo=parseFloat(n.getAttribute('lon'));
     const nm=(n.getElementsByTagName('name')[0]?.textContent||'').trim(), ds=(n.getElementsByTagName('desc')[0]?.textContent||'').trim();
-    const cm=(n.getElementsByTagName('cmt')[0]?.textContent||'').trim(), al=/^(?:ALT (\d{1,5}))?\s*(LAND|NOLAND)?$/.exec(cm);   // leg altitude and Land mark saved by this app
-    return {n:nm||('WP'+(k+1)), la, lo, gd:ds, ...(al&&al[1]&&k?{alt:+al[1]}:{}), ...(al&&al[2]?{land:al[2]==='LAND'}:{})}; }).filter(p=>isFinite(p.la)&&isFinite(p.lo));
+    const cm=(n.getElementsByTagName('cmt')[0]?.textContent||'').trim(), al=/^(?:ALT (\d{1,5}))?\s*(LAND|NOLAND)?\s*(REFUEL)?$/.exec(cm);   // leg altitude and Land mark saved by this app
+    return {n:nm||('WP'+(k+1)), la, lo, gd:ds, ...(al&&al[1]&&k?{alt:+al[1]}:{}), ...(al&&al[2]?{land:al[2]==='LAND'}:{}), ...(al&&al[3]?{refuel:true,land:true}:{})}; }).filter(p=>isFinite(p.la)&&isFinite(p.lo));
   if(!pts.length) throw new Error('No usable coordinates in that GPX file.');
   if(kind==='track' && pts.length>60){ const step=Math.ceil(pts.length/60); pts=pts.filter((p,k)=>k%step===0||k===pts.length-1); }
   // label from the AIP where the name or position matches
@@ -1422,7 +1429,7 @@ let PLANS=ls.get('plans',[]); if(!Array.isArray(PLANS)) PLANS=[];
 const fplRoute=pts=>pts.filter(p=>!p.cg).map(p=>p.c||p.n||'WP').join(' → ');   // a coast leg's turn points aren't part of the route's name
 const fplDist=pts=>{ let D=0; for(let k=1;k<pts.length;k++) D+=distBrg(pts[k-1].la,pts[k-1].lo,pts[k].la,pts[k].lo)[0]; return D; };
 const fplPts=pts=>JSON.parse(JSON.stringify(pts.map(p=>{ const q={...p}; delete q.seq; return q; })));   // a copy without run-time state
-const fplSame=(a,b)=>a.length===b.length&&a.every((p,k)=>Math.abs(p.la-b[k].la)<1e-6&&Math.abs(p.lo-b[k].lo)<1e-6&&(p.alt??null)===(b[k].alt??null)&&!!p.land===!!b[k].land);
+const fplSame=(a,b)=>a.length===b.length&&a.every((p,k)=>Math.abs(p.la-b[k].la)<1e-6&&Math.abs(p.lo-b[k].lo)<1e-6&&(p.alt??null)===(b[k].alt??null)&&!!p.land===!!b[k].land&&!!p.refuel===!!b[k].refuel);
 function fplSaveCur(name){ if(!FP||FP.pts.length<2) return 'Build or import a plan with at least two points first.';
   name=(name||'').trim().slice(0,40)||FP.name||fplRoute([FP.pts[0],FP.pts[FP.pts.length-1]]);
   const old=PLANS.find(x=>x.name.toLowerCase()===name.toLowerCase());
@@ -2590,7 +2597,7 @@ function renderFP(h,varE){
   drawProf();
   // not while you're typing in it: the keyboard opening resizes the page, which re-renders
   if(!($('fpLegs').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')){ const html=P_.map((p,k)=>{ const leg=k>0?distBrg(P_[k-1].la,P_[k-1].lo,p.la,p.lo):null; const lp=PROF&&PROF.legs?PROF.legs[k]:null;
-    return `<li class="${k<i?'done':k===i?'on':''}${p.cg&&k!==i?' cgh':''}" data-k="${k}"><span class="n">${k+1}</span><span class="w"><b>${esc(p.c||p.n)}</b>${fpAd(p)&&fpLand(k)?' <i class="landt">LAND</i>':''}${p.via==='coast'?` <i class="cstt" title="Coast leg: ${p.coff||COAST.off} ft off the shore, hops up to ${p.cgap??COAST.gap} NM">COAST</i>`:''} <span>${esc(p.desc||(p.c?'':''))}</span></span><span class="m">${leg?fmt3(leg[1]-varE)+'°':''}</span><span class="m">${leg?leg[0].toFixed(1)+' NM':''}</span><span class="m alt ${lp?'k-'+lp.kind:''}" title="Suggested VFR altitude for this leg">${legAltTxt(lp)}</span><span class="ed">${k?`<input class="altin${p.alt!=null?' set':''}" data-k="${k}" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="${p.alt!=null?p.alt:''}" placeholder="${lp&&lp.set?(lp.sug!=null?lp.sug:''):(lp&&lp.alt!=null?lp.alt:'alt')}" title="Altitude for the leg to ${esc(p.c||p.n)} (ft AMSL, or A045 / FL095). Empty = the suggestion" aria-label="Altitude for the leg to ${esc(p.c||p.n)}">`:''}<button class="btn" data-a="up" aria-label="Move ${esc(p.c||p.n)} up"${k?'':' disabled'}>▲</button><button class="btn" data-a="dn" aria-label="Move ${esc(p.c||p.n)} down"${k<P_.length-1?'':' disabled'}>▼</button>${fpAd(p)?`<button class="btn landb${fpLand(k)?' on':''}" data-a="land" aria-pressed="${fpLand(k)}" title="Landing here: the 10 NM reminder is an inbound call (otherwise a transit call)">Land</button>`:''}${k&&!p.cg?`<button class="btn cst${p.via==='coast'?' on':''}" data-a="cst" aria-pressed="${p.via==='coast'}" title="The leg to ${esc(p.c||p.n)}: direct, or along the coast (${COAST.off} ft off the shore, hops up to ${COAST.gap} NM)" aria-label="Coast leg to ${esc(p.c||p.n)}">≈</button>`:''}<button class="btn${FP_REPL===k?' on':''}" data-a="rep" aria-label="Replace ${esc(p.c||p.n)}" aria-pressed="${FP_REPL===k}" title="Replace with a point from the Add box">⇄</button><button class="btn" data-a="del" aria-label="Delete ${esc(p.c||p.n)}">✕</button></span></li>`; }).join('');
+    return `<li class="${k<i?'done':k===i?'on':''}${p.cg&&k!==i?' cgh':''}" data-k="${k}"><span class="n">${k+1}</span><span class="w"><b>${esc(p.c||p.n)}</b>${fpAd(p)&&fpLand(k)?' <i class="landt">LAND</i>':''}${fpRefuel(k)?' <i class="landt">REFUEL</i>':''}${p.via==='coast'?` <i class="cstt" title="Coast leg: ${p.coff||COAST.off} ft off the shore, hops up to ${p.cgap??COAST.gap} NM">COAST</i>`:''} <span>${esc(p.desc||(p.c?'':''))}</span></span><span class="m">${leg?fmt3(leg[1]-varE)+'°':''}</span><span class="m">${leg?leg[0].toFixed(1)+' NM':''}</span><span class="m alt ${lp?'k-'+lp.kind:''}" title="Suggested VFR altitude for this leg">${legAltTxt(lp)}</span><span class="ed">${k?`<input class="altin${p.alt!=null?' set':''}" data-k="${k}" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="${p.alt!=null?p.alt:''}" placeholder="${lp&&lp.set?(lp.sug!=null?lp.sug:''):(lp&&lp.alt!=null?lp.alt:'alt')}" title="Altitude for the leg to ${esc(p.c||p.n)} (ft AMSL, or A045 / FL095). Empty = the suggestion" aria-label="Altitude for the leg to ${esc(p.c||p.n)}">`:''}<button class="btn" data-a="up" aria-label="Move ${esc(p.c||p.n)} up"${k?'':' disabled'}>▲</button><button class="btn" data-a="dn" aria-label="Move ${esc(p.c||p.n)} down"${k<P_.length-1?'':' disabled'}>▼</button>${fpAd(p)?`<button class="btn landb${fpLand(k)?' on':''}" data-a="land" aria-pressed="${fpLand(k)}" title="Landing here: the 10 NM reminder is an inbound call (otherwise a transit call)">Land</button>`:''}${fpAd(p)&&k&&k<P_.length-1?`<button class="btn landb${fpRefuel(k)?' on':''}" data-a="refuel" aria-pressed="${fpRefuel(k)}" title="Refuel stop: you land and refuel here. Plan check, weight and balance and hover performance start again with full fuel after it">Fuel</button>`:''}${k&&!p.cg?`<button class="btn cst${p.via==='coast'?' on':''}" data-a="cst" aria-pressed="${p.via==='coast'}" title="The leg to ${esc(p.c||p.n)}: direct, or along the coast (${COAST.off} ft off the shore, hops up to ${COAST.gap} NM)" aria-label="Coast leg to ${esc(p.c||p.n)}">≈</button>`:''}<button class="btn${FP_REPL===k?' on':''}" data-a="rep" aria-label="Replace ${esc(p.c||p.n)}" aria-pressed="${FP_REPL===k}" title="Replace with a point from the Add box">⇄</button><button class="btn" data-a="del" aria-label="Delete ${esc(p.c||p.n)}">✕</button></span></li>`; }).join('');
     if(renderFP.legs!==html||!$('fpLegs').firstChild){ renderFP.legs=html; $('fpLegs').innerHTML=html; } }   // unchanged: leave the DOM alone
   if(FP_REPL!=null&&!P_[FP_REPL]) FP_REPL=null;
   { const r=FP_REPL!=null&&FP_EDIT? P_[FP_REPL] : null; $('fpAddLbl').textContent=r?'Replace':'Add'; $('fpAddAt').hidden=!!r;
@@ -3255,7 +3262,7 @@ let FS_TAB=fsTab();   // tablet landscape (a 10" Android tab can be ~850 CSS px 
 function fsMove(el,to){ if(!el) return; if(!FS.marks.has(el)){ const m=document.createComment('fs'); el.before(m); FS.marks.set(el,m); } if(el.parentNode!==to) to.append(el); }
 function fsBack(el){ if(!el) return; const m=FS.marks.get(el); if(m){ m.replaceWith(el); FS.marks.delete(el); } }
 const FS_HUD_R=['gpsTile','sAltBox','sHdgBox','sGsBox','sClsBox'], FS_HUD_L=['sCtafBox','sAreaBox','gCtafBox','gAreaBox','sNav'], FS_HUD_A=['sTraffic','sWires','sClrReq','sInbound','sClr','sInSua','sNxCls','sAhead','sLastRow','sFuel','sSar','sChk','sStt'], FS_HUD_T=['sTapeA'], FS_HUD=FS_HUD_L.concat(FS_HUD_R,FS_HUD_A,FS_HUD_T);
-const FS_LAY=['mapCtaf','mapTer','mapSat','mapChart','mapWire','mapCoast','mapRadar','mapLead','mapRange','mapMeas','mapLog','mapWx','mapSide'];
+const FS_LAY=['mapCtaf','mapTer','mapSat','mapChart','mapWire','mapCoast','mapFuel','mapRadar','mapLead','mapRange','mapMeas','mapLog','mapWx','mapSide'];
 const FS_TABS=[['Aerodrome','adCard'],['Radio calls','calls'],['Flight plan','fpBox'],['Go to','goBox'],['Legend','fsLayers'],['NOTAMs','ntSet'],['Nearby','fsNear'],['More','moreCtl']];
 const FS_NEAR=document.querySelector('.wrap>.sec-h'); if(FS_NEAR) FS_NEAR.id='fsNear';
 function fsSecs(){ return [$('effBanner'),$('adCard'),$('colA'),$('ntSet'),FS_NEAR,$('list'),$('moreCtl'),$('foot')].filter(Boolean); }
@@ -3263,7 +3270,7 @@ function fsApply(){ try{ if(!$('mapMenu').hidden) mmPlace(); }catch(e){}   // an
   const want=FS.on&&!$('mapSec').hidden, tab=want&&FS_TAB, hud=want&&!tab&&!FS.bar;
   document.body.classList.toggle('fsm',want); document.body.classList.toggle('fsm-tab',tab); document.body.classList.toggle('fsm-bar',want&&!tab&&FS.bar);
   $('fsBtn').textContent= FS.on? '⤡' : '⤢'; $('fsBtn').title= FS.on? 'Exit the full-screen map (classic page)' : 'Full-screen map';
-  if(want){ for(const id of FS_LAY) fsMove($(id),$('layPop')); for(const id of ['ctafLeg','mapLeg','chartBox']) fsMove($(id),$('fsLayers'));
+  if(want){ for(const id of FS_LAY) fsMove($(id),$('layPop')); for(const id of ['ctafLeg','fuelLeg','mapLeg','chartBox']) fsMove($(id),$('fsLayers'));
     for(const el of fsSecs()) fsMove(el,$('fsBody')); }
   else { for(const el of [...FS.marks.keys()]) if(!FS_HUD.includes(el.id)) fsBack(el); layPopShow(false); }
   if(hud){ for(const id of FS_HUD_L) fsMove($(id),$('hudL')); for(const id of FS_HUD_R) fsMove($(id),$('hudR')); for(const id of FS_HUD_A) fsMove($(id),$('hudA')); for(const id of FS_HUD_T) fsMove($(id),$('hudT')); }
@@ -3338,6 +3345,8 @@ function sqkOf(a){ if(!a||!(a.x||[]).some(x=>x[0]==='TWR')) return null;
   return {code:'3000', src:'AIP ENR 1.6 7.1.4: class C/D, unless ATC assigns one'}; }
 // are you landing at this aerodrome? the plan's last point, or a plan point marked Land; with no plan, the Go to aerodrome
 function fpLand(k){ const p=FP&&FP.pts[k]; return !!p&&(p.land!=null? p.land : k===FP.pts.length-1); }
+// a refuel stop (30 Nov 2026, Michael: "refuel stops in the plan"): a plan aerodrome you land at and refuel, not the departure or the end
+function fpRefuel(k){ const p=FP&&FP.pts[k]; return !!p&&!!p.refuel&&k>0&&k<FP.pts.length-1&&fpLand(k); }
 function adStop(a){ if(!a) return false;
   if(FP&&FP.pts.length>1){ if(FP.dct&&goLandsAt(a)) return true;   // direct-to an aerodrome (or one of its reporting points) during a plan: a diversion, so you land there
     const at=p=>(p.c||'').toUpperCase()===a.i||distBrg(p.la,p.lo,a.la,a.lo)[0]<0.5; return FP.pts.some((p,k)=>at(p)&&fpLand(k)); }
@@ -4702,6 +4711,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
       if(r){ wxN++; if(et) wxEt++; g.lineWidth=3.5; g.strokeStyle=WX_COL[r.c]; g.beginPath(); g.arc(x,y,rd+4.5,0,2*Math.PI); g.stroke();
         if(r.tmp){ g.lineWidth=2; g.setLineDash([3,2.5]); g.strokeStyle=WX_COL[r.tmp]; g.beginPath(); g.arc(x,y,rd+8.5,0,2*Math.PI); g.stroke(); g.setLineDash([]); } } }
     g.beginPath(); g.arc(x,y,rd,0,2*Math.PI); g.fillStyle=sel?C.acc:C.ink; g.lineWidth=1.5; g.strokeStyle=C.bg; g.stroke(); g.fill();
+    if(FLY.on&&FDB){ const F=FDB.items[ad.i]; if(F&&F.f.length&&(!FLY.jet||F.f.includes('JET A1'))) fuelBadges(g,F,x,y,rd); }
     if(sel||MAP.range<=20){ g.fillStyle=sel?C.acc:C.dim; g.textAlign='left'; g.fillText(ad.i,x+rd+4,y+3);
       if(sel){ const nm=callName(ad.n,ad.i); if(nm&&nm.toUpperCase()!==ad.i){ const f0=g.font, cw=g.measureText(ad.i).width, x0=x+rd+4+cw+5; g.font=f0.replace(/\d+(\.\d+)?px/,'11px'); const tw=g.measureText(nm).width;
           /* the selected aerodrome's name (26 Nov 2026, Michael: "when clicking YOLA, the airport name doesnt show"), on the code's line after it:
@@ -5158,6 +5168,97 @@ function pcLegGroups(R,W){ const out=[]; R.forEach((l,i)=>{ const w=W[i]||{}, [s
   for(const g of out){ g.coast=g.n>1; g.gs= g.ms? g.L/(g.ms/3600e3) : null; }
   return out; }
 const legLab=l=>`${l.from.c||l.from.n||''} → ${l.to.c||l.to.n||''}${l.coast?' (coast)':''}`;
+/* ---------- fuel (30 Nov 2026, Michael: "a layer to show fuel available, ie jet a1") ----------
+   FDB = tools/fuel.json (tools/ersafuel.py from the ERSA's HANDLING SERVICES AND FACILITIES): {cycle, items: {ICAO: {f: types,
+   no: types said not available, h24, txt}}}. The Fuel layer (FLY, ls mapFuel; Jet A1 only: ls fuelJet) puts J / A / M badges by
+   each aerodrome; the aerodrome card's fuel box (fuelBox), map menu, arrival card and refuel stops use the same. Only what
+   ERSA names: an aerodrome not in FDB is "no fuel listed in ERSA", never "no fuel". */
+const FDB=/*__FUEL__*/null;
+const FLY={on:!!ls.get('mapFuel',false), jet:!!ls.get('fuelJet',false)};
+const FUEL_B={'JET A1':['J','#0e8a6a'], 'AVGAS':['A','#2f62c8'], 'AVGAS UL91':['A','#2f62c8'], 'MOGAS':['M','#8a5a12']};
+function fuelBadges(g,F,x,y,rd){ const L=[...new Set(F.f.map(t=>t==='AVGAS UL91'?'AVGAS':t))].filter(t=>!FLY.jet||t==='JET A1').map(t=>FUEL_B[t]).filter(Boolean); if(!L.length) return;
+  g.save(); g.font='700 9px "IBM Plex Mono", monospace'; g.textAlign='center'; g.textBaseline='middle'; let bx=x-rd-3-11*L.length;
+  for(const [ch,col] of L){ g.fillStyle=col; g.globalAlpha=.95; g.beginPath(); if(g.roundRect) g.roundRect(bx,y-6,10,12,2.5); else g.rect(bx,y-6,10,12); g.fill(); g.globalAlpha=1; g.fillStyle='#fff'; g.fillText(ch,bx+5,y+0.5); bx+=11; }
+  g.restore(); }
+function fuelUI(){ $('mapFuel').setAttribute('aria-pressed',FLY.on); $('fuelLeg').hidden=!FLY.on; $('fuelJetOnly').setAttribute('aria-pressed',FLY.jet); $('fuelJetOnly').classList.toggle('on',FLY.jet);
+  $('fuelLegSrc').textContent= FDB? `ERSA ${FDB.cycle}, ${FDB.n} aerodromes` : 'no ERSA fuel data in this build'; }
+function fuelTypeOf(t){ return t==='AVGAS UL91'? 'AVGAS (unleaded UL91)' : t; }
+function fuelHtml(a){ if(!FDB) return ''; const F=FDB.items[a.i]; if(!F) return 'No fuel listed in ERSA';
+  return (F.f.length? F.f.map(t=>`<b class="${t==='JET A1'?'fj':t==='MOGAS'?'fm':'fa'}">${t==='JET A1'?'J':t==='MOGAS'?'M':'A'}</b>${esc(fuelTypeOf(t))}`).join(' ') : 'see ERSA')+(F.h24?' · H24':'')+(F.no&&F.no.length?` · <span class="no">${esc(F.no.join(', '))} not available</span>`:''); }
+function fuelBox(a){ const el=$('adFuel'); if(!FDB){ el.hidden=true; return; } const F=FDB.items[a.i], key=a.i+(F?F.txt.length:0); if(el.dataset.k===key) return; el.dataset.k=key; el.hidden=false;
+  el.innerHTML=`<summary>Fuel: ${fuelHtml(a)}</summary>`+(F? `<div class="tx">${esc(F.txt)}</div><div class="tx">From the ERSA (${esc(FDB.cycle)}) handling services: check the FAC entry, hours, notice and payment before you rely on it.</div>` : `<div class="tx">The ERSA (${esc(FDB.cycle)}) entry lists no fuel. Check the FAC entry.</div>`); }
+// your aircraft's fuel from the W&B profile's density: Jet A1 is about 0.8 kg/L (6.7 lb/USG), AVGAS 0.72 (6.0)
+function fuelMine(){ try{ const P=wbCur(); if(!P) return null; const d=+P.dens||WB_U[P.u].dens; return P.u==='lb'? (d>=6.4?'JET A1':'AVGAS') : (d>=0.77?'JET A1':'AVGAS'); }catch(e){ return null; } }
+function refuelBrief(){ if(!FP) return ''; const ks=FP.pts.map((p,k)=>k).filter(k=>fpRefuel(k)); if(!ks.length) return ''; const mine=fuelMine();
+  return `<div class="pc-sec">Refuel stops (${ks.length})${mine?` · your aircraft: ${esc(mine)} (W&amp;B profile)`:''}</div><table class="pc-t"><tbody>`+ks.map(k=>{ const p=FP.pts[k], a=fpAd(p), F=a&&FDB&&FDB.items[a.i];
+      const ok= !mine||!F? null : F.f.some(t=>t===mine||(mine==='AVGAS'&&t==='AVGAS UL91'));
+      return `<tr class="${ok===false||(!F&&FDB)?'w':''}"><td class="k">${esc(p.c||p.n)}</td><td>${a? fuelHtml(a) : 'not an aerodrome'}${ok===false?`<br><b>${esc(mine)} not listed in ERSA here</b>`:''}${F?`<br><small>${esc(F.txt.slice(0,180))}${F.txt.length>180?'…':''}</small>`:''}</td></tr>`; }).join('')+'</tbody></table>'; }
+$('mapFuel').onclick=()=>{ FLY.on=!FLY.on; ls.set('mapFuel',FLY.on); fuelUI(); render(); };
+$('fuelJetOnly').onclick=()=>{ FLY.jet=!FLY.jet; ls.set('fuelJet',FLY.jet); fuelUI(); render(); };
+fuelUI();
+
+/* ---------- nav log / PLOG (30 Nov 2026, Michael chose suggestion 11) ----------
+   Plan check's numbers (PC.plog from pcRun: legs merged like its tables, wind-corrected headings and groundspeeds, times, fuel by
+   sector) as a printable page: header (plan, aircraft, departure, TAS, wind, fuel, reserve), one row per leg with track °M,
+   distance, LSALT, planned altitude, wind, heading °M, GS, time, cumulative time, blank ETA and ATA, fuel used and left (refuel
+   stops marked), the frequencies for the leg (area at its middle, CTAF/tower at its end), totals, a SARTIME line, and a QR code
+   of the plan's share link. Opens in a new window to print (or saves the HTML if pop-ups are blocked). */
+function plogFreq(l,alt){ const P_=FP.pts, a=P_[l.k], s=P_[l.s!=null?l.s:Math.max(0,l.k-1)], la=(a.la+s.la)/2, lo=(a.lo+s.lo)/2, out=[];
+  try{ const t=terrainFt(la,lo)||0, AS=airStack(la,lo,t), b=AS.bands.find(x=>alt>=x.L&&alt<x.H&&x.f); if(b) out.push(`${b.f} ${(b.u?sayUnit(String(b.u)):'')||''}`.trim()); }catch(e){}
+  const ad=fpAd(a); if(ad){ const tw=(ad.x||[]).filter(x=>x[0]==='TWR'), ci=ctafInfo(ad); if(tw.length) out.push(`${ad.i} TWR ${tw.map(x=>x[2]).join('/')}`); if(ci&&ci.f) out.push(`${ad.i} CTAF ${ci.f}`); }
+  return out.join('<br>'); }
+async function plogOpen(){ const L=PC.plog; if(!L||!FP){ $('pcStat').textContent='Run the check first.'; return; }
+  const f0=v=>Math.round(v).toLocaleString('en-AU'), fD=D=>D<10?D.toFixed(1):Math.round(D), mm=ms=>Math.round(ms/60e3), lt=t=>new Date(t).toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',hour12:false});
+  let qr=''; try{ if(!window.qrcode) await loadScript('lib/qrcode/qrcode.js'); const q=qrcode(0,'L'); q.addData(planLink(FP.name||'Plan',FP.pts)); q.make(); qr=q.createSvgTag({cellSize:2,margin:2,scalable:true}); }catch(e){}
+  let cum=0; const rows=L.RL.map((l,k)=>{ const o=L.fl[k]||{t:l.L/L.gs*3600e3,f:0,rem:0}; cum+=o.t; const la_=l.alt!=null?l.alt:L.alt, w=l.w&&l.w.kt>0? fmt3(l.w.dir)+'/'+l.w.kt : l.w&&l.w.vrb? 'VRB' : '—';
+    return `<tr><td class="l">${esc(legLab(l))}</td><td>${l.coast?'coast':fmt3(l.trk-L.varE)}</td><td>${fD(l.L)}</td><td>${l.hi?f0(lsaltOf(l.hi.ft)):''}</td><td>${f0(la_)}</td><td>${w}</td><td>${l.hdg!=null&&!l.coast?fmt3(l.hdg-L.varE):''}</td><td>${l.gs?Math.round(l.gs):Math.round(L.gs)}</td><td>${mm(o.t)}</td><td>${mm(cum)}</td><td class="b"></td><td class="b"></td><td>${L.burn?Math.round(o.f):''}</td><td>${L.fob?Math.round(o.rem)+(o.rf?' → '+L.fob:''):''}</td><td class="fq">${plogFreq(l,la_)}</td></tr>`; }).join('');
+  const ty=$('cType').value||'', cs=$('cSign').value||'', refs=FP.pts.map((p,k)=>fpRefuel(k)?(p.c||p.n):null).filter(Boolean);
+  const html=`<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nav log ${esc(FP.name||'')}</title><style>
+@page{size:A5 landscape;margin:7mm} body{font:10px/1.25 system-ui,Segoe UI,Roboto,Arial,sans-serif;color:#000;margin:8px} h1{font-size:14px;margin:0 0 4px} .top{display:flex;gap:10px;justify-content:space-between}
+.hd{display:grid;grid-template-columns:repeat(4,auto);gap:2px 14px;font-size:10px} .hd b{font-weight:700} table{border-collapse:collapse;width:100%;margin-top:6px} th,td{border:1px solid #444;padding:2px 3px;text-align:center;vertical-align:top}
+th{background:#eee;font-size:9px} td.l{text-align:left;white-space:nowrap} td.b{min-width:34px} td.fq{text-align:left;font-size:9px} .tot td{font-weight:700} .qr{width:90px;height:90px} .ft{margin-top:6px;display:flex;gap:18px;flex-wrap:wrap} .ln{display:inline-block;min-width:70px;border-bottom:1px solid #000}
+.note{font-size:8px;color:#444;margin-top:4px} @media screen{body{max-width:1100px;margin:12px auto} .pb{margin:8px 0}} @media print{.pb{display:none}}</style></head><body>
+<div class="pb"><button onclick="print()">Print</button></div>
+<div class="top"><div><h1>Nav log · ${esc(FP.name||'Flight plan')}</h1><div class="hd"><span>Aircraft <b>${esc([cs,ty].filter(Boolean).join(' '))||'<span class="ln"></span>'}</b></span><span>Date <b>${new Date(L.dep).toLocaleDateString('en-AU')}</b></span><span>Departure <b>${lt(L.dep)} (${hhmmZ(L.dep)})</b></span><span>TAS/GS <b>${L.gs} kt</b></span>
+<span>Wind <b>${esc(L.wsrc)}</b></span><span>Distance <b>${fD(L.D)} NM</b></span><span>Time <b>${hmm(L.T)}</b></span><span>Fuel <b>${L.fob?L.fob+' L on board':'—'}${L.burn?', '+L.burn+' L/h':''}</b></span>
+<span>Reserve <b>${esc(L.RS.txt)}${L.burn?' = '+Math.round(L.resv)+' L':''}</b></span><span>Refuel <b>${refs.length?esc(refs.join(', ')):'none'}</b></span><span>Planned <b>${f0(L.alt)} ft</b></span><span>SARTIME <span class="ln"></span></span></div></div>${qr?`<div class="qr">${qr}</div>`:''}</div>
+<table><thead><tr><th>Leg</th><th>Trk °M</th><th>NM</th><th>LSALT</th><th>Alt</th><th>W/V °T</th><th>Hdg °M</th><th>GS</th><th>Min</th><th>Σ</th><th>ETA</th><th>ATA</th><th>Fuel</th><th>Left</th><th>Frequencies</th></tr></thead><tbody>${rows}
+<tr class="tot"><td class="l">Total</td><td></td><td>${fD(L.D)}</td><td></td><td></td><td></td><td></td><td></td><td>${mm(L.T)}</td><td></td><td></td><td></td><td>${L.burn?Math.round(L.fl.reduce((a,o)=>a+o.f,0)):''}</td><td></td><td></td></tr></tbody></table>
+<div class="ft"><span>Departure ATIS <span class="ln"></span></span><span>QNH <span class="ln"></span></span><span>Clearance <span class="ln" style="min-width:200px"></span></span><span>Squawk <span class="ln"></span></span></div>
+<div class="note">Radio Calls AU · not an authoritative source: check the AIP (ERSA, DAH), NOTAMs and the weather. Headings and groundspeeds from the wind in Plan check (${esc(L.wsrc)}); LSALT = highest terrain or NOTAM obstacle within 2 NM + 1,000 ft (terrain data, awareness only).</div></body></html>`;
+  const w=window.open('','_blank'); if(w){ w.document.open(); w.document.write(html); w.document.close(); } else dlFile(`Nav log ${(FP.name||'plan').replace(/[^\w -]+/g,'')}.html`,html,'text/html'); }
+$('pcPlog').onclick=plogOpen;
+
+/* ---------- joining diagram on the arrival card (30 Nov 2026, Michael chose suggestion 12) ----------
+   The circuit for the runway the wind favours (else the first end), drawn north up: the runway, the circuit on its ERSA side
+   (right-hand where ERSA says so, else left-hand, the standard), the legs named, and an arrow from the direction you're arriving
+   from. It says whether that's the circuit side or the dead side; the joining options are the standard ones in CASA AC 91-10,
+   with no circuit height made up (ERSA's, if the app found one). A tower aerodrome: as ATC instructs. */
+function arrJoin(a,R_,best,W){ const r=best||R_[0]; if(!r) return '';
+  const vm=variation(a.la,a.lo), hdT=(+r.x.slice(0,2)*10+vm+360)%360, rh=r.rh, tw=(a.x||[]).some(x=>x[0]==='TWR');
+  let you=null; if(st.pos){ const [d,b]=distBrg(a.la,a.lo,st.pos[0],st.pos[1]); if(d>0.3) you={d,b}; }
+  const S=220, c=S/2, U=v=>[Math.sin(v*R),-Math.cos(v*R)], [ux,uy]=U(hdT), side=rh?1:-1, [px,py]=[-uy*side,ux*side];   // p: towards the circuit side
+  const P=(f,s_)=>[c+ux*f+px*s_, c+uy*f+py*s_].map(v=>v.toFixed(1)).join(','), RW=34, CW=52, CL=62;
+  let g=`<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" class="arrjoin" role="img" aria-label="Circuit for runway ${esc(r.x)}">`;
+  g+=`<circle cx="${c}" cy="${c}" r="${c-4}" fill="none" stroke="var(--rule)"/><text x="${c}" y="14" text-anchor="middle" font-size="10" fill="var(--dim)">N</text>`;
+  g+=`<line x1="${P(-RW,0).split(',')[0]}" y1="${P(-RW,0).split(',')[1]}" x2="${P(RW,0).split(',')[0]}" y2="${P(RW,0).split(',')[1]}" stroke="var(--ink)" stroke-width="7" stroke-linecap="butt"/>`;
+  const box=[P(-CL,0),P(CL,0),P(CL,CW),P(-CL,CW)];
+  g+=`<polygon points="${box.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+  const lab=(f,s_,t)=>{ const [x,y]=P(f,s_).split(','); return `<text x="${x}" y="${y}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--accent)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${t}</text>`; };
+  g+=lab(-CL-12,0,'final')+lab(CL+14,0,'upwind')+lab(CL+8,CW*0.55,'crosswind')+lab(0,CW+12,'downwind')+lab(-CL-8,CW*0.55,'base');
+  { const [x,y]=P(-RW-6,-9).split(','); g+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${esc(r.x)}</text>`; }
+  let txt='';
+  if(you){ const [vx,vy]=U(you.b), x0=c+vx*(c-8), y0=c+vy*(c-8), x1=c+vx*(c-40), y1=c+vy*(c-40), sd=Math.sin((you.b-hdT)*R)*side;
+    g+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--freq)" stroke-width="3"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="4" fill="var(--freq)"/>`;
+    g+=`<text x="${(x0+(x0<c?4:-4)).toFixed(1)}" y="${(y0+(y0<c?14:-8)).toFixed(1)}" text-anchor="${x0<c?'start':'end'}" font-size="10" font-weight="700" fill="var(--freq)">you</text>`;
+    const cmp=COMP[Math.round(((you.b%360)+360)%360/45)%8];
+    txt= tw? `You're arriving from the ${cmp}. Tower aerodrome: join as the tower instructs.` :
+      sd>0.2? `You're arriving from the ${cmp}, the circuit side for runway ${esc(r.x)}: joining downwind (at 45°) is the usual choice.` :
+      sd<-0.2? `You're arriving from the ${cmp}, the dead side (no circuit) for runway ${esc(r.x)}: the usual choice is to cross over the middle of the aerodrome and join crosswind.` :
+      `You're arriving from the ${cmp}, along the runway: a straight-in approach needs the conditions in AC 91-10; otherwise join crosswind or downwind.`; }
+  g+='</svg>';
+  const K=a.keys||{}; const ht= K.cct? `ERSA circuit height: ${esc(K.cct)}` : 'The app found no circuit height in the ERSA entry: check it.';
+  return `<div class="arr-sec">Joining · runway ${esc(r.x)}${best?' (most headwind)':''} · ${rh?'right':'left'}-hand circuit</div><div class="arrj">${g}<div class="vnote" style="margin:0">${txt}${txt?'<br>':''}Standard ways to join (CASA AC 91-10): crosswind, downwind (45°), base, or straight-in. ${ht}. Check ERSA, NOTAMs and local procedures.</div></div>`; }
 /* ---------- power lines and obstacles along a path (25 Nov 2026, Michael chose suggestion 12) ----------
    pathHaz([[la, lo, D NM], ...], halfW) -> {W: power lines crossed [{D, la, lo, kv, k, seg, t (terrain ft)}], O: NOTAM obstacles
    within halfW NM [{D, d, la, lo, ft (AMSL), what, lit, seg, t}]}. The lines' heights aren't in the Geoscience Australia data, so
@@ -5351,6 +5452,8 @@ function arrHtml(a){ const now=Date.now(), cn=callName(a.n,a.i), vm=variation(a.
   const best= W&&W.kt>=3&&!W.vrb&&R_.some(r=>r.hw!=null)? R_.reduce((p,q)=>q.hw>p.hw?q:p) : null; if(best) R_.sort((p,q)=>q.hw-p.hw);   // most headwind first
   h+=`<div class="arr-sec">Runways${W?` · wind ${W.vrb?'VRB':fmt3(W.dir)+'°'+(W.mag?'M':'T')} ${W.kt}${W.gust?'G'+W.gust:''} kt (${esc(W.src)})`:' · no wind: no ATIS, METAR or TAF for it'}</div>`;
   h+= R_.length? `<table><tbody>${R_.map(r=>`<tr class="${r===best?'best':''}"><td class="k">${esc(r.x)}${r===best?' ✓':''}</td><td>${r.hw==null?'':r.hw>=0?`head ${Math.round(r.hw)}`:`<span class="w">tail ${Math.round(-r.hw)}</span>`}${r.xw==null?'':`, cross ${Math.abs(Math.round(r.xw))}${Math.round(r.xw)?(r.xw>0?' R':' L'):''}`}</td><td>${r.rh?'<b>right-hand</b> circuit':'left-hand circuit'}<br><small>${esc(r.why||'no ERSA right-hand circuit for this end: standard left-hand')}</small></td></tr>`).join('')}</tbody></table>`+(W&&(W.vrb||W.kt<3)?'<div class="vnote">Light or variable wind: the ATIS or the traffic in the circuit decide the runway.</div>':best?'<div class="vnote">✓ most headwind. The ATIS (or the traffic in the circuit) decides the runway in use.</div>':'') : '<div class="vnote">No runways in the data.</div>';
+  try{ h+=arrJoin(a,R_,best,W); }catch(e){}
+  try{ if(FDB) h+=`<div class="arr-sec">Fuel</div><div class="adfuel" style="margin:0">${fuelHtml(a)}</div>`; }catch(e){}
   const K=a.keys||{}; const kk=[]; if(K.cct) kk.push(`circuit ${esc(K.cct)}`); if(K.heli) kk.push(`helicopters ${esc(K.heli)}`); if(K.entry) kk.push(`CTR entry ${esc(K.entry)}`); if(K.rpts) kk.push(`reporting points ${esc(K.rpts)}`);
   h+=`<div class="arr-sec">ERSA</div><div class="vnote" style="margin-top:0">${kk.length?kk.join(' · '):'No circuit height or helicopter notes picked out of the ERSA entry: check it (ERSA button).'}</div>`;
   // NOTAMs and SUPs
@@ -5385,12 +5488,13 @@ function hpWx(la,lo,t){ const S=hpStation(la,lo), out={T:null, Ts:'', Q:null, Qs
   return out; }
 function hpRows(dep,gs,tAt){ const pts=FP.pts, S=wbSummary(), P=S&&S.P, IGE=P? hpTable(P.hige) : [], OGE=P? hpTable(P.hoge) : [];
   const burn=+ls.get('pcBurn',0)||0, U=P&&WB_U[P.u], fuelW=P? (P.u==='lb'? burn/3.785411784*(P.dens||U.dens) : burn*(P.dens||U.dens)) : 0;   // weight burnt per hour
-  const rows=[]; let D=0;
+  const rows=[]; let D=0, tR=dep;   // tR: when the tanks were last filled (departure, or the last refuel stop)
   pts.forEach((p,k)=>{ if(k) D+=distBrg(pts[k-1].la,pts[k-1].lo,p.la,p.lo)[0]; if(p.cg) return; if(k&&!(typeof fpLand==='function'? fpLand(k) : k===pts.length-1)) return;
     const t= k? (tAt? tAt(D) : dep+D/gs*3600e3) : dep, a=fpAd(p), elev= a&&a.e!=null? a.e : (typeof terrainFt==='function'? terrainFt(p.la,p.lo) : null);
     const W=hpWx(p.la,p.lo,t), r={k, name:p.c||p.n||'point', t, elev, W};
     if(elev!=null&&W.T!=null){ r.pa=elev+(1013.25-W.Q)*30; r.da=Math.round((r.pa+118.8*(W.T-(15-1.98*r.pa/1000)))/10)*10; }
-    if(S){ r.w=S.r.to.w-fuelW*(t-dep)/3600e3; r.u=U.w; }
+    if(S){ r.w=S.r.to.w-fuelW*(t-tR)/3600e3; r.u=U.w; }
+    if(fpRefuel(k)){ r.refuel=true; tR=t; }
     if(r.da!=null&&r.w!=null){ r.ige=hpMax(IGE,r.da); r.oge=hpMax(OGE,r.da); }
     rows.push(r); });
   return {rows, P, has:IGE.length>=2||OGE.length>=2}; }
@@ -5425,8 +5529,14 @@ function pcRun(){ if(!FP||FP.pts.length<2){ $('pcOut').innerHTML='<div class="vn
         const wt= l.w? (l.w.vrb? 'VRB' : l.w.kt>0? fmt3(l.w.dir)+'°T/'+l.w.kt+(l.w.gust?'G'+l.w.gust:'') : 'calm')+(l.w.src!=='entered'? ' '+esc(l.w.src.replace('TAF ','')) : '') : 'no wind';
         return `<tr class="${l.bad?'w':''}"><td class="k">${esc(legLab(l))}<br><small>${l.coast?'track along the coast':'track '+fmt3(l.trk-varE)+'°M'} · ${wt}${Math.abs(hw)>=1&&!l.bad? ` · ${Math.round(Math.abs(hw))} kt ${hw>0?'head':'tail'}` : ''}</small></td><td class="f"><b>${l.bad?'—':l.coast?'HDG varies':'HDG '+fmt3(l.hdg-varE)+'°M'}</b></td><td class="f">${l.bad? 'wind too strong' : (l.coast?'GS avg ':'GS ')+Math.round(l.gs)}</td><td class="f">${hmm(l.ms)}</td></tr>`; }).join('')+'</tbody></table>'; }
   h+='<div class="pc-sec">Along the route</div><table class="pc-t"><tbody>'+r.ev.map(e=>`<tr class="${e.cl}"><td class="m">${fmtD(e.D)}</td><td class="m">${lt(e.t)}</td><td class="k">${e.k}</td><td>${e.html}</td></tr>`).join('')+'</tbody></table>';
-  let rem=fob, tot=0; const fl=RL.map((l,k)=>{ const t=l.ms!=null? l.ms : l.L/gs*3600e3, f=burn? t/3600e3*burn : 0; tot+=f; rem-=f; return {t,f,rem}; }), RS=reserveFuel(FP.pts[0],FP.pts[FP.pts.length-1],dep,dep+Ttot), resv=burn*RS.min/60;
-  if(burn) h+=`<div class="pc-sec">Time and fuel by leg (${burn} L/h${fob?', '+fob+' L on board, reserve '+RS.txt+' = '+Math.round(resv)+' L':', reserve '+RS.txt})</div><table class="pc-t"><tbody>`+RL.map((l,k)=>`<tr class="${fob&&fl[k].rem<resv?'low':''}"><td class="k">${esc(legLab(l))}</td><td class="f">${fmtD(l.L)} NM</td><td class="f">${hmm(fl[k].t)}</td><td class="f">${Math.round(fl[k].f)} L</td><td class="f">${fob?Math.round(fl[k].rem)+' L left':''}</td></tr>`).join('')+`<tr><td class="k">Total</td><td class="f">${fmtD(r.D)} NM</td><td class="f">${hmm(Ttot)}</td><td class="f">${Math.round(tot)} L</td><td class="f">${fob?Math.round(fob-tot)+' L left':''}</td></tr></tbody></table>`;
+  // refuel stops (30 Nov 2026): the fuel left goes back to the fuel on board after each one; each sector is checked on its own
+  let rem=fob, tot=0, sec=0; const secs=[]; const fl=RL.map((l,k)=>{ const t=l.ms!=null? l.ms : l.L/gs*3600e3, f=burn? t/3600e3*burn : 0; tot+=f; rem-=f; sec+=f;
+    const rf=fpRefuel(l.k)&&k<RL.length-1, o={t,f,rem,rf}; if(rf){ secs.push(sec); sec=0; rem=fob; } return o; }); secs.push(sec);
+  const RS=reserveFuel(FP.pts[0],FP.pts[FP.pts.length-1],dep,dep+Ttot), resv=burn*RS.min/60;
+  if(burn) h+=`<div class="pc-sec">Time and fuel by leg (${burn} L/h${fob?', '+fob+' L on board, reserve '+RS.txt+' = '+Math.round(resv)+' L':', reserve '+RS.txt})</div><table class="pc-t"><tbody>`+RL.map((l,k)=>`<tr class="${fob&&fl[k].rem<resv?'low':''}"><td class="k">${esc(legLab(l))}</td><td class="f">${fmtD(l.L)} NM</td><td class="f">${hmm(fl[k].t)}</td><td class="f">${Math.round(fl[k].f)} L</td><td class="f">${fob?Math.round(fl[k].rem)+' L left'+(fl[k].rf?`<br><b>refuel to ${fob} L</b>`:''):(fl[k].rf?'<b>refuel</b>':'')}</td></tr>`).join('')+`<tr><td class="k">Total</td><td class="f">${fmtD(r.D)} NM</td><td class="f">${hmm(Ttot)}</td><td class="f">${Math.round(tot)} L</td><td class="f">${fob?Math.round(fl.length?fl[fl.length-1].rem:fob)+' L left':''}</td></tr></tbody></table>`;
+  if(burn&&secs.length>1) h+=`<div class="vnote">${secs.length} sectors: ${secs.map((f,i)=>`${Math.round(f)} L${fob?(fob-f<resv?' <span class="w">(under the reserve)</span>':''):''}`).join(' · ')}${fob?` · each needs ${Math.round(Math.max(...secs)+resv)} L at most with the reserve`:''}.</div>`;
+  try{ h+=refuelBrief(); }catch(e){}
+  PC.plog={dep, gs, alt, burn, fob, resv, RS, RL, fl, varE, wsrc:PL.wind? (PL.src==='set'?'entered':'TAF surface') : 'none', T:Ttot, D:r.D};
   h+='<div class="pc-sec">LSALT by leg (highest terrain or NOTAM obstacle within 2 NM, +1000 ft)</div><table class="pc-t"><tbody>'+RL.map(l=>{ const b=l.hi, la_=l.alt!=null?l.alt:alt, w=b&&b.ft>=la_-500;
     return `<tr class="${b&&b.ft>=la_-50?'w':w?'a':''}"><td class="k">${esc(legLab(l))}</td><td class="m">${fmtD(l.L)} NM${l.set?'<br>'+la_.toLocaleString('en-AU')+' ft':''}</td><td>${b?`<b>LSALT ${lsaltOf(b.ft).toLocaleString('en-AU')}</b> · highest ${Math.round(b.ft).toLocaleString('en-AU')} ft ${esc(b.what)} ${fmtD(b.D-l.D>=0?b.D-l.D:b.D)} NM into the leg`:'terrain not loaded'}${l.unk?' <i>(terrain partly loaded)</i>':''}</td></tr>`; }).join('')+'</tbody></table>';
   const N=ntRoute(), NL=ntByLeg(N); h+=`<div class="pc-sec">NOTAMs along the route (${N.length}), by leg</div>`+(N.length? '<table class="pc-t"><tbody>'+NL.map(([lab,ns])=>`<tr class="wp"><td class="k" colspan="2">${esc(lab)}</td></tr>`+ns.map(n=>`<tr><td class="k">${esc(n.loc||'')} ${esc(n.id||'')}</td><td>${esc((n.text||'').slice(0,240))}</td></tr>`).join('')).join('')+'</tbody></table>' : `<div class="vnote">${ntHave()?'None in the loaded briefing.':'No NAIPS briefing loaded: load one for NOTAMs, area status and obstacles.'}</div>`);
@@ -5560,8 +5670,11 @@ function pcDepMs(tv){ if(tv===undefined){ const o=ls.get('pcDep',null); tv= o&&o
 function wbPlanFuel(P){   // the loaded plan: time at Plan check's GS, fuel at its burn (L/h; USG/h for lb profiles)
   const burnL=+ls.get('pcBurn',0)||0, gs=+ls.get('pcGs',90)||90; if(!FP||FP.pts.length<2||!burnL) return null;
   let D=0; for(let k=1;k<FP.pts.length;k++) D+=distBrg(FP.pts[k-1].la,FP.pts[k-1].lo,FP.pts[k].la,FP.pts[k].lo)[0];
-  const t0=pcDepMs(), h=planLegs(gs,t0).T/3600e3, burn=P.u==='lb'? burnL/3.785 : burnL, rs=reserveFuel(FP.pts[0],FP.pts[FP.pts.length-1],t0,t0+h*3600e3);
-  return {D, h, burn, res:rs.min, resTxt:rs.txt, trip:h*burn, need:(h+rs.min/60)*burn}; }
+  const t0=pcDepMs(), PLg=planLegs(gs,t0), burn=P.u==='lb'? burnL/3.785 : burnL;
+  // with refuel stops the fuel you carry only has to cover the longest sector (30 Nov 2026)
+  let cur=0, mx=0, nS=1; PLg.legs.forEach((l,i)=>{ cur+=l.ms||0; if(fpRefuel(i+1)){ mx=Math.max(mx,cur); cur=0; nS++; } }); mx=Math.max(mx,cur);
+  const h=mx/3600e3, rs=reserveFuel(FP.pts[0],FP.pts[FP.pts.length-1],t0,t0+PLg.T);
+  return {D, h, burn, res:rs.min, resTxt:rs.txt, trip:h*burn, need:(h+rs.min/60)*burn, sectors:nS}; }
 // check one loading: take-off, landing, zero fuel, and the burn line between them
 const WBPC=new Map(), wbPolyC=t=>{ t=String(t||''); let v=WBPC.get(t); if(!v){ if(WBPC.size>50) WBPC.clear(); v=wbPoly(t); WBPC.set(t,v); } return v; };
 let WBPF=null; function wbPlanFuelC(P){ const k=P.id+'|'+(FP?(FP.rev||0)+':'+FP.pts.length+':'+FP.i:'-')+'|'+ls.get('pcGs',0)+'|'+ls.get('pcBurn',0)+'|'+ls.get('pcRes',null)+'|'+JSON.stringify(ls.get('pcWind',null));
@@ -6794,7 +6907,7 @@ function render0(){
   { const L=ntFor(a.i).sort((x,y)=>ntTime(x.from)-ntTime(y.from)), key=L.some(n=>/\b(CLSD|CLOSED|U\/S|NOT AVBL)\b/.test(n.text||''));
     wxBox(a);
     ntBox($('adNotam'),L,`NOTAMs ${esc(a.i)} (${L.length})${key?' · <span class="w">closures / U/S</span>':''}`,key,a.i);
-    try{ supBox(a); }catch(e){}
+    try{ supBox(a); }catch(e){} try{ fuelBox(a); }catch(e){}
     if(!L.length&&NTN&&NTN.none.includes(a.i)){ const e=$('adNotam'); e.hidden=false; e.open=false; e.innerHTML=`<summary>NOTAMs ${esc(a.i)}: none current</summary><div class="meta">${ntSrcTxt()} lists no current NOTAM for ${esc(a.i)}.</div>`; } }
   pfMark('CTAF tiles + NOTAMs');
   renderRunways(a,pick,h); pfMark('runways');
@@ -7207,6 +7320,7 @@ const ICO={
   chart:'<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/>',
   lead:'<path d="M12 21V4M7.5 8.5 12 3.5l4.5 5"/><path d="M8.5 17h7M9.5 13h5"/>',
   wire:'<path d="M12 2 7 22M12 2l5 20M5 7h14M6.8 12h10.4M8.5 12l7 5.5M15.5 12l-7 5.5"/><path d="M5 7v2.5M19 7v2.5"/>',
+  fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
   coast:'<path d="M3 2.5c2.5 2 1 4.5 3.5 6.5s4.5.5 5 4-2 5.5 0 8.5"/><path d="M14 8.5c1.6-1.2 3.2-1.2 4.8 0s2.2 1 3 .5M14 13c1.6-1.2 3.2-1.2 4.8 0s2.2 1 3 .5M14.5 17.5c1.6-1.2 3.2-1.2 4.8 0s1.7 1 2.5.5"/>',
   radar:'<path d="M7 15.5h10a3.6 3.6 0 0 0 .4-7.2A5.5 5.5 0 0 0 6.7 9.6 3 3 0 0 0 7 15.5Z"/><path d="M8.5 18.5 7.6 21M12.5 18.5l-.9 2.5M16.5 18.5l-.9 2.5"/>',
   meas:'<circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M6.6 17.4 17.4 6.6" stroke-dasharray="2.4 2.2"/><path d="M14 17h7M17.5 15v4"/>',
@@ -7221,7 +7335,7 @@ const ICO={
 };
 function icoBtn(id,k,label){ const b=$(id); if(!b) return; b.classList.add('icob'); b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="il"></span>`; b.querySelector('.il').textContent=label; }
 function icoLbl(id,t){ const s=$(id)&&$(id).querySelector('.il'); if(s){ if(s.textContent!==t) s.textContent=t; } else if($(id)) $(id).textContent=t; }
-for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
+for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],['mapFuel','fuel','Fuel'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
 // full-screen map: the ten layer buttons are in a grid over the map, opened by Layers (next to the other map buttons);
 // it stays open while you switch layers and closes on a tap anywhere else
 // the grid lives at page level (fixed, above the floating tiles: inside #mapSec, z-index 5, it went under them on a narrow phone)
@@ -7288,7 +7402,7 @@ $('fpSkip').onclick=()=>{ if(FP&&FP.i<FP.pts.length-1) fpPick(FP.i+1); };
 function dlFile(name,text,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},2000); }
 function fpGpx(fp=FP){ // a plan as a GPX 1.1 route: name = the AIP code where matched, else the point's own name
   const x=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const pts=fp.pts.map(p=>`  <rtept lat="${p.la.toFixed(6)}" lon="${p.lo.toFixed(6)}"><name>${x(p.c||p.n)}</name>${p.alt!=null||p.land!=null?`<cmt>${[p.alt!=null?'ALT '+p.alt:'',p.land!=null?(p.land?'LAND':'NOLAND'):''].filter(Boolean).join(' ')}</cmt>`:''}${p.desc||p.gd?`<desc>${x(p.gd||p.desc)}</desc>`:''}</rtept>`).join('\n');
+  const pts=fp.pts.map(p=>`  <rtept lat="${p.la.toFixed(6)}" lon="${p.lo.toFixed(6)}"><name>${x(p.c||p.n)}</name>${p.alt!=null||p.land!=null||p.refuel?`<cmt>${[p.alt!=null?'ALT '+p.alt:'',p.land!=null?(p.land?'LAND':'NOLAND'):'',p.refuel?'REFUEL':''].filter(Boolean).join(' ')}</cmt>`:''}${p.desc||p.gd?`<desc>${x(p.gd||p.desc)}</desc>`:''}</rtept>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Radio Calls AU" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${x(fp.name)}</name><time>${new Date().toISOString()}</time></metadata>\n<rte><name>${x(fp.name)}</name>\n${pts}\n</rte>\n</gpx>\n`; }
 $('fpSave').onclick=()=>{ if(!FP||!FP.pts.length) return; const P_=FP.pts, nm=q=>String(q.c||q.n).replace(/[^A-Za-z0-9]+/g,'').slice(0,12)||'WP';
   dlFile(`${nm(P_[0])}-${nm(P_[P_.length-1])}-${new Date().toISOString().slice(0,10)}.gpx`,fpGpx(),'application/gpx+xml');
@@ -7307,7 +7421,8 @@ $('fpLegs').addEventListener('change',e=>{ const t=e.target.closest('.altin'); i
 $('fpLegs').addEventListener('click',e=>{ if(e.target.closest('.altin')) return; const li=e.target.closest('li'); if(!li||!FP) return; const k=+li.dataset.k, a=e.target.closest('[data-a]');
   if(!FP_EDIT){ fpPick(k); return; } if(!a) return;
   const at=$('fpLegs').scrollTop;
-  if(a.dataset.a==='land'){ const v=!fpLand(k); fpEdit(P_=>{ if(P_[k]) P_[k].land=v; }); $('fpLegs').scrollTop=at; return; }
+  if(a.dataset.a==='land'){ const v=!fpLand(k); fpEdit(P_=>{ if(P_[k]){ P_[k].land=v; if(!v) delete P_[k].refuel; } }); $('fpLegs').scrollTop=at; return; }
+  if(a.dataset.a==='refuel'){ const v=!fpRefuel(k); fpEdit(P_=>{ if(P_[k]){ if(v){ P_[k].refuel=true; P_[k].land=true; } else delete P_[k].refuel; } }); $('fpLegs').scrollTop=at; return; }
   if(a.dataset.a==='cst'){ const p=FP.pts[k]; if(p) fpCoastSet(p,p.via!=='coast').then(()=>{ $('fpLegs').scrollTop=at; }); return; }
   if(a.dataset.a==='rep'){ FP_REPL=FP_REPL===k?null:k; render(); if(FP_REPL!=null){ $('fpAddIn').value=''; $('fpAddIn').focus(); } return; }
   if(a.dataset.a==='del'){ if(FP_REPL!=null&&k<=FP_REPL) FP_REPL=k===FP_REPL?null:FP_REPL-1; const gid=FP.pts[k]&&FP.pts[k].cgid; fpEdit(P_=>{ P_.splice(k,1); if(gid) for(let j=P_.length-1;j>=0;j--) if(P_[j].cg===gid) P_.splice(j,1); }); }
@@ -7483,7 +7598,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('briefBox').hid
    points aren't in the link (they'd fill it): the phone that opens it works them out again (fpCoastLinked). A link is someone else's text: every field is checked and cut to size. */
 const b64u={ enc:b=>{ let s=''; for(const x of b) s+=String.fromCharCode(x); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
   dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)) };
-function planEncode(name,pts){ const P_=pts.filter(p=>!p.cg).map(p=>{ const a=[String(p.c||p.n||'WP').slice(0,24),Math.round(p.la*1e5),Math.round(p.lo*1e5),p.alt!=null?p.alt:0,p.land==null?0:p.land?1:2,p.c?1:0,
+function planEncode(name,pts){ const P_=pts.filter(p=>!p.cg).map(p=>{ const a=[String(p.c||p.n||'WP').slice(0,24),Math.round(p.la*1e5),Math.round(p.lo*1e5),p.alt!=null?p.alt:0,p.refuel?3:p.land==null?0:p.land?1:2,p.c?1:0,
       p.via==='coast'? [p.coff||COAST.off, p.cgap??COAST.gap] : 0];
     while(a.length>3&&!a[a.length-1]) a.pop(); return a; });
   return b64u.enc(new TextEncoder().encode(JSON.stringify([1,String(name||'').slice(0,40),P_]))); }
@@ -7493,7 +7608,7 @@ function planDecode(s){ let o; try{ o=JSON.parse(new TextDecoder().decode(b64u.d
   const pts=[]; for(const a of o[2]){ if(!Array.isArray(a)||typeof a[0]!=='string'||!Number.isFinite(a[1])||!Number.isFinite(a[2])) return null;
     const la=a[1]/1e5, lo=a[2]/1e5; if(Math.abs(la)>90||Math.abs(lo)>180) return null;
     const n=a[0].replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,24)||'WP', p={n,la,lo};
-    if(Number.isFinite(a[3])&&a[3]>0&&a[3]<=60000) p.alt=Math.round(a[3]); if(a[4]===1) p.land=true; else if(a[4]===2) p.land=false;
+    if(Number.isFinite(a[3])&&a[3]>0&&a[3]<=60000) p.alt=Math.round(a[3]); if(a[4]===1) p.land=true; else if(a[4]===2) p.land=false; else if(a[4]===3){ p.land=true; p.refuel=true; }
     if(pts.length&&Array.isArray(a[6])&&a[6].length===2&&Number.isFinite(a[6][0])&&a[6][0]>=100&&a[6][0]<=12000&&Number.isFinite(a[6][1])&&a[6][1]>=0&&a[6][1]<=10){ p.via='coast'; p.coff=Math.round(a[6][0]); p.cgap=+a[6][1]; }
     const m= a[5]===1? findPoint(n) : null, uw=WPTS.find(w=>w.n===n.toUpperCase()&&distBrg(la,lo,w.la,w.lo)[0]<0.5);
     if(m&&m.k!=='USR'&&distBrg(la,lo,m.la,m.lo)[0]<2){ p.c=m.c; p.n=m.c; p.desc=ptDesc(m); }
@@ -7698,6 +7813,8 @@ function mapMenu(px,py){ if(document.body.classList.contains('fsm')&&FS.s!=='pee
   { const ob=ntObstacles().map(o=>({o,d:distBrg(la,lo,o.la,o.lo)[0]})).filter(q=>q.d<=1).sort((a,b)=>a.d-b.d), seen=new Set();
     const L=ob.filter(q=>!seen.has(q.o.n.id)&&seen.add(q.o.n.id)).slice(0,4);
     if(L.length) $('mmFq').insertAdjacentHTML('beforeend','<div class="mm-ob">'+L.map(({o,d})=>`<span><b style="color:var(--as-r)">▲ ${o.ft!=null?o.ft+' ft':'?'}</b> <small>${esc(o.what)}${o.hAgl!=null?' '+o.hAgl+' AGL':''}${o.lit?' lit':''} · ${d.toFixed(1)} NM · NOTAM ${esc(o.n.id)} ${esc(o.n.loc||'')}</small></span>`).join('')+'</div>'); }
+  try{ const n=DATA.ap.filter(a=>Math.abs(a.la-la)<0.06&&Math.abs(a.lo-lo)<0.08).map(a=>[distBrg(la,lo,a.la,a.lo)[0],a]).filter(q=>q[0]<=3).sort((p,q)=>p[0]-q[0])[0];
+    if(n&&FDB){ const F=FDB.items[n[1].i]; $('mmFq').insertAdjacentHTML('beforeend',`<div class="mm-ob"><span><b>Fuel ${esc(n[1].i)}</b> <small>${F&&F.f.length? esc(F.f.join(', '))+(F.h24?' · H24':'') : F? 'see ERSA' : 'none listed in ERSA'}</small></span></div>`); } }catch(e){}
   try{ const L=supNear(la,lo,5); if(L.length) $('mmFq').insertAdjacentHTML('beforeend','<div class="mm-ob mm-sup">'+L.slice(0,4).map(x=>`<span><b style="color:var(--accent)">${x.k} ${x.id}</b> <small>${esc(x.subj)}</small></span>`).join('')+'</div>'); }catch(e){}
   $('mmSua').innerHTML=suaHere(la,lo);
   { const Z=sigAt(la,lo); if(Z.length){ const d=document.createElement('div'); d.className='mm-sig';

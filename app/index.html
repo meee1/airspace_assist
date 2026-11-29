@@ -187,11 +187,15 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--f-body);
 .arrdlg .arr-sec{font:700 12px var(--f-label);letter-spacing:.6px;color:var(--dim);text-transform:uppercase;margin:12px 0 4px}
 .arrdlg table{border-collapse:collapse;width:100%} .arrdlg td{padding:4px 6px;border-top:1px solid var(--rule);vertical-align:top;font-size:14px} .arrdlg td.k{white-space:nowrap;font:700 13px var(--f-mono)}
 .arrdlg tr.best td{background:color-mix(in srgb,var(--freq) 14%,transparent)} .arrdlg .fq{font:700 17px var(--f-mono);color:var(--freq)} .arrdlg .w{color:var(--warn)} .arrdlg .a{color:var(--accent)}
+.arrdlg .arrj{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .arrdlg .arrjoin{flex:none;max-width:100%}
 .arrdlg .arr-top{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px} .arrdlg .arr-top b{font-family:var(--f-mono)}
 #airacBody h4{margin:12px 0 4px;font:700 13px var(--f-label);letter-spacing:.5px;text-transform:uppercase;color:var(--dim)} #airacBody ul{margin:0;padding-left:18px} #airacBody li{margin:3px 0;font-size:14px} #airacBody li b{font-family:var(--f-mono)}
 #airacBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--fsPeek,0px) + 12px);z-index:60;display:flex;gap:2px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #airacBar[hidden]{display:none} #airacBar button{background:none;border:0;color:var(--ink);font:600 14px var(--f-body);padding:10px 12px;min-height:44px;text-align:left} #airacBar #airacX{color:var(--dim)}
 #sInbound .arrb{margin-top:4px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:8px;font:600 13px var(--f-body);padding:6px 10px;min-height:36px}
+.fuelleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:var(--dim);margin:4px 0} .fuelleg[hidden]{display:none} .fuelleg b{display:inline-block;min-width:15px;text-align:center;border-radius:4px;color:#fff;font:700 11px var(--f-mono);padding:1px 2px}
+.fuelleg .fj,.adfuel .fj{background:#0e8a6a} .fuelleg .fa,.adfuel .fa{background:#2f62c8} .fuelleg .fm,.adfuel .fm{background:#8a5a12} .fuelleg .btn{min-height:30px;padding:3px 8px;font-size:12px}
+.adfuel{margin:8px 0} .adfuel summary{cursor:pointer;font-weight:600} .adfuel b.fj,.adfuel b.fa,.adfuel b.fm{display:inline-block;border-radius:4px;color:#fff;font:700 11px var(--f-mono);padding:1px 4px;margin-right:3px} .adfuel .tx{font-size:13px;color:var(--dim);margin-top:4px} .adfuel .no{color:var(--warn)}
 .atiscap{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
 .atiscap table{border-collapse:collapse;width:100%;margin:4px 0} .atiscap td{padding:3px 4px;border-top:1px solid var(--rule);vertical-align:top} .atiscap td.k{color:var(--dim);font:600 12px var(--f-label);white-space:nowrap;width:1%} .atiscap .ctl{margin-top:6px}
 .sttlog .rb,.stt .rb{display:inline-block;font:600 11px var(--f-label);letter-spacing:.3px;padding:0 5px;border-radius:5px;margin-left:4px} .rb.ok{color:var(--ok,#2a9d6a);border:1px solid currentColor} .rb.bad{color:var(--warn,#d04a2a);border:1px solid currentColor}
@@ -420,7 +424,7 @@ button.chgo{flex:none;padding:0;border:0;background:none;position:relative;curso
 .mapctl #mapOut,.mapctl #mapIn{padding:8px 10px} .mapctl #mapTraffic,.mapctl #mapUp{padding:8px 8px}
 .mapctl .btn{padding:8px 11px;font-size:14px}
 .mapctl #mapUp{font-size:12px}
-.mapctl .brk{flex-basis:100%;height:0} .mapctl #mapCtaf,.mapctl #mapTer,.mapctl #mapSat,.mapctl #mapChart,.mapctl #mapLead,.mapctl #mapLog,.mapctl #mapWire,.mapctl #mapCoast,.mapctl #mapRadar,.mapctl #mapMeas,.mapctl #mapRange,.mapctl #mapWx,.mapctl #mapSide{font-size:11px;flex:1 1 0;min-width:58px;padding:6px 3px 5px;flex-direction:column;gap:3px;justify-content:center}   /* the layer row: icon over label */
+.mapctl .brk{flex-basis:100%;height:0} .mapctl #mapCtaf,.mapctl #mapTer,.mapctl #mapSat,.mapctl #mapChart,.mapctl #mapLead,.mapctl #mapLog,.mapctl #mapWire,.mapctl #mapCoast,.mapctl #mapFuel,.mapctl #mapRadar,.mapctl #mapMeas,.mapctl #mapRange,.mapctl #mapWx,.mapctl #mapSide{font-size:11px;flex:1 1 0;min-width:58px;padding:6px 3px 5px;flex-direction:column;gap:3px;justify-content:center}   /* the layer row: icon over label */
 .ctafleg{font:600 11px var(--f-mono);color:var(--ink)}
 .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;opacity:.85}
 .mapctl #mapRng{min-width:52px;text-align:center}
@@ -718,6 +722,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <button class="btn" id="mapChart" aria-pressed="false" title="VTC/VNC chart underlay (import the Airservices PDFs once below)">Charts</button>
         <button class="btn" id="mapLead" aria-pressed="true" title="Lead line: 10 NM ahead of your arrow, a cross line every NM">Lead</button>
         <button class="btn" id="mapWire" aria-pressed="false" title="Power lines: Geoscience Australia transmission lines (66 kV and up; local distribution lines are not included)">Wires</button>
+        <button class="btn" id="mapFuel" aria-pressed="false" title="Fuel: aerodromes where ERSA lists fuel. J = Jet A1, A = AVGAS (or unleaded AVGAS), M = MOGAS. From the ERSA's handling services; check the FAC entry, hours and payment before you rely on it">Fuel</button>
         <button class="btn" id="mapCoast" aria-pressed="false" title="Coastline: Geoscience Australia 1:100,000 coast and islands (CC BY 4.0), the same data as coast legs. Stored on the device, so it works offline">Coast</button>
         <button class="btn" id="mapRadar" aria-pressed="false" title="Rain radar from RainViewer, the latest image (10-minute steps, online only)">Radar</button>
         <button class="btn" id="mapMeas" aria-pressed="false" title="Measure: tap points on the map (aerodromes and waypoints snap) for distance, magnetic bearing and time at your groundspeed">Measure</button>
@@ -741,6 +746,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
           <div class="hint">The Melbourne VNC and VTC (both panels) come with the app: they download in the background the first time you open it with signal (about 12 MB) and are then stored for offline use. The VTC is drawn above the VNC. To use a newer edition before the app is updated, import the Airservices PDF here; it is rendered on this device and used instead. The airspace and frequencies drawn on top come from the AIP data, not the chart.</div>
         </div>
       </details>
+    <div class="fuelleg" id="fuelLeg" hidden><b class="fj">J</b> Jet A1 <b class="fa">A</b> AVGAS <b class="fm">M</b> MOGAS · <span id="fuelLegSrc"></span> <button type="button" class="btn" id="fuelJetOnly" aria-pressed="false">Jet A1 only</button></div>
       <div class="legend" id="mapLeg" title="Tap an item to show or hide it on the map"><span id="wxLeg" hidden title="Weather from your NAIPS briefing: METAR now, TAF at your ETA for plan aerodromes"><i class="wxr" style="border-color:#2e9d4a"></i>VFR <i class="wxr" style="border-color:#2f6fd0"></i>MVFR <i class="wxr" style="border-color:#c8202f"></i>IFR <i class="wxr" style="border-color:#9b2fb8"></i>LIFR <span id="wxLegT"></span></span><span id="logLeg" hidden title="Log track colour by altitude"><i class="rbramp" style="background:linear-gradient(90deg,hsl(230,85%,45%),hsl(172,85%,45%),hsl(115,85%,42%),hsl(57,85%,42%),hsl(0,85%,42%))"></i>Log SFC→6000 ft</span><span data-leg="C"><i class="sw c-C"></i>C</span><span data-leg="D"><i class="sw c-D dash"></i>D / CTR</span><span data-leg="E"><i class="sw c-E"></i>E</span><span data-leg="R"><i class="sw c-R"></i>R</span><span data-leg="Q"><i class="sw c-Q dash"></i>Danger</span><span data-leg="FIA"><i class="sw c-FIA dot"></i>Area freq boundary</span><span data-leg="VFR"><i class="dotc" style="background:var(--wp);border-radius:1px;transform:rotate(45deg);width:8px;height:8px"></i>VFR waypoint · tap for options</span><span data-leg="VOR" title="Navaids: NDB, VOR, DME, VOR/DME and TACAN beacons (hidden unless turned on here)"><svg width="30" height="12" viewBox="-7 -6 30 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="-6" y="-5.2" width="12" height="10.4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="16" cy="0" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="1.5 2"/><circle cx="16" cy="0" r="1.5" fill="currentColor"/></svg>Navaids</span><span id="terLeg" data-leg="TER" hidden><i class="sw" style="border-color:var(--warn);border-top-width:6px"></i>Terrain at/above you <i class="sw" style="border-color:var(--accent);border-top-width:6px"></i>within 500 ft<span id="terRbLeg" hidden style="white-space:nowrap"> · <i class="rbramp"></i>SFC→7000 ft</span></span></div>
     </div>
   </section>
@@ -841,6 +847,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
       <div class="rwlist" id="rwList"></div>
     </div>
     <div class="stack" id="ctafRow"></div>
+    <details class="adfuel" id="adFuel" hidden></details>
     <details class="notams wx" id="adWx" hidden></details>
     <details class="notams" id="adNotam" hidden></details>
     <details class="notams sup" id="adSup" hidden></details>
@@ -1006,7 +1013,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
     <div class="pc-in"><label>Altitude ft <input id="pcAlt" type="number" inputmode="numeric" step="100" min="0"></label><label><span id="pcGsLbl">GS kt</span> <input id="pcGs" type="number" inputmode="numeric" step="5" min="20"></label><label title="Wind for the times, headings and fuel. Entered: one wind for the whole route, read from the grid point wind chart. Nearest TAF: each leg takes the surface wind forecast for the closest aerodrome with a TAF in the loaded NAIPS briefing, at the time you'd be there">Wind <select id="pcWsrc"><option value="none">none</option><option value="set">entered</option><option value="taf">nearest TAF</option></select></label><label id="pcWdirL" hidden>From °T <input id="pcWdir" type="number" inputmode="numeric" step="10" min="0" max="360" placeholder="240"></label><label id="pcWktL" hidden>kt <input id="pcWkt" type="number" inputmode="numeric" step="5" min="0" max="99" placeholder="15"></label><label>Departure (local) <input id="pcDep" type="time"></label><label>Burn L/h <input id="pcBurn" type="number" inputmode="decimal" step="1" min="0" placeholder="e.g. 100"></label><label>Fuel L <input id="pcFuel" type="number" inputmode="decimal" step="1" min="0" placeholder="on board"></label><label title="Final reserve in minutes. Empty: CASA Part 91 MOS 19.02 by category and day/night (helicopter 20/30, aeroplane 30/45)">Reserve min <input id="pcRes" type="number" inputmode="numeric" step="5" min="0" max="180" placeholder="CASA"></label><label title="Outside air temperature for the hover performance check where there is no TAF or METAR temperature">OAT °C <input id="pcOat" type="number" inputmode="numeric" step="1" min="-40" max="55" placeholder="TAF"></label><button class="btn" id="pcRun">Check</button></div>
     <div class="vnote" id="pcStat"></div>
     <div id="pcOut"></div>
-    <div class="ctl"><button class="btn" id="pcCopy">Copy text</button><button class="btn" id="pcPrint">Print / PDF</button></div>
+    <div class="ctl"><button class="btn" id="pcCopy">Copy text</button><button class="btn" id="pcPrint">Print / PDF</button><button class="btn" id="pcPlog" title="A printable nav log: legs, tracks, headings, times, fuel, frequencies and LSALT, with blank columns for your actual times and a QR code back to the plan">Nav log</button></div>
   </dialog>
 
   <dialog class="opts sosdlg" id="sosDlg" aria-labelledby="sosTitle">
@@ -1189,7 +1196,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2151055, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=4b81410572';
+    const s=document.createElement('script'); s.src='app.js?v=fc0af35283';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);
