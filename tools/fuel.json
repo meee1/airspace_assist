@@ -1,6 +1,6 @@
 {
 "cycle": "26 NOV 2026",
-"n": 298,
+"n": 372,
 "items": {
 "YABA": {
 "f": [
@@ -8,7 +8,7 @@
 "AVGAS"
 ],
 "h24": true,
-"txt": "AVGAS and JET A1 H24 bowser. Air BP Carnet card accepted. JET A1 pressure refuel AVBL with 30 MIN PN."
+"txt": "AVGAS and JET A1 H24 bowser. Air BP Carnet card accepted. JET A1 pressure refuel AVBL with MIN PN."
 },
 "YADG": {
 "f": [
@@ -16,6 +16,13 @@
 ],
 "h24": false,
 "txt": "AVGAS - 24HR credit card swipe bowser (MC and V only)."
+},
+"YALG": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "AVGAS pump."
 },
 "YANG": {
 "f": [
@@ -38,6 +45,13 @@
 ],
 "h24": true,
 "txt": "VIVA: Armidale Airport Services 0900-1700 Local MON-FRI, AH call-out fee will apply outside normal HR and on PH. 2HR PN RQ. Phone 0427 399 690. JET A1 only. VIVA Fuel2Sky, Carnet card and credit cards (V and MC). Superair: JET A1, AVGAS. Fuel bowser H24, credit card (V and MC) and debit card. Cash not accepted. Phone 0409 325 238."
+},
+"YATN": {
+"f": [
+"AVGAS"
+],
+"h24": true,
+"txt": "Fuel supplied by IOR Aviation Pty Ltd. AVGAS 100LL AVBL H24 self-service bowser. Payment via IOR Aviation tag for account holders or via the Fuelcharge APP."
 },
 "YAYE": {
 "f": [
@@ -62,13 +76,21 @@
 "h24": false,
 "txt": "AvFuel Services: DLY 2015-0730 UTC. AH call-out fee will apply. PH 0420 634 093. Alternative PH 0414 233 903. JET A1 and AVGAS. Fuel bowser AVBL 24HR. AvFuel Services CARNET, EFTPOS and credit card (MC and V). Cash not accepted."
 },
+"YBAR": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "George Bourne and Associates: Self-service bowser. Credit card swipe only. AVGAS and JET A1 AVBL H24. CTC 0458 303 544, 07 4651 5177, 2300-0600 UTC MON - FRI EXC PH. AH callout 1HR PN (AH callout fee $200)."
+},
 "YBAS": {
 "f": [
 "JET A1",
 "AVGAS"
 ],
 "h24": true,
-"txt": "Viva Energy Aviation: Dunning’s Fuels Pty Ltd 2030-0830 UTC. PH 08 8955 5335 or 0417 644 965 AH call out fee applies. JET A1, AVGAS, JetPlus. Fuel2Sky Carnet Cards or credit cards (V and MC). AIR BP: 2030-0800 UTC DLY, H24 AVGAS card bowser. PH 08 8952 1120 (diverts to refueller), Fax 08 8955 5083, AH 0438 897 002. 60MIN PN. AVGAS, JET A1 and JET/FSII. 26 NOV 2026                                                              Information may be continued on the next page: PTO AIP Australia                              26 NOV 2026                                FAC A - 20 General AD OPR does not provide ACFT marshalling. All requests should be made to RPT Airlines or fixed base operators."
+"txt": "Viva Energy Aviation: Dunning’s Fuels Pty Ltd 2030-0830 UTC. PH 08 8955 5335 or 0417 644 965 AH call out fee applies. JET A1, AVGAS, JetPlus. Fuel2Sky Carnet Cards or credit cards (V and MC). AIR BP: 2030-0800 UTC DLY, H24 AVGAS card bowser. PH 08 8952 1120 (diverts to refueller), Fax 08 8955 5083, AH 0438 897 002. 60MIN PN. AVGAS, JET A1 and JET/FSII."
 },
 "YBBN": {
 "f": [
@@ -84,7 +106,7 @@
 "AVGAS"
 ],
 "h24": false,
-"txt": "Air BP: Phone 0488 429 471, 0700-1600 Local MON-SUN. AH call-out fee applies. AVGAS, JET A1, JET A1-FSII, Shell lubricants. Platinum Business Aviation Centre: Office HR 2100-0700 UTC MON-FRI, AH 24HR PN call 07 5688 6600, call-out fee applies. VHF 131.975 MHz, JET A1, AVGAS, World Fuel Carnet, V and MC. Ramp parking/hangarage on request, full FBO facility and all associated services AVBL. JET A1, O125, O156. AH call-out fee $50. 26 NOV 2026 AIP Australia                              26 NOV 2026                                           FAC G - 21 General AD OPR does not provide ACFT marshalling services. All requests for ACFT marshalling should be directed to the Airlines or a FBO (if applic"
+"txt": "Air BP: Phone 0488 429 471, 0700-1600 Local MON-SUN. AH call-out fee applies. AVGAS, JET A1, JET A1-FSII, Shell lubricants. Platinum Business Aviation Centre: Office HR 2100-0700 UTC MON-FRI, AH 24HR PN call 5688 6600, call-out fee applies. VHF 131.975 MHz, JET A1, AVGAS, World Fuel Carnet, V and MC. Ramp parking/hangarage on request, full FBO facility and all associated services AVBL. JET A1, O125, O156. AH call-out fee $50."
 },
 "YBCM": {
 "f": [
@@ -109,6 +131,14 @@
 "h24": false,
 "txt": "Email: fuel@swas.net.au. AVGAS card swipe bowser 24HR. JET A1 mobile refueller - AH + JF 12HR PN required and call-out fee may apply. VIVA Fuel2Sky Card, global carnet (JET A1 only), V and MC. Aeroshell Oils also AVBL."
 },
+"YBDG": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Skyfuel: AVGAS and JET A1. H24 self-service bowsers accepts MC, V and Skyfuel Carnet card. PH 0418 862 100 or 0417 780 280. Refer to www.skyfuel.com.au for site information and orientation. IOR Aviation Pty Ltd: JET A1 by tanker. H24. $130 call-out fee applies outside 0800 - 1700 Local. PH Justin 0428 179 873."
+},
 "YBDV": {
 "f": [
 "JET A1",
@@ -117,12 +147,25 @@
 "h24": false,
 "txt": "Birdsville Aviation Fuel: 0700-1900 Local. Call-out fee applies outside these HR. PH 07 4656 3244, Fax 4656 3262. Outside HJ 2HR PN. AVGAS, JET A1 (tanker), O117, O125. Cash and credit card for JET A1. Fuelcharge only for AVGAS."
 },
+"YBEV": {
+"f": [],
+"h24": false,
+"txt": "Nil fuel AVBL.",
+"none": true
+},
 "YBGD": {
 "f": [
 "JET A1"
 ],
 "h24": false,
 "txt": "PH 0409 897 890. JET A1 VIVA Fuel2Sky Carnet card."
+},
+"YBGR": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "AVGAS AVBL, CTC AD OPR."
 },
 "YBHI": {
 "f": [
@@ -135,7 +178,8 @@
 "YBHL": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YBHM": {
 "f": [
@@ -169,6 +213,12 @@
 "h24": true,
 "txt": "Aero Refuellers: H24 card swipe. AVGAS and JET A1 bowsers. Accepts Aero Refuellers cards, V and MC."
 },
+"YBLC": {
+"f": [],
+"h24": false,
+"txt": "Fuel not AVBL. AVGAS AVBL 9NM to the north at Arkaroola Airstrip with PN.",
+"none": true
+},
 "YBLN": {
 "f": [
 "JET A1",
@@ -192,6 +242,11 @@
 ],
 "h24": true,
 "txt": "Credit cards and BP Carnet (H24) AVBL. AVGAS, O125. JET A1 facility located W of TWY B."
+},
+"YBLU": {
+"f": [],
+"h24": false,
+"txt": "Terminal facilities. No fuel available. Contact ARO."
 },
 "YBMA": {
 "f": [
@@ -220,7 +275,8 @@
 "YBNR": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YBNS": {
 "f": [
@@ -237,6 +293,14 @@
 "h24": true,
 "txt": "IOR AVGAS - H24 credit card via IOR APP, cash services AVBL via Ultimate Aero Pty Ltd - Contact AD OPR."
 },
+"YBOU": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Boulia Shire Council: H24, CTC AD OPR (2300-0700 UTC), AH CTC ARO or 0427 128 212. AVGAS 24HR self-service. EFTPOS accepted. JET A1 by prior arrangement - drums only, 24HR PN required. Refuelling fees apply - refer to website."
+},
 "YBPN": {
 "f": [
 "JET A1",
@@ -251,7 +315,15 @@
 "AVGAS"
 ],
 "h24": true,
-"txt": "Ampol: L.D and H.M Day: 2000-0800 UTC DLY, AH 1HR PN. Phone 0411 163 210, 07 4927 3181, AH 0411 163 210. JET A1. JET A1. World Fuel: 2000-0800 UTC DLY, AH 1HR PN. Phone 0411 163 210, 07 4927 3181, AH 0411 163 210. JET A1. Air BP: Bob Crewe and Tim Rayner 2100-0700 UTC MON-FRI, AH 1HR PN. Phone 0408 764 070, 0417 624 422 (AH). JET A1. AVGAS: H24 self-serve bowser."
+"txt": "Ampol: L.D and H.M Day: 2000-0800 UTC DLY, AH 1HR PN. Phone 0411 163 210, 4927 3181, AH 0411 163 210. JET A1. JET A1. World Fuel: 2000-0800 UTC DLY, AH 1HR PN. Phone 0411 163 210, 07 4927 3181, AH 0411 163 210. JET A1. Air BP: Bob Crewe and Tim Rayner 2100-0700 UTC MON-FRI, AH 1HR PN. Phone 0408 764 070, 0417 624 422 (AH). JET A1. AVGAS: H24 self-serve bowser."
+},
+"YBRL": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Borroloola Aerial Services: AVGAS and JET A1 AVBL H24 via self-serve bowsers activated by credit card, Compac Pay APP and Borroloola Aerial Services carnets."
 },
 "YBRM": {
 "f": [
@@ -275,6 +347,14 @@
 ],
 "h24": false,
 "txt": "AIR BP: JET A1, CTC ARO."
+},
+"YBSS": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "-ARSH                     IOR Aviation Pty Ltd. JET A1 and AVGAS 100LL AVBL H24 self-serve bowser. Payment via IOR tag or Fuelcharge APP. TVSA pilot training: AVGAS 100LL 24HR credit card swipe facility."
 },
 "YBSU": {
 "f": [
@@ -318,6 +398,13 @@
 "JET A1"
 ]
 },
+"YBWN": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "IOR Aviation Pty Ltd. AVGAS. Payment method via IOR Aviation tag for account holders or via the Fuelcharge APP phone 1300 457 467."
+},
 "YBWP": {
 "f": [
 "JET A1",
@@ -332,7 +419,14 @@
 "AVGAS"
 ],
 "h24": false,
-"txt": "Wellcamp Airport Fuel Services. JET A1 and AVGAS available between 1830-1230 UTC, AH fuel requirements CTC ARO. 60MIN PN required. Call out fee applies. Cash or credit card (V or MC). Where practicable, text fuel order in advance to ARO. Refer to Location Briefings/NOTAM for any applicable temporary changes to the above. IOR Fuel Charge AVBL at AVGAS bowser. 26 NOV 2026 AIP Australia                               26 NOV 2026                                          FAC B - 55"
+"txt": "Wellcamp Airport Fuel Services. JET A1 and AVGAS available between 1830-1230 UTC, AH fuel requirements CTC ARO. 60MIN PN required. Call out fee applies. Cash or credit card (V or MC). Where practicable, text fuel order in advance to ARO. Refer to Location Briefings/NOTAM for any applicable temporary changes to the above. IOR Fuel Charge AVBL at AVGAS bowser."
+},
+"YBWX": {
+"f": [
+"JET A1"
+],
+"h24": false,
+"txt": "Viva Energy Australia – JET A1 only. VIVA Carnet card or contract arrangement."
 },
 "YCAB": {
 "f": [
@@ -362,7 +456,7 @@
 "AVGAS"
 ],
 "h24": true,
-"txt": "World Fuel Services (WFS): H24 AVGAS bowser WFS card swipe and credit card (via smart phone APP) PH: 0422 441 277 (H24) or email: lismorejeta1@gmail.com. 26 NOV 2026                                      Information may be continued on the next page: PTO AIP Australia                                        26 NOV 2026                                         FAC C - 30"
+"txt": "World Fuel Services (WFS): H24 AVGAS bowser WFS card swipe and credit card (via smart phone APP) PH: 0422 441 277 (H24) or email: lismorejeta1@gmail.com."
 },
 "YCBA": {
 "f": [
@@ -410,6 +504,14 @@
 ],
 "h24": false,
 "txt": "AVGAS AVBL by prior arrangement. C/O Rohan Flying Services. MOB 0457 776 095, 0428 024 633, 0403 498 005. AH call-out fee may apply. Cash or cheque accepted."
+},
+"YCDH": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "Cadney Homestead: HJ. PH AD OPR. AVGAS, JET A1 by bowser, O117, O125."
 },
 "YCDR": {
 "f": [
@@ -477,10 +579,26 @@
 "h24": true,
 "txt": "Cook Shire Council: H24 AVGAS and JET A1 bowser using Cook Shire Council account card and most credit cards. 2HR notice required for cash or cheque. Carnet card NOT accepted."
 },
+"YCMH": {
+"f": [
+"MOGAS"
+],
+"h24": false,
+"txt": "Fuel: MOGAS (Drums)"
+},
+"YCMU": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "Phone 07 4655 8400, AH 0427 551 732. JET A1, AVGAS and O125."
+},
 "YCNF": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YCNK": {
 "f": [
@@ -489,6 +607,13 @@
 ],
 "h24": true,
 "txt": "Skyfuel: H24 AVGAS and JET A1 self-service browsers accept V, MC and Skyfuel carnet card. Phone 0418 862 100 or 0417 780 280. Refer to www.skyfuel.com.au for site orientation. Fuel area helipad has JET A1 and AVGAS capability."
+},
+"YCNM": {
+"f": [
+"AVGAS"
+],
+"h24": true,
+"txt": "AVGAS AVBL H24 via self-serve bowser activated by credit card and Skyfuel carnet card. PH 0418 862 100 or refer www.skyfuel.com.au for site orientation."
 },
 "YCOE": {
 "f": [
@@ -516,12 +641,14 @@
 "YCRE": {
 "f": [],
 "h24": false,
-"txt": "No fuel AVBL."
+"txt": "No fuel AVBL.",
+"none": true
 },
 "YCRF": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YCRG": {
 "f": [
@@ -541,7 +668,21 @@
 "YCSV": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
+},
+"YCTM": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "Displaced THR Aero Refuellers AVGAS; Bowser accepts Aero Refuellers carnet card, MC, Refer ERSA-RDS VISA (debit and credit). For information phone 02 6041 1599 (Office HR). South West Aviation PTY LTD: JET A1 PH 02 6942 2956. CTC operator to check availability. Call-out fees may apply after hours. V or MC."
+},
+"YCUE": {
+"f": [],
+"h24": false,
+"txt": "Nil fuel and ground handling services AVBL. 322° 1.7NM Cue"
 },
 "YCVA": {
 "f": [
@@ -557,6 +698,22 @@
 "h24": false,
 "txt": "AIR BP: JET A1 CTC ARO."
 },
+"YCWR": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "0 AVGAS and JET A1 AVBL 24H. Self-service terminal accepts V and MC."
+},
+"YDAY": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "IOR Aviation: JET A1 and AVGAS 100LL AVBL H24. Payment method via  IOR Aviation tag for account holders or via the Fuelcharge APP."
+},
 "YDBY": {
 "f": [
 "JET A1",
@@ -566,22 +723,29 @@
 "txt": "Recharge Fuels: H24 AVGAS bowser. JET A1 by prior arrangement only. Call-out fees apply outside of normal business hours. Phone 0456 051 988."
 },
 "YDEK": {
-"f": [
-"JET A1",
-"AVGAS"
-],
-"h24": true,
-"txt": "No fuel at airport. Air BP AVGAS and JET A1 AVBL H24 card bowser at Albany, 20NM East. 26 NOV 2026 AIP Australia                                    26 NOV 2026                                            FAC D - 17"
+"f": [],
+"h24": false,
+"txt": "No fuel at airport. Air BP AVGAS and JET A1 AVBL H24 card bowser at Albany, 20NM East.",
+"none": true
 },
 "YDGA": {
 "f": [],
 "h24": false,
-"txt": "Nil Fuel AVBL."
+"txt": "Nil Fuel AVBL.",
+"none": true
 },
 "YDGU": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
+},
+"YDKG": {
+"f": [
+"JET A1"
+],
+"h24": false,
+"txt": "PRKG and ground handling by prior arrangement with AD OPR. JET A1 AVBL. CTC AD Manager/ARO."
 },
 "YDLO": {
 "f": [
@@ -590,10 +754,19 @@
 "h24": false,
 "txt": "JET A1 - Private Installation - Contact ARO."
 },
+"YDLQ": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "MC and V credit cards AVBL. JET A1. Aero Refuellers: PH 0413 003 808. AVGAS H24 (Aero Refuellers Carnet, MC, V, Credit/Debit Cards) AVBL."
+},
 "YDMG": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel."
+"txt": "Nil fuel.",
+"none": true
 },
 "YDOP": {
 "f": [
@@ -610,15 +783,29 @@
 "h24": true,
 "txt": "World Fuel Services: H24 AVGAS bowser. H24 overwing/underwing JET A1 bowser. JET A1 tanker AVBL DLY 0600–1800 Local - 30 MIN PN. AH call-out fee may apply - 60 MIN PN. WFS carnet card, V and MC credit card via Compac Pay smartphone APP. Phone 0417 397 828."
 },
+"YDRD": {
+"f": [],
+"h24": false,
+"txt": "Drum fuel only with prior arrangement."
+},
 "YDWF": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YECB": {
 "f": [],
 "h24": false,
 "txt": "Fuel AVBL at Broome International Airport (014/23NM)."
+},
+"YECH": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Echuca Aero Club: AVGAS and JET A1. H24. Requires smartphone with COMPAC PAY with either V or MC installed. No Carnet. CTC: 0408 322 398 or 0434 940 914."
 },
 "YELD": {
 "f": [
@@ -635,6 +822,14 @@
 ],
 "h24": true,
 "txt": "VIVA Energy (Aviation Fuel): JET A1, AH callout fees apply outside operational hours. Fuel2sky and credit card. AVGAS Bowser AVBL H24. Mobile: +61 418 608 866,"
+},
+"YESE": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "PPR FM Airport Manager to determine if fuel is available. AVGAS and JET A1."
 },
 "YESP": {
 "f": [
@@ -654,7 +849,8 @@
 "YEVD": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YEWA": {
 "f": [
@@ -699,6 +895,14 @@
 "h24": true,
 "txt": "CTC AD Manager H24, PN required. AVGAS, JET A1 and 0125. Payment by cash, EFTPOS, MC, V or cheque. No AMEX or Carnet, invoice by arrangement."
 },
+"YFTZ": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "H24 AVGAS and JET A1 via bowser."
+},
 "YGAW": {
 "f": [
 "AVGAS",
@@ -723,10 +927,27 @@
 "h24": true,
 "txt": "Gunnedah Aero Club: H24, fuel general enquiries PH 0408 453 030. AVGAS, JET A1 self-service card swipe bowsers. MC, V and AMEX only. Carnet cards not accepted."
 },
+"YGDI": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "Lowes Petroleum Services: AVGAS Bowser OPT will accept Lowes account cards and credit cards. Call-out fee applies if needed on site. JET A1 - Drum fuel only. BH PH 07 4671 3780, Emergency: 197° 2.0NM Nigel 0408 943 419 or Troy 0497 589 472."
+},
+"YGEL": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "World Fuel Services: H24. 0800-1700 Local MON-FRI 30MIN PN. AH 1HR PN. AH service fee applies. JET A1, AVGAS."
+},
 "YGGE": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL. 26 NOV 2026                                     Information may be continued on the next page: PTO AIP Australia                                        26 NOV 2026                              FAC G - 26"
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YGHP": {
 "f": [
@@ -793,7 +1014,16 @@
 "YGTO": {
 "f": [],
 "h24": false,
-"txt": "NIL fuel AVBL."
+"txt": "NIL fuel AVBL.",
+"none": true
+},
+"YGWA": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "JET A1 and AVGAS AVBL at card swipe bowser. PH ARO MOB 0830-1700 Local."
 },
 "YGYM": {
 "f": [
@@ -803,12 +1033,24 @@
 "txt": "Gympie Aero Club Inc: AVGAS and PULP 98 AVBL. Self-service automated bowser H24. Payment via EFTPOS (V and MC only) or Compac Pay smartphone APP."
 },
 "YHAE": {
+"f": [],
+"h24": false,
+"txt": "Nil fuel onsite, AVGAS and JET A1 AVBL at YCTM. AVGAS AVBL at YYNG.",
+"none": true
+},
+"YHAW": {
 "f": [
-"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "AVGAS 100 H24, credit card swipe bowser. PH 0428 486 031."
+},
+"YHAY": {
+"f": [
 "AVGAS"
 ],
 "h24": false,
-"txt": "Nil fuel onsite, AVGAS and JET A1 AVBL at YCTM. AVGAS AVBL at YYNG."
+"txt": "Aero Refuellers: AVGAS, 24HR self-service, Aero Refuellers card, VISA and MC"
 },
 "YHBA": {
 "f": [
@@ -831,10 +1073,19 @@
 "h24": true,
 "txt": "Phone 07 4069 2224, H24 0499 692 411. VHF 129.9. JET A1, AVGAS, O117, O125. MC, V, AIR BP Carnet Card. Viva Energy: 2130-0700 UTC MON-FRI. SAT-SUN with PN. AH service AVBL on request. Phone 0484 251 671. JET A1, AVGAS."
 },
+"YHLC": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "AIR BP - AVGAS H24 self serve bowser (with AirBP Sterling card). Aerodrome Management Services (AMS) - JET A1 H24 self serve bowser (with AMS carnet card). Credit card accepted for both by OPR MON-FRI 2200-0800 UTC. All other times, call out fee $150 applies. 1HR PN required. Phone ARO. Direct applications for AMS JET A1 carnet cards email AD OPR."
+},
 "YHLS": {
 "f": [],
 "h24": false,
-"txt": "No fuel AVBL. Contact Lowes by prior arrangement PH 02 6967 2432."
+"txt": "No fuel AVBL. Contact Lowes by prior arrangement PH 02 6967 2432.",
+"none": true
 },
 "YHOO": {
 "f": [
@@ -874,6 +1125,20 @@
 "h24": false,
 "txt": "AIR BP: JET A1. CTC AD MGR/ARO."
 },
+"YIFL": {
+"f": [],
+"h24": false,
+"txt": "Nil fuel AVBL.",
+"none": true
+},
+"YIGM": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "Liddles Air Services Pty Ltd: AVGAS bowser and JET A1 drums. Prior notice required. TEL 07 4776 2030 or 0419 674 073."
+},
 "YIKM": {
 "f": [
 "AVGAS"
@@ -889,7 +1154,8 @@
 "YITT": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL. For closest fuel see Albury (YMAY) FAC entry."
+"txt": "Nil fuel AVBL. For closest fuel see Albury (YMAY) FAC entry.",
+"none": true
 },
 "YJAB": {
 "f": [
@@ -913,6 +1179,13 @@
 ],
 "h24": true,
 "txt": "JET A1 and AVGAS: H24. Access to the tank is via debit or credit card, or the Woodham Petroleum RFID tag. CTC ARO."
+},
+"YJST": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "AVGAS AVBL Phone: 0427 810 940; 0417 863 450; 08 8664 1838."
 },
 "YJUN": {
 "f": [
@@ -942,6 +1215,13 @@
 "h24": false,
 "txt": "Viva Energy Aviation: 2230-1000 UTC DLY, AH with 2HR PN. PH 0448 680 573. JET A1 - Fuel2Sky Carnet Cards, V or MC."
 },
+"YKDI": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "Flying Fuels: AVGAS 100LL AVBL 24HR, all itinerant customers welcome."
+},
 "YKER": {
 "f": [
 "JET A1",
@@ -964,6 +1244,21 @@
 "h24": false,
 "txt": "Air BP - JET A1 via arrangement. CTC ARO."
 },
+"YKMB": {
+"f": [
+"AVGAS"
+],
+"h24": true,
+"txt": "World Fuel Services (WFS): H24 AVGAS bowser WFS cardswipe and credit card (via smartphone APP). PH: 07 4745 1615 or 0474 073 734 (H24)."
+},
+"YKMP": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Aero Refuellers: JET A1 and AVGAS AVBL H24. MC, V and Aero Refuellers Carnet accepted. PH 0413 003 808."
+},
 "YKOW": {
 "f": [
 "JET A1"
@@ -971,10 +1266,18 @@
 "h24": false,
 "txt": "JET A1 only. Prior arrangement only for payment. Fuel not AVBL SAT-SUN except for RFDS MEDEVAC."
 },
+"YKRY": {
+"f": [
+"AVGAS"
+],
+"h24": true,
+"txt": "AVGAS H24 credit card swipe bowser (MC and V only). For other fuel services TEL 0428 622 629."
+},
 "YKSC": {
 "f": [],
 "h24": false,
-"txt": "Fuel not AVBL."
+"txt": "Fuel not AVBL.",
+"none": true
 },
 "YKTN": {
 "f": [
@@ -988,7 +1291,14 @@
 "JET A1"
 ],
 "h24": false,
-"txt": "JET A1 - Private installation. Contact AD Manager. 26 NOV 2026                                Information may be continued on the next page: PTO AIP Australia                                26 NOV 2026                                 FAC L - 12"
+"txt": "JET A1 - Private installation. Contact AD Manager."
+},
+"YLBA": {
+"f": [
+"JET A1"
+],
+"h24": false,
+"txt": "IOR JET A1 AVBL - IOR account required."
 },
 "YLEC": {
 "f": [
@@ -1006,6 +1316,20 @@
 ],
 "h24": false,
 "txt": "AVGAS, MOGAS, JET A1. Credit Cards Swipe Bowsers only. CTC AD OPR."
+},
+"YLEO": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "AIR BP: H24 JET A1 Card bowser. AVGAS AVBL. PN. PH 08 9037 6044 or 0428 376 154. Cash, EFTPOS or credit card."
+},
+"YLGD": {
+"f": [],
+"h24": false,
+"txt": "Nil fuel AVBL, except by special arrangement.",
+"none": true
 },
 "YLHI": {
 "f": [
@@ -1029,6 +1353,14 @@
 ],
 "h24": false,
 "txt": "Lilydale Flying School: 2300-0700 UTC. AVGAS, O117, O125. MC, V."
+},
+"YLIS": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "AVGAS, H24 Cardswipe AVGAS bowser - Air BP card only. World Fuel Services and Lismore JET A1 airport and off-airport JET A1 refuelling and deliveries in the Northern Rivers Region AVBL with 1HR PN. H24 World Fuel Services AVGAS bowser WFS carnet card and CC (via smart-phone app) PH 0422 441 277."
 },
 "YLLE": {
 "f": [
@@ -1110,7 +1442,7 @@
 "AVGAS"
 ],
 "h24": false,
-"txt": "IOR Aviation: AVGAS and JET A1 AVBL self-service bowser via IOR Aviation Tag or the Fuelcharge APP. PH 1300 457 467. 26 NOV 2026 AIP Australia                                  26 NOV 2026                                           FAC M - 15"
+"txt": "IOR Aviation: AVGAS and JET A1 AVBL self-service bowser via IOR Aviation Tag or the Fuelcharge APP. PH 1300 457 467."
 },
 "YMBD": {
 "f": [
@@ -1119,10 +1451,19 @@
 "h24": true,
 "txt": "AVGAS H24 self-serve swipe bowser on main apron. Compac Pay APP only."
 },
+"YMBT": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Fuel supplied by IOR Aviation, AVGAS and JET A1 AVBL H24 self-serve. PH 1300 457 467.Payment via IOR Aviation tag for account holders or via the Fuelcharge APP."
+},
 "YMCF": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel."
+"txt": "Nil fuel.",
+"none": true
 },
 "YMCO": {
 "f": [
@@ -1148,7 +1489,8 @@
 "YMDY": {
 "f": [],
 "h24": false,
-"txt": "No Fuel AVBL."
+"txt": "No Fuel AVBL.",
+"none": true
 },
 "YMEK": {
 "f": [
@@ -1157,6 +1499,13 @@
 ],
 "h24": true,
 "txt": "AIR BP: 2300-1000 UTC JO, JF HO/OR, AH 20 MIN PN (JET A1 underwing only), AH call-out fee applies. Phone 0417 968 115. JET A1 underwing only. AirBP Carnet/Sterling card or credit card. Cardswipe self serve bowser H24 AVGAS and JET A1 overwing."
+},
+"YMEL": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "AVGAS AVBL, CTC AD OPR. Cash, V and MC accepted."
 },
 "YMEN": {
 "f": [
@@ -1177,7 +1526,15 @@
 "YMES": {
 "f": [],
 "h24": false,
-"txt": "Provision of refuelling to ADF units outside of standard OPR HR is subject to direct cost recovery of the service component (i.e. ex fuel cost) from the requesting unit. Refuelling AVBL on 03 5169 8377 (HS) or 0460 937 607 (OT). Aviation turbine fuel AVBL at East Sale contains synthetic blending components. ACFT not cleared to use aviation turbine fuels with synthetic blending components produced IAW American Society for Testing and Materials (ASTM) D7566 Annex A1 or A2, and certified to ASTM D1655 and Defence Standard 91 091, must not upload fuel at East Sale. 26 NOV 2026 AIP Australia                                 26 NOV 2026                                            FAC E - 3"
+"txt": "Provision of refuelling to ADF units outside of standard OPR HR is subject to direct cost recovery of the service component (i.e. ex fuel cost) from the requesting unit. Refuelling AVBL on 03 5169 8377 (HS) or 0460 937 607 (OT). Aviation turbine fuel AVBL at East Sale contains synthetic blending components. ACFT not cleared to use aviation turbine fuels with synthetic blending components produced IAW American Society for Testing and Materials (ASTM) D7566 Annex A1 or A2, and certified to ASTM D1655 and Defence Standard 91 091, must not upload fuel at East Sale."
+},
+"YMGD": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "BAC Fuel: PH 08 8979 6511 or 0436 669 384. JET A1 and AVGAS. AH $30 call-out fee."
 },
 "YMHB": {
 "f": [
@@ -1231,6 +1588,12 @@
 "h24": true,
 "txt": "World Fuel Services: Tysons Aerofuels: 2100-0800 UTC DLY. Phone 03 9580 2861, VHF 121.65 - callsign “AEROFUELS”. H24 AVGAS bowser WFS carnet card, V and MC via Compac Pay smartphone APP. AH 1HR PN Phone 0425 792 200, 0418 125 636. AVGAS, JET A1, O117, O125, O156. Carnet, V, MC. VIVA Energy Aviation: 2100-0800 UTC. AH call-out fee may apply. Phone 03 9587 4277. AVGAS and JET A1. H24 AVGAS card bowser. VIVA Energy Aviation Fuel2Sky card, V, MC. AVIA AVIATION: FBO Services. Phone 03 8677 7760 or email: admin@aviaaviation.com.au. H24 with PN, departure lounge, toilet/shower, WiFi, parking and hangarage AVBL. JET A1 and AVGAS, all cards accepted."
 },
+"YMMI": {
+"f": [],
+"h24": false,
+"txt": "Nil fuel AVBL.",
+"none": true
+},
 "YMML": {
 "f": [
 "JET A1"
@@ -1249,7 +1612,8 @@
 "YMNE": {
 "f": [],
 "h24": false,
-"txt": "No fuel AVBL. 26 NOV 2026 AIP Australia                                 26 NOV 2026                                           FAC M - 79"
+"txt": "No fuel AVBL.",
+"none": true
 },
 "YMNG": {
 "f": [
@@ -1268,6 +1632,13 @@
 ],
 "h24": true,
 "txt": "AIR BP - Austrek Aviation Pty Ltd: AVGAS H24 cardswipe bowser (BP Carnet, V, MC, AMEX and EFTPOS). JET A1 tanker, overwing and pressure refuelling. 1HR PN required for all ACFT. No call- out fee. TEL 0418 651 081. Email: admin@austrekair.com.au."
+},
+"YMRB": {
+"f": [
+"JET A1"
+],
+"h24": false,
+"txt": "VIVA Australia Aviation: RMILLS Pty Ltd. PH 0418 147 565. JET A1 AVBL year round, Non RPT 12HR PN, AH call out fee will apply. Fuel2Sky and credit card (V and MC)."
 },
 "YMRE": {
 "f": [
@@ -1308,6 +1679,11 @@
 "h24": false,
 "txt": "No AVGAS/JET A1 AVBL."
 },
+"YMUG": {
+"f": [],
+"h24": false,
+"txt": "Fuel and transportation by prior arrangement."
+},
 "YMUL": {
 "f": [
 "AVGAS"
@@ -1325,7 +1701,8 @@
 "YMYU": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL. Nearest fuel - YESP."
+"txt": "Nil fuel AVBL. Nearest fuel - YESP.",
+"none": true
 },
 "YNAR": {
 "f": [
@@ -1344,6 +1721,13 @@
 "h24": false,
 "txt": "JET A1 AVBL for EMERG services only with prior approval required."
 },
+"YNHL": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "Nhill Aero Club: AVGAS DLY HJ 1HR PN, AH 8HR PN. Call-out fees apply, 154° 1NM        cash, cheque or EFTPOS. Phone 0429 918 364 or 03 5391 1218 or Nhill           0427 315 845."
+},
 "YNPE": {
 "f": [
 "JET A1",
@@ -1351,6 +1735,14 @@
 ],
 "h24": true,
 "txt": "JET A1 and AVGAS credit card H24 self-service only, under wing JET A1 account only, 2200-0700 UTC MON-FRI. AH call-out fee applies, Phone AD Manager/ARO, EMERG SAT Phone 0405 895 776."
+},
+"YNRC": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Stark Aviation Pty Ltd: AVGAS AVBL H24. Compac Pay APP required for all credit cards transactions (instructions on bowser), Flying Fuels local card accepted. PH 0412 602 447. Southern JET A1 Pty Ltd: AVBL H24 via prior arrangement."
 },
 "YNRH": {
 "f": [
@@ -1370,7 +1762,8 @@
 "YNRV": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YNTM": {
 "f": [
@@ -1381,6 +1774,14 @@
 "no": [
 "JET A1"
 ]
+},
+"YNTN": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "World Fuel Services (WFS): H24 AVGAS bowser WFS cardswipe and credit card (via smartphone APP). AVGAS and JET A1 tankers. WFS Carnet card, EFTPOS and cash. 0800-1700 Local MON-FRI AH by 2 arrangement. Call-out fee applies. 90MIN PN. PH: 07 4745 1615 or 3 0474 073 734 (H24). Email: wfsnormanton@gmail.com."
 },
 "YNUB": {
 "f": [
@@ -1405,10 +1806,19 @@
 "h24": true,
 "txt": "Fuel supplied by IOR Aviation Pty Ltd. JET A1 and AVGAS 100LL AVBL H24 self-serve bowser. Payment method via IOR Aviation tag for account holders or via the Fuelcharge APP."
 },
+"YOAS": {
+"f": [
+"AVGAS",
+"MOGAS"
+],
+"h24": false,
+"txt": "Nearest AVGAS: Camden AD (YSCN, 7NM ENE). Nearest MOGAS: BP Service Station, 38 John St, The Oaks (2KM FM airfield)."
+},
 "YOCA": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel on site. Nearest fuel at YCWR Cowra 32NM 24HR and YYNG Young 32NM."
+"txt": "Nil fuel on site. Nearest fuel at YCWR Cowra 32NM 24HR and YYNG Young 32NM.",
+"none": true
 },
 "YOEH": {
 "f": [
@@ -1432,6 +1842,21 @@
 ],
 "h24": false,
 "txt": "AIR BP: Phone 0407 856 097. JET A1 self-service or overwing only. Carnet Card."
+},
+"YOLW": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Skyfuel: JET A1 tanker service AVBL by arrangement. 2HR PN. Card C                                activated self serve. H24 JET A1 pump also AVBL, MC, V and Skyfuel card. World Fuel Services H24 AVGAS bowser, WFS carnet card, V and MC via Compac Pay smartphone APP. Phone 0459 604 281."
+},
+"YOOM": {
+"f": [
+"JET A1"
+],
+"h24": true,
+"txt": "Sodexo refuelling: Phone 0491 970 912. AVBL HJ. JET A1 only. Refuelling: PH 08 8678 4107 AVBL H24. Account holders only."
 },
 "YORG": {
 "f": [
@@ -1484,7 +1909,7 @@
 "AVGAS"
 ],
 "h24": true,
-"txt": "Civil Airport AIR BP/SHELL JET A1 (Air Transport APN), Hydrant Bays 1 to 8, 21 to 25: H24. Viva Energy Australia Pty Ltd: JET A1 Tanker Refuelling H24 (Air Transport, HEL and GA Aprons, excluding Western GA): Phone 0409 889 236, Office 08 9194 7701 (0800-1600 Local MON-FRI). AVGAS Tanker Refuelling 0500-1600 Local (Air Transport, HEL and GA Aprons, excluding Western GA): Phone 0438 450 038. Viva and BP AVGAS Bowser H24 Northern GA Apron. Enquiries 0530-1700 Local 0438 450 038, 1700-0530 Local 0409 889 236. 26 NOV 2026 AIP Australia                              26 NOV 2026                                           FAC D - 5 MIL air movements/base duty crew AVBL 2030-1030 UTC, OT 72HR PN, subj"
+"txt": "Civil Airport AIR BP/SHELL JET A1 (Air Transport APN), Hydrant Bays 1 to 8, 21 to 25: H24. Viva Energy Australia Pty Ltd: JET A1 Tanker Refuelling H24 (Air Transport, HEL and GA Aprons, excluding Western GA): Phone 0409 889 236, Office 08 9194 7701 (0800-1600 Local MON-FRI). AVGAS Tanker Refuelling 0500-1600 Local (Air Transport, HEL and GA Aprons, excluding Western GA): Phone 0438 450 038. Viva and BP AVGAS Bowser H24 Northern GA Apron. Enquiries 0530-1700 Local 0438 450 038, 1700-0530 Local 0409 889 236. Pearl Flight Centre – Full FBO services, fuel sales and VIP facilities. MEDEVAC, Customs, Immigration and Biosecurity services AVBL H24 with 2HR PN for Civil and MIL ACFT. Short/long- term"
 },
 "YPEA": {
 "f": [
@@ -1506,7 +1931,14 @@
 "YPEF": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
+},
+"YPFT": {
+"f": [],
+"h24": false,
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YPGV": {
 "f": [
@@ -1521,7 +1953,7 @@
 "AVGAS"
 ],
 "h24": false,
-"txt": "12 Apostles Helicopters: PN required 03 5598 8283. AVGAS AVBL with prior arrangement with HLS OPR, V and MC."
+"txt": "Apostles Helicopters: PN required 03 5598 8283. AVGAS AVBL with prior arrangement with HLS OPR, V and MC."
 },
 "YPID": {
 "f": [
@@ -1530,6 +1962,14 @@
 ],
 "h24": false,
 "txt": "AVGAS and JET A1 AVBL with prior arrangement with HLS OPR."
+},
+"YPIR": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Flying Fuels AVGAS 100 and JET A1, H24 credit card swipe bowsers. Compac Pay APP PH: 0412 602 447 H24."
 },
 "YPJT": {
 "f": [
@@ -1591,7 +2031,8 @@
 "YPMP": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YPMQ": {
 "f": [
@@ -1619,7 +2060,8 @@
 "YPOK": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YPPD": {
 "f": [
@@ -1635,7 +2077,7 @@
 "AVGAS"
 ],
 "h24": true,
-"txt": "BP - Johnson Refuelling: 1700-0700 UTC DLY, AH HO 30 MIN PN. Phone 08 8281 0499, Fax 08 8281 9302 H24, MOB 0419 722 797. AVGAS, JET A1, O117, O125, O156. AVGAS, JET A1, H24 Phone 0412 602 447. HO 2030-0630 UTC DLY. AH 30 MIN PN. O117, O125, O128, O155, O156, Stark Aviation Pty Ltd. Phone 0412 602 447. 26 NOV 2026                               Information may be continued on the next page: PTO AIP Australia                               26 NOV 2026                                   FAC A - 8 General The AD OPR does not provide ACFT marshalling services. All requests for ACFT marshalling should be directed to a FBO."
+"txt": "BP - Johnson Refuelling: 1700-0700 UTC DLY, AH HO 30 MIN PN. Phone 08 8281 0499, Fax 08 8281 9302 H24, MOB 0419 722 797. AVGAS, JET A1, O117, O125, O156. AVGAS, JET A1, H24 Phone 0412 602 447. HO 2030-0630 UTC DLY. AH 30 MIN PN. O117, O125, O128, O155, O156, Stark Aviation Pty Ltd. Phone 0412 602 447."
 },
 "YPPH": {
 "f": [
@@ -1676,7 +2118,8 @@
 "YRCD": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YRED": {
 "f": [
@@ -1725,13 +2168,19 @@
 "h24": true,
 "txt": "Skyfuel: AVGAS and JET A1, H24 self service bowsers accepts MC, V and Skyfuel Carnet card."
 },
+"YRYW": {
+"f": [],
+"h24": false,
+"txt": "Nil fuel AVBL.",
+"none": true
+},
 "YSBK": {
 "f": [
 "JET A1",
 "AVGAS"
 ],
 "h24": true,
-"txt": "AIR BP – DNA Fuel Pty Ltd: 0600-2000 Local MON-FRI, 0615-1800 Local SAT-SUN. Phone 02 9791 0599, MOB: 0417 687 166 H24, VHF 126.4. AVGAS, F34, JET A1 Plus FSII, Aeroshell Lubricants. Air BP Carnet Card, MC and V. AH call-out fee applies. Taxi arrangements AVBL. World Fuel Services (Australia) Pty Ltd: MON-FRI 0600-1900 Local (2000 AEDT); SAT/SUN 0600-1800 Local. AVGAS and JET A1 refuelling trucks + FSII, H24 Card Swipe AVGAS Bowser, World Fuel Services cards or V and MC via Compac Pay smartphone APP, Mobil and Phillips 66 Lubricants. BH VHF 119.1 or PH 02 9790 2144. Accept World Fuel Services Carnets, AV Cards, AMEX, MC and V for tanker fuelling. AH 0412 585 550 AH call-out fee applies (JET "
+"txt": "AIR BP – DNA Fuel Pty Ltd: 0600-2000 Local MON-FRI, 0615-1800 Local SAT-SUN. Phone 9791 0599, MOB: 0417 687 166 H24, VHF 126.4. AVGAS, F34, JET A1 Plus FSII, Aeroshell Lubricants. Air BP Carnet Card, MC and V. AH call-out fee applies. Taxi arrangements AVBL. World Fuel Services (Australia) Pty Ltd: MON-FRI 0600-1900 Local (2000 AEDT); SAT/SUN 0600-1800 Local. AVGAS and JET A1 refuelling trucks + FSII, H24 Card Swipe AVGAS Bowser, World Fuel Services cards or V and MC via Compac Pay smartphone APP, Mobil and Phillips 66 Lubricants. BH VHF 119.1 or PH 02 9790 2144. Accept World Fuel Services Carnets, AV Cards, AMEX, MC and V for tanker fuelling. AH 0412 585 550 AH call-out fee applies (JET A1 "
 },
 "YSCB": {
 "f": [
@@ -1744,7 +2193,8 @@
 "YSCD": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YSCN": {
 "f": [
@@ -1761,12 +2211,13 @@
 "AVGAS"
 ],
 "h24": true,
-"txt": "Aero Refuellers - AVGAS and JET A1 H24 self-service bowsers. Accept Aero Refuellers cards, V and MC. PH: 0413 003 808. 26 NOV 2026 AIP Australia                                 26 NOV 2026                                            FAC S - 7"
+"txt": "Aero Refuellers - AVGAS and JET A1 H24 self-service bowsers. Accept Aero Refuellers cards, V and MC. PH: 0413 003 808."
 },
 "YSCR": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YSDU": {
 "f": [
@@ -1800,13 +2251,21 @@
 "h24": false,
 "txt": "AVGAS, JET A1. Credit cards only for fuel payment."
 },
+"YSHT": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "H24 World Fuel Services AVGAS and JET A1 bowser WFS carnet card and E credit card (via smartphone APP) PH 0428 946 172."
+},
 "YSMB": {
 "f": [
 "AVGAS",
 "MOGAS"
 ],
 "h24": false,
-"txt": "AVGAS PN required PH AD OPR. MOGAS on request (V, MC. PayPal). 26 NOV 2026                                Information may be continued on the next page: PTO AIP Australia                                           26 NOV 2026                                 FAC S - 20"
+"txt": "AVGAS PN required PH AD OPR. MOGAS on request (V, MC. PayPal)."
 },
 "YSNF": {
 "f": [
@@ -1828,6 +2287,14 @@
 "h24": false,
 "txt": "AIR BP - JET A1 CTC AD Supervisor/ARO."
 },
+"YSPT": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "AVGAS, JET A1, ULP, oil AVBL, CTC ARO. Maintenance facility AVBL"
+},
 "YSRD": {
 "f": [
 "JET A1"
@@ -1843,7 +2310,7 @@
 "YSSY": {
 "f": [],
 "h24": false,
-"txt": "For information regarding refuellers hours, fuel types available and acceptable payments methods contact the following: AIR BP – Air Refuel: PH: +61 2 9313 4241 or 0418 619 365, VHF 129.9. Additional contact details for fuel companies, FBO, catering, ramp and other associated services are available from Sydney’s Airport web address: www.sydneyairport.com.au/corporate/partner-with-us/services 26 NOV 2026                               Information may be continued on the next page: PTO AIP Australia                               26 NOV 2026                               FAC S - 48"
+"txt": "For information regarding refuellers hours, fuel types available and acceptable payments methods contact the following: AIR BP – Air Refuel: PH: +61 2 9313 4241 or 0418 619 365, VHF 129.9. Additional contact details for fuel companies, FBO, catering, ramp and other associated services are available from Sydney’s Airport web address: www.sydneyairport.com.au/corporate/partner-with-us/services NOV 2026                               Information may be continued on the next page: PTO"
 },
 "YSTW": {
 "f": [
@@ -1869,6 +2336,14 @@
 "h24": true,
 "txt": "BP: AVGAS H24. Mid Murray Flying Club via BP carnet card swipe bowser, otherwise PN required. IOR Aviation: JET A1 H24 self-service bowser. Payment via IOR Aviation tag for account holders or the Fuelcharge APP, PH 1300 457 467."
 },
+"YSWL": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "D     Aero Refuellers: JET A1 and AVGAS H24 self-serve bowsers. Accepts Aero H H Refuellers cards, V and MC. PH 02 6540 1850."
+},
 "YTDN": {
 "f": [
 "AVGAS"
@@ -1881,7 +2356,7 @@
 "JET A1"
 ],
 "h24": false,
-"txt": "Greatland Pty Ltd: JET A1. Privately owned stock - CTC ARO. 26 NOV 2026 AIP Australia                                26 NOV 2026                                           FAC T - 9"
+"txt": "Greatland Pty Ltd: JET A1. Privately owned stock - CTC ARO."
 },
 "YTEM": {
 "f": [
@@ -1896,7 +2371,15 @@
 "JET A1"
 ],
 "h24": false,
-"txt": "JET A1 available for emergency services operations. Call out fee may apply. PH ARO. 26 NOV 2026 AIP Australia                                       26 NOV 2026                                           FAC T - 13"
+"txt": "JET A1 available for emergency services operations. Call out fee may apply. PH ARO."
+},
+"YTGM": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Phone ARO. AVGAS and JET A1. Self-serve bowser AVBL H24 (Credit card 6 swipe machine (pin only))."
 },
 "YTHN": {
 "f": [
@@ -1904,6 +2387,14 @@
 ],
 "h24": false,
 "txt": "Ground handling and fuel (JET A1) by prior arrangement with AD OPR."
+},
+"YTIB": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "A      Tracy Hotchin (Tibooburra Hotel). Phone to check fuel availability. Airport transfers and accommodation AVBL. PH 08 8091 3310. AVGAS, JET A1."
 },
 "YTMO": {
 "f": [],
@@ -1956,6 +2447,14 @@
 "h24": true,
 "txt": "Aero Refuellers: AVGAS H24 self-service. Accepts Aero Refuellers, V and MC. PH 0428 906 103 or 0407 290 925. Skyfuel: JET A1 H24 self serve bowser accepts MC, V and Skyfuel carnet card. PH 0418 862 100, 0407 290 925 or 0417 780 280. Refer to www.skyfuel.com.au for site information and orientation."
 },
+"YTST": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "C 1 AVGAS, JET A1. Limited supply, PPR CTC AD OPR. 2 3 4"
+},
 "YTWB": {
 "f": [
 "JET A1",
@@ -1996,6 +2495,14 @@
 "h24": false,
 "txt": "Skyfuel AVGAS HJ self serve bowser activated by MC, V and Skyfuel carnets. PH 0418 862 100 or 0417 780 280. Oil AVBL for purchase with prior arrangement, CTC AD OPR."
 },
+"YWBR": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": false,
+"txt": "JET A1 and AVGAS AVBL - 4HR PN required. Phone ARO. AH call-out fee applies BTN 1600-0700 Local."
+},
 "YWCA": {
 "f": [
 "JET A1",
@@ -2017,7 +2524,7 @@
 "AVGAS"
 ],
 "h24": true,
-"txt": "Windorah Aviation Fuels: H24 PH AD OPR. AVGAS and JET A1 bowser. Credit card machine available ONLY for AVGAS. JET A1 available by appointment only. Call out fees may apply. 26 NOV 2026                                  Information may be continued on the next page: PTO AIP Australia                                                26 NOV 2026                                FAC W - 44"
+"txt": "Windorah Aviation Fuels: H24 PH AD OPR. AVGAS and JET A1 bowser. Credit card machine available ONLY for AVGAS. JET A1 available by appointment only. Call out fees may apply."
 },
 "YWGA": {
 "f": [
@@ -2033,6 +2540,21 @@
 "h24": false,
 "txt": "MOGAS AVBL at bowser located TWY east RWY 14/32."
 },
+"YWGN": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "301° 1NM AVGAS, Greg Ball PH: 0428 611 360. Emergency only."
+},
+"YWGT": {
+"f": [
+"JET A1",
+"AVGAS"
+],
+"h24": true,
+"txt": "Skyfuel AVGAS and JET A1, H24 self-service bowsers accepts MC, V and Skyfuel Carnet card. PH 0418 862 100 or 0417 780 280. Refer to B             www.skyfuel.com.au for site information and orientation."
+},
 "YWHA": {
 "f": [
 "JET A1",
@@ -2041,10 +2563,18 @@
 "h24": false,
 "txt": "AVGAS: self serve credit card facilities AVBL in Bay 1 only. JET A1: PH AD OPS, AVBL in Bay 1 only. VISA or MC required for non-account holders. No call-out fee."
 },
+"YWHC": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "AVGAS 100LL AVBL. Phone Matt Young 08 8091 6606 (24H)."
+},
 "YWHG": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel."
+"txt": "Nil fuel.",
+"none": true
 },
 "YWHP": {
 "f": [
@@ -2065,7 +2595,15 @@
 "YWKS": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
+},
+"YWLG": {
+"f": [
+"AVGAS"
+],
+"h24": true,
+"txt": "SHELL - Walgett Aero Club: PH 0418 259 165 or 6 A             162           0484 002 073. AVGAS H24 Cardswipe bowser (MC, V credit and debit cards accepted, PIN required for both), No Carnet. AVGAS, ASO W100, W100PLUS."
 },
 "YWLM": {
 "f": [
@@ -2088,6 +2626,13 @@
 ],
 "h24": false,
 "txt": "JET A1 AVBL. Contact ARO. No fuel AVBL on Bay 2."
+},
+"YWMP": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "Private Supply: DLY HJ. Phone 07 4094 8333. Limited supply - private stocks. AVGAS."
 },
 "YWRN": {
 "f": [
@@ -2127,12 +2672,26 @@
 "h24": true,
 "txt": "AVGAS and JET A1 AVBL H24 self-serve. Fuel supplied by IOR Aviation, PH 1300 457 467. Payment via IOR Aviation tag for account holders or via the Fuelcharge APP."
 },
+"YWUD": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "Flying Fuels - 24/7 AVGAS 100 AVBL, all itinerant customers welcome. PH 0412 602 447."
+},
 "YWVA": {
 "f": [
 "AVGAS"
 ],
 "h24": true,
 "txt": "Aero Refuellers: H24 AVGAS bowser. Accepts Aero Refuellers cards, V and MC. PH 0413 003 808."
+},
+"YWWI": {
+"f": [
+"JET A1"
+],
+"h24": false,
+"txt": "Fuel facilities: Limited JET A1. Private installation. Contact ARO."
 },
 "YWWL": {
 "f": [
@@ -2144,7 +2703,8 @@
 "YWYM": {
 "f": [],
 "h24": false,
-"txt": "NIL fuel AVBL."
+"txt": "NIL fuel AVBL.",
+"none": true
 },
 "YWYY": {
 "f": [
@@ -2162,6 +2722,13 @@
 "h24": false,
 "txt": "2230-0730 UTC. AVGAS and JET A1 drums only. Phone 08 8956 4040 O123 O125."
 },
+"YYNG": {
+"f": [
+"AVGAS"
+],
+"h24": false,
+"txt": "AD Local Fuel Info: Phone 0428 693 365. Aero Refuellers: AVGAS bowser accepts Aero Refuellers carnet card, V, MC (debit and credit) 02 6041 1599 BH.  .-"
+},
 "YYRM": {
 "f": [
 "AVGAS"
@@ -2172,7 +2739,8 @@
 "YYRN": {
 "f": [],
 "h24": false,
-"txt": "Nil fuel AVBL."
+"txt": "Nil fuel AVBL.",
+"none": true
 },
 "YYWG": {
 "f": [

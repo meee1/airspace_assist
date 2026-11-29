@@ -5183,7 +5183,7 @@ function fuelBadges(g,F,x,y,rd){ const L=[...new Set(F.f.map(t=>t==='AVGAS UL91'
 function fuelUI(){ $('mapFuel').setAttribute('aria-pressed',FLY.on); $('fuelLeg').hidden=!FLY.on; $('fuelJetOnly').setAttribute('aria-pressed',FLY.jet); $('fuelJetOnly').classList.toggle('on',FLY.jet);
   $('fuelLegSrc').textContent= FDB? `ERSA ${FDB.cycle}, ${FDB.n} aerodromes` : 'no ERSA fuel data in this build'; }
 function fuelTypeOf(t){ return t==='AVGAS UL91'? 'AVGAS (unleaded UL91)' : t; }
-function fuelHtml(a){ if(!FDB) return ''; const F=FDB.items[a.i]; if(!F) return 'No fuel listed in ERSA';
+function fuelHtml(a){ if(!FDB) return ''; const F=FDB.items[a.i]; if(!F) return 'No fuel listed in ERSA'; if(F.none) return '<span class="no">No fuel at the aerodrome</span> (ERSA: see the note for the nearest)';
   return (F.f.length? F.f.map(t=>`<b class="${t==='JET A1'?'fj':t==='MOGAS'?'fm':'fa'}">${t==='JET A1'?'J':t==='MOGAS'?'M':'A'}</b>${esc(fuelTypeOf(t))}`).join(' ') : 'see ERSA')+(F.h24?' · H24':'')+(F.no&&F.no.length?` · <span class="no">${esc(F.no.join(', '))} not available</span>`:''); }
 function fuelBox(a){ const el=$('adFuel'); if(!FDB){ el.hidden=true; return; } const F=FDB.items[a.i], key=a.i+(F?F.txt.length:0); if(el.dataset.k===key) return; el.dataset.k=key; el.hidden=false;
   el.innerHTML=`<summary>Fuel: ${fuelHtml(a)}</summary>`+(F? `<div class="tx">${esc(F.txt)}</div><div class="tx">From the ERSA (${esc(FDB.cycle)}) handling services: check the FAC entry, hours, notice and payment before you rely on it.</div>` : `<div class="tx">The ERSA (${esc(FDB.cycle)}) entry lists no fuel. Check the FAC entry.</div>`); }

@@ -28,11 +28,26 @@ def entry(pages, icao, a, b):
     e = next((i for i in range(s + 1, len(L)) if (m := ICAOL.search(L[i])) and m.group('i') != icao), len(L))
     return L[s:e]
 
+# ERSA FAC section names: also recognised when indented (30 Nov 2026: Mount Beauty's HANDLING SERVICES AND FACILITIES sits beside the
+# runway diagram, indented, and was missed); other indented capitals (diagram labels such as FUEL FARM) aren't headings
+KNOWN = {'HANDLING SERVICES AND FACILITIES', 'PASSENGER FACILITIES', 'APRONS AND TAXIWAYS', 'AERODROME OBSTACLES', 'PHYSICAL CHARACTERISTICS',
+         'METEOROLOGICAL INFORMATION PROVIDED', 'AERODROME AND APPROACH LIGHTING', 'OTHER LIGHTING', 'ATS AND AERODROME COMMUNICATION FACILITIES',
+         'RADIO NAVIGATION AND LANDING AIDS', 'LOCAL TRAFFIC REGULATIONS', 'FLIGHT PROCEDURES', 'NOISE ABATEMENT PROCEDURES', 'ADDITIONAL INFORMATION',
+         'CHARTS RELATED TO THE AERODROME', 'REMARKS', 'FUEL', 'FUEL AND OIL', 'SURFACE MOVEMENT GUIDANCE', 'EMERGENCY AND OTHER SERVICES'}
+
+# lines that aren't the entry's text: page footers/headers ("26 NOV 2026", "AIP Australia ... FAC M - 69") and runway-diagram labels
+# ("14", "04 32", "18L") that sit beside the text in the layout
+JUNK = re.compile(r'^(\d{1,2} [A-Z]{3} \d{4}|AIP Australia\b.*|.*\bFAC [A-Z] - \d+)$')
+LEAD = re.compile(r'^(?:\d{2}[LRC]?\s+)+(?=\S)')
+
 def section(L, names):
     out, on = [], False
     for l in L:
-        if HEAD.match(l.rstrip()): on = l.strip() in names; continue
-        if on and l.strip(): out.append(l.strip())
+        if HEAD.match(l.rstrip()) or l.strip() in KNOWN: on = l.strip() in names; continue
+        t = l.strip()
+        if not on or not t or JUNK.match(t) or re.fullmatch(r'(\d{2}[LRC]?\s*)+', t): continue
+        t = re.sub(r'\s+\d{1,2} [A-Z]{3} \d{4}\b.*$', '', LEAD.sub('', t))   # a diagram label or a footer run into the line
+        if t: out.append(t)
     return out
 
 def build(txt, idxp):
@@ -49,13 +64,20 @@ def build(txt, idxp):
         if cur: paras.append(cur)
         fp = [p for p in paras if FUELY.search(p)]
         if not fp: continue
-        t = ' '.join(fp).replace('�', '"')
+        t = re.sub(r'[\x00-\x08\x0b-\x1f]', '', ' '.join(fp).replace('�', '"')).strip()   # control characters from the PDF text (YBLC)
         neg = [n for n, r in TYPES if any(r.search(m.group(1)) for m in NEG.finditer(t))]
         tp = NEG.sub(' ', t)
         f = [n for n, r in TYPES if r.search(tp)]
+        # no fuel at the aerodrome itself ("Fuel not AVBL. AVGAS AVBL 9NM to the north at Arkaroola", "Nil fuel AVBL"): the types that
+        # follow are somewhere else, so none here; ERSA's text is kept for the pointer (30 Nov 2026: YBLC)
+        # only a statement that ends there ("Nil fuel AVBL.", "No fuel at airport.", "Nil fuel onsite,"): "Fuel not AVBL whilst RPT ACFT
+        # on APN" (Burketown) is a condition, and the fuel that follows is there
+        nofuel = bool(re.match(r'^(?:Nil fuel|No fuel|Fuel not AVBL|Fuel NIL|Fuel: Nil)(?:\s+(?:AVBL|onsite|on site|at (?:the )?(?:airport|aerodrome|AD|airstrip)))?\s*(?:[.,;]|$)', t, re.I))
+        if nofuel: f = []
         if 'AVGAS UL91' in f and 'AVGAS' in f and not re.search(r'\bAVGAS\b(?!\s*UL)|\b100\s?LL\b', tp, re.I): f.remove('AVGAS')   # AVPULP only
         if not f and not re.search(r'\bfuel\b', t, re.I): continue
-        items[icao] = {'f': f, 'h24': bool(re.search(r'\bH24\b', t)), 'txt': t[:700]}
+        items[icao] = {'f': f, 'h24': bool(re.search(r'\bH24\b', t)) and not nofuel, 'txt': t[:700]}
+        if nofuel: items[icao]['none'] = True
         if neg: items[icao]['no'] = [n for n in neg if n not in f]
         if not items[icao].get('no'): items[icao].pop('no', None)
     return items

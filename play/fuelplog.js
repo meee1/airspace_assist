@@ -12,6 +12,9 @@ const {chromium}=require('playwright'); const {PX9}=require('./px9.js');
   ok(r.n>250&&r.all.includes('YMMB')&&r.all.includes('YLIL')&&r.jet.includes('YMMB')&&!r.jet.includes('YLIL')&&r.saved&&/Jet A1/.test(r.leg),`Fuel layer: ${r.all.length} aerodromes badged in view (ERSA ${r.cyc}, ${r.n} in all); Jet A1 only drops Lilydale (AVGAS only): ${r.jet.length}`);
   r=await p.evaluate(()=>{ st.pin='YMNG'; render(); const e=$('adFuel'); return {s:e.querySelector('summary').textContent, tx:e.textContent}; });
   ok(/AVGAS/.test(r.s)&&/JET A1 not available/.test(r.s)&&!/JJET/.test(r.s),`Mangalore card: "${r.s}"`);
+  // Mount Beauty's heading is indented in the ERSA (beside the runway diagram); Arkaroola's fuel is 9 NM away (30 Nov 2026)
+  r=await p.evaluate(()=>{ const out={}; for(const c of ['YMBT','YBLC','YBKT']){ st.pin=c; render(); out[c]=$('adFuel').querySelector('summary').textContent; } st.pin=null; render(); return out; });
+  ok(/JET A1/.test(r.YMBT)&&/AVGAS/.test(r.YMBT)&&/H24/.test(r.YMBT)&&/No fuel at the aerodrome/.test(r.YBLC)&&/JET A1/.test(r.YBKT),`Mount Beauty "${r.YMBT}" · Arkaroola "${r.YBLC}" · Burketown (fuel not while RPT is on the apron) "${r.YBKT}"`);
   await p.evaluate(()=>{ st.pin=null; render(); });
   r=await p.evaluate(()=>{ const a=DATA.ap.find(x=>x.i==='YTYA'); window.__mmLL=[a.la+0.003,a.lo]; const inv=MAP.inv; MAP.inv=()=>window.__mmLL; try{ mapMenu(100,100); }finally{ MAP.inv=inv; } const t=$('mapMenu').textContent; $('mapMenu').hidden=true; return t; });
   ok(/Fuel YTYA\s*JET A1, AVGAS UL91, AVGAS · H24/.test(r),'map menu at Tyabb: '+(/Fuel YTYA[^·]*· H24/.exec(r)||[''])[0]);
