@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1795665740360;
+const APP_BUILT=1795979019233;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -3549,8 +3549,10 @@ function drawMap0(la,lo,h,pick,AS,altFt){
         if(r.tmp){ g.lineWidth=2; g.setLineDash([3,2.5]); g.strokeStyle=WX_COL[r.tmp]; g.beginPath(); g.arc(x,y,rd+8.5,0,2*Math.PI); g.stroke(); g.setLineDash([]); } } }
     g.beginPath(); g.arc(x,y,rd,0,2*Math.PI); g.fillStyle=sel?C.acc:C.ink; g.lineWidth=1.5; g.strokeStyle=C.bg; g.stroke(); g.fill();
     if(sel||MAP.range<=20){ g.fillStyle=sel?C.acc:C.dim; g.textAlign='left'; g.fillText(ad.i,x+rd+4,y+3);
-      if(sel){ const nm=callName(ad.n,ad.i); if(nm&&nm.toUpperCase()!==ad.i){ const f0=g.font; g.font=f0.replace(/\d+(\.\d+)?px/,'11px'); const tw=g.measureText(nm).width;   /* the selected aerodrome's name too (26 Nov 2026, Michael: "when clicking YOLA, the airport name doesnt show") */
-        g.globalAlpha=.85; g.fillStyle=C.bg; g.fillRect(x+rd+2,y+6,tw+4,13); g.globalAlpha=1; g.fillStyle=C.acc; g.fillText(nm,x+rd+4,y+16); g.font=f0; } } }
+      if(sel){ const nm=callName(ad.n,ad.i); if(nm&&nm.toUpperCase()!==ad.i){ const f0=g.font, cw=g.measureText(ad.i).width, x0=x+rd+4+cw+5; g.font=f0.replace(/\d+(\.\d+)?px/,'11px'); const tw=g.measureText(nm).width;
+          /* the selected aerodrome's name (26 Nov 2026, Michael: "when clicking YOLA, the airport name doesnt show"), on the code's line after it:
+             under the code it sat on the CTAF frequency box (30 Nov 2026, Michael: "De conflict the name vs ctaf frequency") */
+          g.globalAlpha=.85; g.fillStyle=C.bg; g.fillRect(x0-2,y-7,tw+4,13); g.globalAlpha=1; g.fillStyle=C.acc; g.fillText(nm,x0,y+3); g.font=f0; } } }
   }
   { const L=$('wxLeg'); if(L){ L.hidden=!wxN; $('wxLegT').textContent= wxEt? '· plan aerodromes at ETA' : ''; } MAP.wxN=wxN; }
   if(MAP.ctaf && MAP.range<=40){ // frequency under each aerodrome, in its group colour
