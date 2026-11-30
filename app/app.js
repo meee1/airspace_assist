@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796039903889;
+const APP_BUILT=1796071631959;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -3676,7 +3676,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
       if(Math.hypot(x2-x1,y2-y1)<g.measureText(t).width+16) return; g.save(); g.translate((x1+x2)/2,(y1+y2)/2); g.rotate(a); g.strokeStyle=C.bg; g.fillStyle=col; g.strokeText(t,0,-6); g.fillText(t,0,-6); g.restore(); });
     g.restore(); }
   // range circle (fuel timer): to the reserve at your groundspeed (solid), out and back (dashed), round you
-  if(ls.get('rangeRing',false)){ const S=fuState(); if(S&&S.rangeNM>0){ const W_=S.wind&&S.wind.kt<S.wind.tas*0.8? S.wind : null, hrs=S.endMin/60;
+  if(ls.get('rangeRing',false)){ const S=fuState(); let rnShown=false; if(S&&S.rangeNM>0){ const W_=S.wind&&S.wind.kt<S.wind.tas*0.8? S.wind : null, hrs=S.endMin/60;
       g.save(); g.strokeStyle=C.acc; g.lineWidth=2.2; g.globalAlpha=.9; let lab;
       if(W_){ // with a wind the range isn't a circle: further downwind, less into it. One way: TAS × time, carried downwind.
         // Out and back: on each bearing, the distance you can fly out and still get home (slower one way than the other).
@@ -3685,14 +3685,17 @@ function drawMap0(la,lo,h,pick,AS,altFt){
           one.push(at(b,d1)); ob.push(at(b,d2)); a0=Math.min(a0,d1); a1=Math.max(a1,d1); b0=Math.min(b0,d2); b1=Math.max(b1,d2); }
         const path=L=>{ g.beginPath(); L.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.closePath(); g.stroke(); };
         path(one); g.setLineDash([8,6]); g.lineWidth=1.6; path(ob); g.setLineDash([]);
-        const top=L=>L.reduce((m,q)=>q[1]<m[1]?q:m), t1=top(one), t2=top(ob);
-        lab=[[`RANGE ${Math.round(a0)}–${Math.round(a1)} NM · wind ${fmt3(W_.dir)}°T/${Math.round(W_.kt)} ${W_.src} · ${fuHM(S.endMin)} to reserve`,t1[0],t1[1]-6],[`OUT & BACK ${Math.round(b0)}–${Math.round(b1)} NM`,t2[0],t2[1]-6]]; }
+        const top=L=>L.reduce((m,q)=>q[1]<m[1]?q:m), bot=L=>L.reduce((m,q)=>q[1]>m[1]?q:m), t1=bot(one), t2=top(ob);   /* the range label under the ring: its top is usually behind the tiles */
+        lab=[[`RANGE ${Math.round(a0)}–${Math.round(a1)} NM · wind ${fmt3(W_.dir)}°T/${Math.round(W_.kt)} ${W_.src} · ${fuHM(S.endMin)} to reserve`,t1[0],t1[1]+14,top(one)[1]-6],[`OUT & BACK ${Math.round(b0)}–${Math.round(b1)} NM`,t2[0],t2[1]-6]]; }
       else { const rr=S.rangeNM*sc, hr=rr/2;
         g.beginPath(); g.arc(ox,oy,rr,0,2*Math.PI); g.stroke(); g.setLineDash([8,6]); g.lineWidth=1.6; g.beginPath(); g.arc(ox,oy,hr,0,2*Math.PI); g.stroke(); g.setLineDash([]);
-        lab=[[`RANGE ${Math.round(S.rangeNM)} NM · ${fuHM(S.endMin)} to reserve`,ox,oy-rr-6],[`OUT & BACK ${Math.round(S.rangeNM/2)} NM`,ox,oy-hr-6]]; }
+        lab=[[`RANGE ${Math.round(S.rangeNM)} NM · ${fuHM(S.endMin)} to reserve`,ox,oy+rr+14,oy-rr-6],[`OUT & BACK ${Math.round(S.rangeNM/2)} NM`,ox,oy-hr-6]]; }
       g.font='700 10.5px "IBM Plex Mono", monospace'; g.textAlign='center'; g.lineWidth=3; g.strokeStyle=C.bg; g.fillStyle=C.acc; g.globalAlpha=1;
-      for(const [t,x,y] of lab) if(y>12&&y<Hh-4){ const hw=g.measureText(t).width/2+4, xx=Math.max(hw,Math.min(W-hw,x)); g.strokeText(t,xx,y); g.fillText(t,xx,y); }
-      g.restore(); } }
+      for(let [t,x,y,y2] of lab){ if(!(y<Hh-4)&&y2!=null) y=y2; if(!(y>12&&y<Hh-4)) continue; rnShown=true; const hw=g.measureText(t).width/2+4, xx=Math.max(hw,Math.min(W-hw,x)); g.strokeText(t,xx,y); g.fillText(t,xx,y); }
+      g.restore(); }
+    if(!rnShown){ const t= !S? 'RANGE: set the fuel (More → Fuel timer)' : !(S.rangeNM>0)? 'RANGE: at or below your reserve' : `RANGE ${Math.round(S.rangeNM)} NM · off the map, zoom out`;
+      g.save(); g.font='700 10.5px "IBM Plex Mono", monospace'; g.textAlign='center'; g.lineWidth=3; g.strokeStyle=C.bg; g.fillStyle= S&&S.rangeNM>0? C.acc : C.warn||C.acc;
+      const hw=g.measureText(t).width/2+4, xx=Math.max(hw,Math.min(W-hw,ox)), yy=Math.min(Hh-8,oy+40); g.strokeText(t,xx,yy); g.fillText(t,xx,yy); g.restore(); } }
   // the area you're in, highlighted: the control zone you're inside (below its top), else the CTAF area of the aerodrome on the
   // CTAF tile, cut by the same halfway lines as the split CTAF areas; a marker at its nearest edge with the distance to it
   if(ZHI.on&&!MAP.pan){ const edge=[]; let drew=false;
@@ -6274,12 +6277,18 @@ $('fpNew').onclick=()=>{ FP_EDIT=true; render(); $('fpAddIn').focus(); };
 $('bFuel').onclick=fuOpen; $('sFuel').onclick=fuOpen; $('fuClose').onclick=()=>$('fuDlg').close();
 $('fuSet').onclick=()=>{ const f=parseFloat($('fuFob').value), b=parseFloat($('fuBurn').value), r=$('fuRes').value.trim();
   if(!(f>=0)||!(b>0)){ $('fuNow').innerHTML='<small class="w">Enter the fuel on board and the burn rate.</small>'; return; }
-  FUEL.res= r!==''&&+r>=0? +r : null; fuSet(f,b); fuTick(); render(); };
+  FUEL.res= r!==''&&+r>=0? +r : null; fuSet(f,b); fuTick(); if(RNG_WANT){ RNG_WANT=false; rngSet(true); } else render(); };
 $('fuRun').onclick=()=>{ FUEL.on? fuStop() : fuStart(); fuTick(); render(); };
 $('fuAuto').onchange=()=>{ FUEL.auto=$('fuAuto').checked; fuSave(); };
 $('fuRem').onchange=()=>{ FUEL.rem=+$('fuRem').value; FUEL.remT=Date.now(); fuSave(); };
 $('mapRange').setAttribute('aria-pressed',!!ls.get('rangeRing',false));
-$('mapRange').onclick=()=>{ const on=!ls.get('rangeRing',false); if(on&&!fuState()){ fuOpen(); return; } ls.set('rangeRing',on); $('mapRange').setAttribute('aria-pressed',on); render(); };
+// Range (1 Dec 2026, Michael: "When I turn on range, it doesn't show"): the circle is your whole range (often 100+ NM), off a
+// 10-20 NM map, so turning it on zooms out to fit it (rngFit); with no fuel set it opens the fuel timer and Set fuel now turns it on
+function rngFit(){ const S=fuState(); if(!S||!(S.rangeNM>0)) return; const need=S.rangeNM; if(MAP.range>=need) return;
+  MAP.range=RANGES.find(r=>r>=need)||RANGES[RANGES.length-1]; ls.set('mapRange',MAP.range); }
+function rngSet(on){ ls.set('rangeRing',on); $('mapRange').setAttribute('aria-pressed',on); if(on) rngFit(); render(); }
+let RNG_WANT=false;
+$('mapRange').onclick=()=>{ const on=!ls.get('rangeRing',false); if(on&&!fuState()){ RNG_WANT=true; fuOpen(); return; } rngSet(on); };
 $('mapMeas').onclick=()=>measSet(!MEAS.on);
 $('measDone').onclick=()=>measSet(false); $('measClr').onclick=()=>{ MEAS.pts=[]; measUI(); render(); }; $('measUndo').onclick=()=>{ MEAS.pts.pop(); measUI(); render(); };
 $('measFrom').onclick=()=>{ if(!st.pos) return; MEAS.pts=[{la:st.pos[0],lo:st.pos[1],n:'You',me:true}]; measUI(); render(); };
