@@ -40,10 +40,19 @@ KNOWN = {'HANDLING SERVICES AND FACILITIES', 'PASSENGER FACILITIES', 'APRONS AND
 JUNK = re.compile(r'^(\d{1,2} [A-Z]{3} \d{4}|AIP Australia\b.*|.*\bFAC [A-Z] - \d+)$')
 LEAD = re.compile(r'^(?:\d{2}[LRC]?\s+)+(?=\S)')
 
+# a known section name at the end of a line, after a diagram label and a wide gap (30 Nov 2026: Port Lincoln's
+# "Port Lincoln     HANDLING SERVICES AND FACILITIES")
+TAILH = re.compile(r'\s{3,}(' + '|'.join(re.escape(k) for k in sorted(KNOWN, key=len, reverse=True)) + r')\s*$')
+
 def section(L, names):
-    out, on = [], False
+    out, on, col = [], False, 0
     for l in L:
-        if HEAD.match(l.rstrip()) or l.strip() in KNOWN: on = l.strip() in names; continue
+        h = l.strip() if (HEAD.match(l.rstrip()) or l.strip() in KNOWN) else ((m := TAILH.search(l)) and m.group(1))
+        if h: on = h in names; col = l.index(h); continue
+        # an indented section (beside the runway diagram): the text starts at the heading's column; labels left of it, or
+        # after a wide gap on the right, are the diagram's
+        if col and len(l) > col and l[col - 1] == ' ': l = l[col:]
+        if col: l = re.split(r'\s{6,}', l.strip())[0]
         t = l.strip()
         if not on or not t or JUNK.match(t) or re.fullmatch(r'(\d{2}[LRC]?\s*)+', t): continue
         t = re.sub(r'\s+\d{1,2} [A-Z]{3} \d{4}\b.*$', '', LEAD.sub('', t))   # a diagram label or a footer run into the line
