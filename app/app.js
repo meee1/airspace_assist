@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796082487486;
+const APP_BUILT=1796101571303;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -217,6 +217,16 @@ function terrainFt(la,lo){ // max of the 4 surrounding posts (15" since 1 Dec 20
   const m=Math.max(t[y*W+x],t[y*W+x+1],t[(y+1)*W+x],t[(y+1)*W+x+1]);
   return m*3.28084;
 }
+// terrain tiles stored for offline use (1 Dec 2026, Michael: "add terrain download status/progress to the start screen"): the
+// count of tiles in the cache, and whether they are an older spacing than the index (30" tiles after the 15" update: one stored
+// tile is unpacked and its posts per side compared with the index's n). Old tiles count as not stored, so the loading screen
+// and the Offline line show the new set downloading. {n, want, old, res}
+const TERS={t:0,r:null};
+async function terStored(){ if(TERS.r&&Date.now()-TERS.t<2500) return TERS.r;
+  const c=await caches.open('radio-au-terrain'), ks=(await c.keys()).filter(k=>/\.bin\.z$/.test(k.url)), want=TER.have.size, n0=(TER.idx&&TER.idx.n)||0;
+  let old=false;
+  if(ks.length&&n0&&typeof DecompressionStream!=='undefined'){ try{ const r=await c.match(ks[0]); const b=await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); old=Math.round(Math.sqrt(b.byteLength/2))!==n0; }catch(e){} }
+  TERS.t=Date.now(); return TERS.r={n: old? 0 : Math.min(ks.length,want), want, old, res:(TER.idx&&TER.idx.res)||30}; }
 function terPrefetch(la,lo){ if(!TER.ok) return; for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++){ const n=tName(Math.floor(la)+a,Math.floor(lo)+b); if(TER.have.has(n)&&!TER.tiles.has(n)) terLoad(n); } }
 
 /* ---------- navigation points: VFR waypoints (ERSA), navaids (DAH + ERSA freq), IFR waypoints (DAH) ---------- */
@@ -7581,9 +7591,9 @@ async function offlineStatus(){
   if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller||!window.caches){ el.innerHTML=' <b>Offline:</b> not set up yet (open once online over https).'; return; }
   try{ const ks=(await caches.keys()).filter(k=>/^radio-au-[0-9a-f]{10}$/.test(k)); let app=false;
     for(const k of ks){ const c=await caches.open(k); if(await c.match('data.json',{ignoreSearch:true}) && await c.match('app.js',{ignoreSearch:true}) && await c.match('urban.json',{ignoreSearch:true}) && (!META.next || await c.match('data-next.json',{ignoreSearch:true}))) app=true; }
-    const tc=await caches.open('radio-au-terrain'), n=(await tc.keys()).filter(k=>/\.bin\.z$/.test(k.url)).length, want=TER.have.size;
+    const TS=TER.ok? await terStored() : {n:0,want:0}, n=TS.n, want=TS.want;
     let cst=''; try{ await coastIndex(); const h=(await coastStored()).have.size; cst=`, coastline ${h>=COAST.c.size?'all':h+'/'+COAST.c.size} areas`; }catch(e){}
-    el.innerHTML=` <b>Offline:</b> ${app?'app and AIP data stored':'app not stored yet'}${TER.ok?`, terrain ${n}/${want} tiles`:''}${CH.need?`, charts ${CH.have}/${CH.need} tiles`:''}${cst}${app&&(!TER.ok||n>=want)&&CH.have>=CH.need?' — ready to fly without signal.':'.'}`;
+    el.innerHTML=` <b>Offline:</b> ${app?'app and AIP data stored':'app not stored yet'}${TER.ok?`, terrain ${n}/${want} tiles${TS.old?' (downloading the '+TS.res+'\u2033 update)':''}`:''}${CH.need?`, charts ${CH.have}/${CH.need} tiles`:''}${cst}${app&&(!TER.ok||n>=want)&&CH.have>=CH.need?' — ready to fly without signal.':'.'}`;
   }catch(e){ el.textContent=''; } }
 /* ---------- loading screen, part two: the offline content (24 Nov 2026, Michael: "Update the loading screen to include the other
    static content like coast line etc"). Once the app has started, the screen lists what's stored for use without signal:
@@ -7605,7 +7615,7 @@ async function bootOffline(){ const B=$('boot'); if(!B||!window.__boot) return;
   // those bytes per second over the last ~4 s
   const chAvg=()=>{ let B=0,T=0; for(const e of (CH.idx||[])){ if(!e||!e.bytes||!e.levels) continue; B+=e.bytes; for(const l of e.levels) T+=(l.tiles||[]).length; } return T? B/T : 60e3; };
   async function counts(){ const C=[];
-    if(TER.ok){ const n=(await (await caches.open('radio-au-terrain')).keys()).filter(k=>/\.bin\.z$/.test(k.url)).length; C.push(['t','Terrain',Math.min(n,TER.have.size),TER.have.size,'tiles',(window.__SIZES&&window.__SIZES.terrain||TER.have.size*12.4e3)/TER.have.size]); }
+    if(TER.ok){ const S=await terStored(); C.push(['t',S.old? `Terrain (updating to ${S.res}\u2033)` : `Terrain (${S.res}\u2033)`,S.n,S.want,'tiles',(window.__SIZES&&window.__SIZES.terrain||S.want*47e3)/S.want]); }
     try{ await coastIndex(); const h=(await coastStored()).have.size; C.push(['c','Coastline',Math.min(h,COAST.c.size),COAST.c.size,'areas',((COAST.idx.kb||1600)*1024)/COAST.c.size]); }catch(e){}
     if(CH.need) C.push(['h','Charts you picked',Math.min(CH.have,CH.need),CH.need,'tiles',chAvg()]);
     if(PL.err!=='none'){ const wc=await caches.open('radio-au-wires'); let w=await wc.match('powerlines.json');

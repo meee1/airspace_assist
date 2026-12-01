@@ -11,7 +11,7 @@ const {chromium}=require('playwright'); const {PX9}=require('./px9.js');
   let {ctx,p}=await mk(); await p.goto('http://localhost:8811/index.html?sim=YMMB&alt=1500&trk=000&gs=0');
   await p.waitForFunction(()=>document.getElementById('bootGo')||!document.getElementById('boot'),null,{timeout:30000});
   let r=await rows(p); console.log('     first visit: '+(r? r.li.join(' | ') : '(closed straight away)'));
-  ok(r&&r.go&&r.li.some(t=>/^… Terrain \d+ \/ \d+ tiles/.test(t)||/^✓ Terrain/.test(t))&&r.li.some(t=>/Coastline/.test(t)),'first visit: terrain and coastline rows with counts, Start now');
+  ok(r&&r.go&&r.li.some(t=>/^… Terrain (\((updating to )?\d+″\) )?\d+ \/ \d+ tiles/.test(t)||/^✓ Terrain/.test(t))&&r.li.some(t=>/Coastline/.test(t)),'first visit: terrain and coastline rows with counts, Start now');
   const rate=await p.waitForFunction(()=>{ const e=document.getElementById('bootRate'); return e&&/\/s · .* to go/.test(e.textContent)? e.textContent : (!document.getElementById('boot')? 'closed' : false); },null,{timeout:8000,polling:250}).then(h=>h.jsonValue(),()=>null);
   ok(rate&&(rate==='closed'||/^about [\d.]+ (MB|kB)\/s · [\d.]+ (MB|kB) to go( · about \d+ (s|min))?$/.test(rate)),'download speed shown: '+rate);
   await p.screenshot({path:__dirname+'/bootoff_first.png'});
