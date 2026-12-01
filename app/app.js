@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796071631959;
+const APP_BUILT=1796082487486;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -206,13 +206,13 @@ async function terLoad(n){
     const buf=await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
     TER.tiles.set(n,new Int16Array(buf)); TER.ver=(TER.ver||0)+1; render(); }catch(e){ TER.tiles.set(n,null); setTimeout(()=>{ if(TER.tiles.get(n)===null){ TER.tiles.delete(n); TER.busy.delete(n); } },30000); }   // failed (no signal yet?): try again in 30 s
 }
-function terrainFt(la,lo){ // max of the 4 surrounding 30" posts, feet; null = unknown
+function terrainFt(la,lo){ // max of the 4 surrounding posts (15" since 1 Dec 2026, 30" before), feet; null = unknown
   if(!TER.ok) return null;
   const la0=Math.floor(la), lo0=Math.floor(lo), n=tName(la0,lo0);
   if(TER.sea.has(n)) return 0;
   if(!TER.have.has(n)) return null;
   const t=TER.tiles.get(n); if(t===undefined){ terLoad(n); return null; } if(t===null) return null;
-  const N=(TER.idx.n||121)-1, fy=(la0+1-la)*N, fx=(lo-lo0)*N;
+  const N=Math.round(Math.sqrt(t.length))-1, fy=(la0+1-la)*N, fx=(lo-lo0)*N;   // posts per side from the tile itself: an older cached tile still reads right
   const y=Math.min(N-1,Math.floor(fy)), x=Math.min(N-1,Math.floor(fx)), W=N+1;
   const m=Math.max(t[y*W+x],t[y*W+x+1],t[(y+1)*W+x],t[(y+1)*W+x+1]);
   return m*3.28084;

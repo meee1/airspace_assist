@@ -349,26 +349,27 @@ The app uses SRTM terrain for three things:
 - **AGL limits:** limits such as "700 AGL" are measured from the terrain at your position.
 - **Map shading:** terrain at or above your altitude is red, and terrain within 500 ft below you is amber. The **Terrain** button under the map turns the shading (warnings included) off and on; AGL in the top bar and the elevation profile aren't affected.
 
-The site carries terrain for all of Australia (914 tiles, about 11 MB); with signal the app downloads all of it in the background and keeps it for offline use.
+The site carries terrain for all of Australia (914 tiles, about 43 MB); with signal the app downloads all of it in the background and keeps it for offline use.
 
-Terrain is a 30 arc-second grid (about 900 m). Each cell holds the highest SRTM point inside it, so AGL errs low. It's for awareness, not terrain clearance.
+Terrain is a 15 arc-second grid (about 460 m north–south; 30 arc-seconds, about 925 m, before 1 Dec 2026). Each cell holds the highest SRTM point inside it, so AGL errs low. It's for awareness, not terrain clearance.
 
 ### Update or add terrain (SRTM)
-The tiles are built on your own computer (Python 3, standard library only, normal internet access) and published with the site in `app/terrain/`.
+The tiles are built on your own computer (Python 3, standard library only; NumPy makes it much faster if installed; normal internet access) and published with the site in `app/terrain/`.
 
 1. **Pick the area.** Tiles are 1°×1°, named by their south-west corner (`S38E144.bin.z`). Choose one of:
    ```
    fetch_srtm.bat --around=-38.15,144.36,300            (Windows: within 300 km of Geelong)
    python tools/fetch_srtm.py --bbox=-39.5,140.5,-33.5,150.5
-   python tools/fetch_srtm.py --australia                (all Australian land, about 900 tiles)
+   python tools/fetch_srtm.py --australia                (all Australian land, about 900 tiles; ~9 GB downloaded, ~15 min with NumPy)
    ```
+   `--res 15` (the default) or `--res 30` / `--res 10` sets the post spacing; a spacing different from `index.json` rebuilds every tile. `--jobs N` downloads N tiles at once (default 6).
    To extend the coverage, just run it again with the new area: tiles already built (and tiles found to be all sea) are skipped, and the new ones are added to the list in `app/terrain/index.json`.
-2. **Source data:** by default it downloads SRTM 1 arc-second tiles from the public AWS Terrain Tiles bucket (about 10–25 MB each; only the small processed tiles, about 5–30 KB each, are kept). To use SRTM files you already have, add `--from-dir <folder>`; it accepts `.hgt`, `.hgt.gz` and `.hgt.zip` (e.g. NASA SRTMGL1 or SRTMGL3 from https://search.earthdata.nasa.gov, free Earthdata login).
+2. **Source data:** by default it downloads SRTM 1 arc-second tiles from the public AWS Terrain Tiles bucket (about 6–15 MB each; only the small processed tiles, about 15–90 KB each, are kept). To use SRTM files you already have, add `--from-dir <folder>`; it accepts `.hgt`, `.hgt.gz` and `.hgt.zip` (e.g. NASA SRTMGL1 or SRTMGL3 from https://search.earthdata.nasa.gov, free Earthdata login).
 3. **Rebuild a tile** (e.g. from a better source): delete that `app/terrain/<name>.bin.z` and run the script again for its area; it's rebuilt because the file is missing.
 4. **Publish:** commit and push `app/terrain/` (the new tiles and `index.json`). Nothing else needs rebuilding: the app reads `terrain/index.json` at start-up.
-5. **On the phone:** with signal, the app downloads every tile listed in `index.json` that it hasn't stored yet, in the background, and keeps them for offline use (the footer shows when it's ready to fly without signal). A tile that was rebuilt under the same name is **not** fetched again by a phone that already has it; clear the site's data (or reinstall the app) to pick it up.
+5. **On the phone:** with signal, the app downloads every tile listed in `index.json` that it hasn't stored yet, in the background, and keeps them for offline use (the footer shows when it's ready to fly without signal). A tile that was rebuilt under the same name is **not** fetched again by a phone that already has it; clear the site's data (or reinstall the app) to pick it up. A new spacing (`res` in `index.json`) is different: the service worker deletes the stored tiles and downloads the new set by itself.
 
-Format, if you need it: each tile is zlib-compressed little-endian int16, 121×121 posts at 30 arc-seconds, row 0 at the north edge, each post the highest SRTM elevation (metres) around it.
+Format, if you need it: each tile is zlib-compressed little-endian int16, (3600/res + 1)² posts: 241×241 at 15 arc-seconds (121×121 at 30), row 0 at the north edge, each post the highest SRTM elevation (metres) around it.
 
 ## Radio call guide
 
@@ -459,7 +460,7 @@ The app is built for and tested on a **Google Pixel 9 Pro** (Chrome on Android);
 - **8" tablets in portrait** (about 600 px) get the phone layout at full width. Turning the tablet re-lays it out straight away.
 
 **Offline:** after one load with signal, everything runs without a connection:
-- **What's stored:** the page, the app code (`app.js`, about 290 KB including the EGM96 geoid grid), the ERSA/DAH data (`data.json` and `data-next.json`, about 2 MB each), the urban areas and suburb names (`urban.json`, about 1.8 MB), all the SRTM terrain tiles for all of Australia (914 tiles, about 11 MB), the coastline, power lines, the help pages, and the chart sheets ticked in Options. Terrain and charts are stored straight away, not only for places you've visited.
+- **What's stored:** the page, the app code (`app.js`, about 290 KB including the EGM96 geoid grid), the ERSA/DAH data (`data.json` and `data-next.json`, about 2 MB each), the urban areas and suburb names (`urban.json`, about 1.8 MB), all the SRTM terrain tiles for all of Australia (914 tiles, about 43 MB), the coastline, power lines, the help pages, and the chart sheets ticked in Options. Terrain and charts are stored straight away, not only for places you've visited.
 - **Needs nothing online:** GPS, compass, the map, charts, search, the elevation profile and flight plans.
 - **Check:** the footer says "Offline: app and AIP data stored, terrain 42/42 tiles — ready to fly without signal" once it's ready.
 - **Updates:** they land the next time you open the app with signal. The app waits up to 3 seconds for the network, then starts from the stored copy, so a weak signal in flight doesn't hold it up.

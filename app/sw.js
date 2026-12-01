@@ -1,5 +1,5 @@
-const C='radio-au-7507c67cfa', T='radio-au-terrain', F='radio-au-fonts', X='radio-au-charts', S='radio-au-share', SAT='radio-au-sat', E='radio-au-ersa', PLW='radio-au-wires', SAT_MAX=6000;
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./app.js?v=c85277d312','./urban.json?v=b7ee073b12','./data.json?v=f125575d9a','./data-next.json?v=a653815da6','./docs/aerodrome.html','./docs/alerts-sartime.html','./docs/checklists.html','./docs/data-sources.html','./docs/docs.css','./docs/flight-computer.html','./docs/flight-plan.html','./docs/fuel-wb.html','./docs/getting-started.html','./docs/index.html','./docs/logbook-drive.html','./docs/map.html','./docs/options.html','./docs/preflight.html','./docs/radio-calls.html','./docs/search.js','./docs/search.json','./docs/top-bar.html','./docs/traffic.html','./docs/transcription.html','./docs/weather-notams.html'];   // build files with the ?v= the page asks for
+const C='radio-au-f5c550560f', T='radio-au-terrain', F='radio-au-fonts', X='radio-au-charts', S='radio-au-share', SAT='radio-au-sat', E='radio-au-ersa', PLW='radio-au-wires', SAT_MAX=6000;
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./app.js?v=eb971ab845','./urban.json?v=b7ee073b12','./data.json?v=f125575d9a','./data-next.json?v=a653815da6','./docs/aerodrome.html','./docs/alerts-sartime.html','./docs/checklists.html','./docs/data-sources.html','./docs/docs.css','./docs/flight-computer.html','./docs/flight-plan.html','./docs/fuel-wb.html','./docs/getting-started.html','./docs/index.html','./docs/logbook-drive.html','./docs/map.html','./docs/options.html','./docs/preflight.html','./docs/radio-calls.html','./docs/search.js','./docs/search.json','./docs/top-bar.html','./docs/traffic.html','./docs/transcription.html','./docs/weather-notams.html'];   // build files with the ?v= the page asks for
 // files that belong to this build: served from this build's cache first (the ?v= in the URL is only a network cache-buster),
 // so app code and AIP data can never come from two different builds
 const BUILD=/\/(app\.js|data\.json|data-next\.json|urban\.json)$/;
@@ -8,7 +8,10 @@ const timed=(req,ms)=>{ const ac=new AbortController(); const t=setTimeout(()=>a
 async function precacheTerrain(){   // all SRTM tiles, a few at a time; safe to call again (skips what's stored)
   const c=await caches.open(T);
   try{ const r=await fetch('terrain/index.json',{cache:'no-cache'}); if(!r.ok) return;
-    await c.put('terrain/index.json',r.clone()); const idx=await r.json(), have=new Set((await c.keys()).map(k=>new URL(k.url).pathname.split('/').pop()));
+    const old=await c.match('terrain/index.json').then(x=>x&&x.json()).catch(()=>null);
+    await c.put('terrain/index.json',r.clone()); const idx=await r.json();
+    if(old&&old.res&&idx.res&&old.res!==idx.res) for(const k of await c.keys()) if(/\/terrain\/[^/]+\.bin\.z$/.test(new URL(k.url).pathname)) await c.delete(k);   // new post spacing (30" -> 15", 1 Dec 2026): fetch every tile again
+    const have=new Set((await c.keys()).map(k=>new URL(k.url).pathname.split('/').pop()));
     const todo=(idx.tiles||[]).filter(n=>!have.has(n+'.bin.z'));
     await Promise.all(Array.from({length:4},async()=>{ let n; while((n=todo.shift())!==undefined){ try{ await c.add('terrain/'+n+'.bin.z'); }catch(e){} } }));
   }catch(e){}

@@ -15,7 +15,10 @@ const timed=(req,ms)=>{ const ac=new AbortController(); const t=setTimeout(()=>a
 async function precacheTerrain(){   // all SRTM tiles, a few at a time; safe to call again (skips what's stored)
   const c=await caches.open(T);
   try{ const r=await fetch('terrain/index.json',{cache:'no-cache'}); if(!r.ok) return;
-    await c.put('terrain/index.json',r.clone()); const idx=await r.json(), have=new Set((await c.keys()).map(k=>new URL(k.url).pathname.split('/').pop()));
+    const old=await c.match('terrain/index.json').then(x=>x&&x.json()).catch(()=>null);
+    await c.put('terrain/index.json',r.clone()); const idx=await r.json();
+    if(old&&old.res&&idx.res&&old.res!==idx.res) for(const k of await c.keys()) if(/\/terrain\/[^/]+\.bin\.z$/.test(new URL(k.url).pathname)) await c.delete(k);   // new post spacing (30" -> 15", 1 Dec 2026): fetch every tile again
+    const have=new Set((await c.keys()).map(k=>new URL(k.url).pathname.split('/').pop()));
     const todo=(idx.tiles||[]).filter(n=>!have.has(n+'.bin.z'));
     await Promise.all(Array.from({length:4},async()=>{ let n; while((n=todo.shift())!==undefined){ try{ await c.add('terrain/'+n+'.bin.z'); }catch(e){} } }));
   }catch(e){}
