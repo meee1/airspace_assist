@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796120159665;
+const APP_BUILT=1796155477747;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -5771,8 +5771,17 @@ function render0(){
   srcChip($('sCtafSrc'), st.pin? {t:(pick.a===here?'SELECTED':'CARD '+pick.a.i+' '+callName(pick.a.n,pick.a.i))+' ✕', c:'pin', tip:`${pick.a.i} is selected: the aerodrome card and radio calls are for it instead of the closest aerodrome. Tap to go back to automatic.`}
     : fpWhy&&pick.a!==here? {t:'CARD '+pick.a.i, c:'fp', tip:`The aerodrome card and radio calls are for ${pick.a.i}: ${fpWhy}`} : null);
   { const r=ctafTile(here,herePk,'s'); st.ctafFar=!!r.CI.far; st.twrTile=r.open? {a:here,tp:r.tp} : null; st.hereCtaf=r.CI.f; st.ctafTileAd= r.CI.far||!r.CI.f? null : here;
-    if(nearPk.a!==here&&twrOpenNow(nearPk.a)&&nearPk.d<=10){ const r2=twrPick(nearPk.a,nearPk), ts2=twrStatus(nearPk.a); renderCtl(nearPk.a,r2,true,ts2); st.ctlAd=nearPk.a; }   // a towered field you're near but not in: its ATIS / TWR row still shows
-    else { renderCtl(here,r.tp,r.open,r.ts); st.ctlAd= here.a||(here.x||[]).some(x=>x[0]==='TWR')? here : null; } }
+    // the controlled aerodrome row (ATIS / TWR / GND / APP): the towered aerodrome you're landing at (flight plan or Go to) within
+    // 30 NM, so its ATIS is there before the inbound call; else the nearest open tower within 15 NM; else the tile's aerodrome.
+    // (2 Dec 2026, Michael: "The controlled aerodrome box is not showing on approach to YMMB": it followed the nearest aerodrome
+    // by score within 10 NM, so from the east Caribbean Park, from the south Tyabb, hid it until 4-6 NM out)
+    const hasTwr=a=>(a.x||[]).some(x=>x[0]==='TWR');
+    let cA=null;
+    for(const a2 of DATA.ap){ if(!hasTwr(a2)||Math.abs(a2.la-la)>0.6||Math.abs(a2.lo-lo)>0.8) continue; const pk2=distBrg(la,lo,a2.la,a2.lo);
+      if(pk2[0]<=30&&(adStop(a2)||adPlanned(a2))&&(!cA||pk2[0]<cA.d)) cA={a:a2,d:pk2[0],b:pk2[1]}; }
+    if(!cA){ const n2=cands.find(c=>c.d<=15&&hasTwr(c.a)&&twrOpenNow(c.a)); if(n2) cA=n2; }
+    if(cA&&cA.a!==here){ const r2=twrPick(cA.a,cA), ts2=twrStatus(cA.a), op2=r2&&(ts2?ts2.on:true); renderCtl(cA.a,r2,op2,ts2); st.ctlAd=cA.a; }
+    else { renderCtl(here,r.tp,r.open,r.ts); st.ctlAd= here.a||hasTwr(here)? here : null; } }
   $('ctafRow').innerHTML=html; html='';
   { const L=ntFor(a.i).sort((x,y)=>ntTime(x.from)-ntTime(y.from)), key=L.some(n=>/\b(CLSD|CLOSED|U\/S|NOT AVBL)\b/.test(n.text||''));
     wxBox(a);
