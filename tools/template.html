@@ -1339,10 +1339,17 @@ function airStack(la,lo,gnd){
     return b; }).filter(x=>x.L<20000);
   // resolve vertical overlaps: CTR > D > C > A > E > G, then merge
   const PR={CTR:6,D:5,C:4,A:3,E:2,G:1};
-  const cuts=[...new Set(bands.flatMap(b=>[b.L,b.H]))].sort((a,b)=>a-b), segs=[];
+  // FIA limits cut too, so a gap between controlled bands takes each FIA's own frequency (over Barwon Heads: 4,500-8,500 ft 123.35,
+  // above that 135.3); within a controlled band they change nothing (the band wins, and equal neighbours merge again)
+  const top_=bands.length? Math.max(...bands.map(b=>b.H)) : 0;
+  const fcut=hit.filter(x=>x.k==='FIA').flatMap(x=>[L(x),x.hik==='BCTA'?null:H(x)]).filter(v=>v!=null&&v>0&&v<top_);
+  const cuts=[...new Set(bands.flatMap(b=>[b.L,b.H]).concat(fcut))].sort((a,b)=>a-b), segs=[];
   for(let i=0;i<cuts.length-1;i++){
     const lo_=cuts[i], hi_=cuts[i+1], m=(lo_+hi_)/2;
-    const top=bands.filter(b=>b.L<=m&&b.H>m).sort((a,b)=>PR[b.k]-PR[a.k])[0]; if(!top) continue;
+    let top=bands.filter(b=>b.L<=m&&b.H>m).sort((a,b)=>PR[b.k]-PR[a.k])[0];
+    // a gap between controlled bands (over Geelong: Avalon E to A045, then nothing to the E at 12,500): class G, on the FIA
+    // frequency there (1 Dec 2026: 6,000 ft there read class A, the top band, as no band held it)
+    if(!top){ const fi=hit.find(x=>x.k==='FIA'&&L(x)<=m&&(H(x)>m||x.hik==='BCTA'));   /* an FIA 'to the base of CTA' covers a gap between controlled bands too */ top=fi? {k:'G',n:ucfirst(fi.n),L:lo_,H:hi_,f:fi.f,unit:ucfirst(fi.n),us:ASRC} : {k:'G',n:'Class G',L:lo_,H:hi_,f:null,unit:null}; }
     const last=segs[segs.length-1];
     if(last && last.H===lo_ && (last.src===top || (last.k===top.k && last.f===top.f))) last.H=hi_;
     else segs.push({...top,src:top,L:lo_,H:hi_});
@@ -2636,6 +2643,17 @@ $('gCtl').onclick=e=>{ if(e.target.closest('[data-atis]')){ clrOpen(DATA.ap.find
 function ctafTile(a,pk,P,when){ // one CTAF/TWR tile (ids P+'Ctaf', P+'CtafLbl', P+'CtafAd'); when: time for tower hours (ETA)
   const CI=ctafInfo(a), tp=twrPick(a,pk), ts=tp?twrStatus(a,when||new Date()):null, open=tp&&(ts?ts.on:true), pre=P==='g'?'→ ':'';   // hours unknown: assume the tower is active
   const L=$(P+'CtafLbl'), F=$(P+'Ctaf'), W=$(P+'CtafAd'); let ap=null;
+  // top tile inside class A, C, D or E (not a control zone: there the tile already has the tower or approach): the ATC frequency
+  // for your position and altitude, not the CTAF of a field below (1 Dec 2026, Michael: "When in a class C, D, E airspace, the now
+  // frequency should show the relevant frequency vs CTAF, i.e. Avalon, over Geelong at 2700 ft"). In class E within 5 NM of the
+  // aerodrome and below 1,500 ft above it (its circuit area) the CTAF stays: CTAF procedures apply there
+  let inCtl=null;
+  if(P==='s'&&st.pos&&st.alt!=null){ const t=terrainFt(st.pos[0],st.pos[1]), AS=airStack(st.pos[0],st.pos[1],t!=null?t:0), b=AS.bands.find(q=>st.alt>=q.L-50&&st.alt<q.H);
+    if(b&&b.f&&/^[ACDE]$/.test(b.k)&&!(b.k==='E'&&pk&&pk.d<5&&st.alt<(a.e||0)+1500)) inCtl=b; }
+  if(inCtl){ const b=inCtl, f=b.f, unit=sosUnit(f,b.unit,st.pos[0],st.pos[1]);
+    L.textContent='ATC'; F.textContent=f; W.textContent=unitShort(b.unit||unit||'')+' · class '+b.k;
+    const N=$(P+'CtafCn'); if(N) N.textContent=(unit||'ATC')+` · in class ${b.k}${b.k==='E'?'':' (clearance)'}`;
+    return {tp:null,ts:null,open:false,CI:{f,src:b.us||'DAH',far:true,ctl:b.k}}; }
   // top tile with no aerodrome within 10 NM of you (and not inside the control zone of an open tower): the broadcast area's
   // frequency where there is one, else 126.7, as the map menu does; the closest aerodrome stays on the card and the ATC row
   if(P==='s'&&pk&&pk.d>10&&st.pos&&!(open&&aspNear(st.pos[0],st.pos[1]).some(z=>z.k==='CTR'&&inAsp(z,st.pos[0],st.pos[1])&&inAsp(z,a.la,a.lo)))){
