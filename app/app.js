@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796427979123;
+const APP_BUILT=1796450632352;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -1464,6 +1464,9 @@ function renderFP(h,varE){
 }
 
 
+// the ERSA services shown on the aerodrome card and in the map menu (ACC ... BASE added after the 5 Dec 2026 data audit: military and
+// other centres, Sydney PRM / coordinator, Brisbane finals, apron, weapons range control, mine-site bases)
+const XLAB=['TWR','GND','SMC','DEL','APP','DEP','UNICOM','AFIS','ACC','TFC','PRM','FINAL','COORD','APRON','RANGE','BASE'];
 function renderCtl(a,tp,open,ts,id='sCtl'){ // controlled aerodrome: the other frequencies in one row under CTAF/AREA
   const box=$(id); if(!a){ box.hidden=true; box.innerHTML=''; return; } const X=(a.x||[]).filter(x=>/^(TWR|GND|SMC|DEL|APP|DEP)$/.test(x[0]));
   if(!X.some(x=>x[0]==='TWR'||x[0]==='APP')){ box.hidden=true; box.innerHTML=''; return; }
@@ -5801,9 +5804,10 @@ function render0(){
   renderGo(h,varE); pfMark('go to');
   facPrefetch();
   if(a.a) html+=freqRow('ATIS',a.a[0],`Aerodrome terminal information${a.a.length>1?' · also '+a.a.slice(1).join(', '):''}${a.an?' · VOR '+a.an.join(', '):''} ${chip(SRC[a.aS])}`);
-  if(a.w && !(a.a||[]).includes(a.w)) html+=freqRow('AWIS',a.w,`Automatic weather ${chip(SRC[a.wS])}`);
+  if(a.w && !(a.a||[]).includes(a.w)) html+=freqRow('AWIS',a.w,`Automatic weather${a.wn?' · also on the VOR '+a.wn.join(', '):''} ${chip(SRC[a.wS])}`);
+  else if(a.wn&&!a.w) html+=freqRow('AWIS','',`Automatic weather on the VOR <b class="mono">${a.wn.join(', ')}</b> (NAV receiver) ${chip('ERSA')}`);   /* 5 Dec 2026 audit: AWIS only on a navaid frequency */
   if(a.x){ const seen=new Set();
-    for(const x of a.x.filter(x=>['TWR','GND','SMC','DEL','APP','DEP','UNICOM','AFIS'].includes(x[0]))){
+    for(const x of a.x.filter(x=>XLAB.includes(x[0]))){
       const key=x[0]+x[2]; if(seen.has(key)) continue; seen.add(key);
       const nm=esc(x[1]?titleCase(x[1]):a.i+' '+x[0].toLowerCase())+(x[4]?' <em>'+x[4]+'</em>':'');
       const ev=x[5]?`<br><span class="ev">ERSA: “${esc(x[5].split(' / ')[0])}”</span>`:'';
@@ -6660,7 +6664,7 @@ function pointFreqs(la,lo){   // map menu: every frequency for the pressed point
     if(ad.a) L.push(fq('ATIS',ad.a.join(' / ')));
     if(ad.w&&!(ad.a||[]).includes(ad.w)) L.push(fq('AWIS',ad.w));
     const seen=new Set();
-    for(const x of (ad.x||[]).filter(x=>['TWR','GND','SMC','DEL','APP','DEP','UNICOM','AFIS'].includes(x[0]))){ const k=x[0]+x[2]; if(seen.has(k)) continue; seen.add(k);
+    for(const x of (ad.x||[]).filter(x=>XLAB.includes(x[0]))){ const k=x[0]+x[2]; if(seen.has(k)) continue; seen.add(k);
       const twrOnly=['TWR','GND','SMC','DEL'].includes(x[0]), off=twrOnly&&tw.length&&!open;
       const lab=(x[0]==='SMC'?'GND':x[0])+(x[4]?' '+x[4][0]:''), mine=side&&x[4]===side;
       L.push(`<span${off?' style="text-decoration:line-through;opacity:.6"':''}><small>${lab}</small> <b${mine?' style="text-decoration:underline"':''}>${x[2]}</b>${x[1]&&x[0]!=='TWR'&&x[0]!=='GND'&&x[0]!=='SMC'?` <small>${esc(unitShort(x[1]))}</small>`:''}</span>`); }

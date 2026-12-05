@@ -155,7 +155,11 @@ def _section(lines, num, nxt):
 
 def navaids(lines):
     """SECTION 21 -> [[ident, type, name, lat, lon]] for VOR / NDB / DME / TAC"""
-    toks = [t for t in _section(lines, 21, 22) if t not in ('NAME', 'TYPE', 'IDENT', 'LOCATION')]
+    toks = []
+    for t in _section(lines, 21, 22):
+        if t in ('NAME', 'TYPE', 'IDENT', 'LOCATION'): continue
+        m = re.fullmatch(r"([A-Z][A-Z0-9 /'().-]*?) (VORTAC|VOR|NDB|DME|TAC)", t)   # 'GROOTE EYLANDT DME': the type ran into the name (5 Dec 2026 audit)
+        toks += [m.group(1), m.group(2)] if m else [t]
     txt = '|' + '|'.join(toks)
     out = []
     for m in re.finditer(r'\|([A-Z][A-Z0-9 /\'().-]*?)\|(VOR|NDB|DME|TAC|VORTAC)\|([A-Z]{1,3})\|(\d{6}(?:\.\d+)?)([NS])\|(\d{7}(?:\.\d+)?)([EW])', txt):

@@ -210,7 +210,7 @@ The aerodrome card shows a small runway diagram and a runway list.
 - **List:** designator, length, surface and right-hand circuits, e.g. "17L/35R 1,341 m sealed 35R RH". Tap an RH tag for ERSA's conditions (Moorabbin's day and night circuit directions, for example). Other circuits are left-hand unless ERSA says otherwise.
 - **Sources, AIP first:**
   - For 345 certified aerodromes, runway positions come from the DAH threshold table (Section 18).
-  - For other aerodromes they're drawn from the ERSA bearing and length, or from the designator heading when ERSA gives no bearing. These are dashed and labelled "schematic".
+  - For other aerodromes they're drawn from the ERSA bearing and length, or from the designator heading when ERSA gives no bearing. These are dashed and labelled "schematic". Runways ERSA writes as a sentence ("RWY 17/35 1,000M. Unrated Sealed", e.g. Tyabb) are read too; an aerodrome whose ERSA entry has no runway text (most helipads, a few strips whose runways are only in the diagram) has no runway map.
   - Lengths, surface and width come from ERSA.
 - **Radio calls:** a Runway picker lists that aerodrome's runways (RH marked), and the calls use the one you pick instead of "runway [XX]".
 
@@ -501,6 +501,8 @@ python3 facsplit.py ../data/aip/<ersa>.pdf ../app/ersa/<DDMMMYYYY>   # FAC sheet
 python3 powerlines.py                      # power lines from Geoscience Australia (needs internet; now and then, not every AIRAC)
 ```
 `facsplit.py` writes one PDF per aerodrome (about 750, 37 MB) and an `index.json` of its ERSA pages; the folder name is the ERSA date without spaces, for each of `data.json` and `data-next.json`. It can be run again (it skips sheets already up to date). `assemble.py` removes the folder of a cycle that has dropped out (from `dist/ersa/`; delete the old `app/ersa/<cycle>` yourself) and says when a data set has no sheets.
+
+**Without the vatSys / OurAirports inputs** (a full `build_data.py` run needs them): `python3 tools/ersapatch.py data/aip/txt/ersa_rds_index_<cycle>.txt data/aip/DAH_<cycle>.pdf tools/data-next.json` adds to an already built data file what the 5 Dec 2026 parser fixes find (runways ERSA writes as a sentence and lengths in other table layouts; ACC, TFC, PRM, FINAL, COORD, APRON, RANGE and BASE frequencies; right-hand circuits written as "RH" or with both sides in one sentence; AWIS on a navaid; ERSA entries the parser skipped, such as Rose Bay; DAH navaids whose type ran into the name). It only adds what's missing, so run it on the file as built, not on one it has already patched.
 
 The app warns you when the AIP data isn't effective yet, or is more than two cycles old.
 

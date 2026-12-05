@@ -242,11 +242,12 @@ if ARGS.ersa:
             if r.get('atisnav'): ap['an'] = r['atisnav']
         elif ap.get('aS') in ('V', 'O'):
             ap.pop('a', None); ap.pop('aS', None); ap.pop('an', None)   # ERSA publishes no VHF ATIS: a sim/OurAirports one isn't real
+        if r.get('awisnav'): ap['wn'] = r['awisnav']   # AWIS broadcast on a navaid (VOR / ILS), e.g. Avalon 116.1
         if r.get('awis'):
             conflict(ap, 'w', r['awis'], ap.get('w'), ap.get('wS'))
             ap['w'] = r['awis']; ap['wS'] = 'E'
         x = []
-        for key, T in (('twr', 'TWR'), ('smc', 'GND'), ('acd', 'DEL'), ('app', 'APP'), ('dep', 'DEP'), ('unicom', 'UNICOM'), ('afis', 'AFIS')):
+        for key, T in ERSA_X:
             for svc, f, note in r.get(key, []):
                 x.append([T, svc, f, note])
         # label multiple tower frequencies East/West from the ERSA procedure text (e.g. YMMB 118.1 / 123.0)
@@ -271,6 +272,9 @@ if ARGS.ersa:
         ersa_idx[icao] = r
 
 # controlling unit for a DAH/XC airspace name, looked up in ERSA
+# ERSA COMM services -> the app's x list [label, name, freq, note] (ACC ... BASE and GND added after the 5 Dec 2026 audit)
+ERSA_X = (('twr', 'TWR'), ('smc', 'GND'), ('gnd', 'GND'), ('acd', 'DEL'), ('app', 'APP'), ('dep', 'DEP'), ('unicom', 'UNICOM'), ('afis', 'AFIS'),
+          ('acc', 'ACC'), ('tfc', 'TFC'), ('prm', 'PRM'), ('bmn', 'FINAL'), ('coord', 'COORD'), ('apron', 'APRON'), ('range', 'RANGE'), ('base', 'BASE'))
 def ersa_unit(name, cls, lo=None):
     """All ERSA units that may control this airspace: [[service, freq], ...], best first."""
     base = re.split(r'\s+(?:FIR\s+)?(?:CTA|CONTROL ZONE|CTR|TMA)\b', name)[0].strip()
