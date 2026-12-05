@@ -135,7 +135,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--f-body);
 .ad-id{font:700 40px/1 var(--f-label);letter-spacing:.02em}
 /* scrolled down the card: the stuck header shrinks to one line (code, name, distance, bearing, arrow); tap it to go back up */
 .ad-head.cx{padding:6px 12px;gap:8px;align-items:center;cursor:pointer}
-.ad-head.cx .ad-mode,.ad-head.cx #adFac,.ad-head.cx #adArr,.ad-head.cx #adElev{display:none}   /* Arrival too: in the one-line header it squeezed the name out (26 Nov 2026, YOLA) */
+.ad-head.cx .ad-mode,.ad-head.cx #adFac,.ad-head.cx #adArr,.ad-head.cx #adGo,.ad-head.cx #adElev{display:none}   /* Arrival too: in the one-line header it squeezed the name out (26 Nov 2026, YOLA) */
 .ad-head.cx>div:first-child{display:flex;align-items:baseline;gap:8px;min-width:0}
 .ad-head.cx .ad-id{font-size:22px;flex:none}
 .ad-head.cx .ad-name{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
@@ -336,6 +336,7 @@ dialog.opts::backdrop{background:rgba(0,0,0,.35)}
 #perfBox table{width:100%;border-collapse:collapse} #perfBox td{padding:0 3px;white-space:nowrap} #perfBox td.n{text-align:right} #perfBox tr.h td{color:#9fe0b8;font-weight:700;padding-top:4px} #perfBox tr.w td.n{color:#ffb4a8}
 #perfBox .pb{display:flex;gap:6px;align-items:center;margin-bottom:4px} #perfBox .pb b{flex:1} #perfBox .bn{margin:4px 0;white-space:pre;font:inherit;color:#ffe9a8;overflow-x:auto} #perfBox button:disabled{opacity:.6} #perfBox button{font:600 11px var(--f-mono);padding:3px 7px;border-radius:5px;border:1px solid #6b7b74;background:#1d2a2d;color:#e6efe8}
 .facb{margin-top:6px;padding:5px 9px;font-size:12px}
+#adGo.on{color:var(--wp);border-color:var(--wp)}   /* already your Go to: the Go to colour */
 dialog.facdlg{width:min(900px,calc(100vw - 16px));max-height:calc(100vh - 16px);padding:10px}
 .facdlg .fac-ctl{display:flex;gap:6px;align-items:center} .facdlg a.btn{text-decoration:none}
 #facBody{overflow:auto;max-height:calc(100vh - 110px);background:#fff;border-radius:6px} #facBody canvas{display:block;margin:0 auto 6px;max-width:none}
@@ -835,7 +836,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <div class="ad-mode"><span id="adMode">Closest aerodrome</span><button class="btn" id="unpin" hidden style="padding:5px 7px;font-size:11px">Back to auto</button></div>
         <div class="ad-id" id="adId">----</div>
         <div class="ad-name" id="adName">Waiting for position</div>
-        <button class="btn facb" id="adFac" type="button" hidden title="This aerodrome's ERSA FAC pages (PDF, saved for offline use once opened)">ERSA</button><button class="btn facb" id="adArr" type="button" title="Arrival card: runway for the wind, frequencies in order, squawk, NOTAMs, SUPs and hover performance">Arrival</button>
+        <button class="btn facb" id="adFac" type="button" hidden title="This aerodrome's ERSA FAC pages (PDF, saved for offline use once opened)">ERSA</button><button class="btn facb" id="adArr" type="button" title="Arrival card: runway for the wind, frequencies in order, squawk, NOTAMs, SUPs and hover performance">Arrival</button><button class="btn facb" id="adGo" type="button" title="Go to this aerodrome (with a flight plan: its point in the plan, else direct to it; Resume plan goes back)">Go to</button>
       </div>
       <div class="nav">
         <div class="navnum"><div class="big" id="adDist">—</div><div class="sm" id="adBrg">—</div><div class="sm" id="adElev"></div></div>
@@ -1196,7 +1197,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2164105, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=e012941401';
+    const s=document.createElement('script'); s.src='app.js?v=447a7ba830';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);

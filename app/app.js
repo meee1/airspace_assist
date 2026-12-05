@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796464891316;
+const APP_BUILT=1796467197049;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -3796,7 +3796,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
     const t0=0; let t1=1;
     const ex=(t)=>[ox+(sx-ox)*t, oy+(sy-oy)*t], inside=([x,y])=>x>8&&y>8&&x<W_-8&&y<H_-8;
     while(t1>0.1&&!inside(ex(t1))) t1-=0.05;   // the aerodrome may be off screen: label the part you can see
-    const Lv=Math.hypot(sx-ox,sy-oy)*(t1-t0), [mx,my]=ex(Math.min(0.6*Lv,95)/Math.hypot(sx-ox,sy-oy)), lab=`${fmt3(pick.b-variation(st.pos[0],st.pos[1]))}°/${Math.round(pick.d)}NM`;   // short: magnetic bearing / whole NM
+    const Lv=Math.hypot(sx-ox,sy-oy)*(t1-t0), [mx,my]=ex(Math.min(0.6*Lv,95)/Math.hypot(sx-ox,sy-oy)), lab=`${st.pin&&pick.a&&pick.a.i===st.pin?'SELECTED':pick.why?'PLAN':'NEAREST'} ${fmt3(pick.b-variation(st.pos[0],st.pos[1]))}°/${Math.round(pick.d)}NM`;   // short: magnetic bearing / whole NM; what the line is to, so it isn't taken for the Go to (5 Dec 2026, Michael: "Label the selected aerodrome line as Selected to prevent confusion")
     brgBox(g,mx,my,Math.atan2(sy-oy,sx-ox),lab,C.acc,C); }
   pfMark('go to, lead, ownship');
   hdgArcDraw(g,P,ox,oy,own[0],own[1],W,Hh,C); pfMark('heading arc');
@@ -5747,6 +5747,7 @@ function render0(){
   $('adId').textContent=a.i;
   $('adName').textContent=titleCase(a.n)+(a.t==='H'?' · heliport':'');
   st.adShown=a; facBtn();
+  { const on=!!(GO&&(GO.c===a.i||(GO.k==='AD'&&distBrg(GO.la,GO.lo,a.la,a.lo)[0]<0.1))), b=$('adGo'); b.textContent= on? 'Going ✓' : 'Go to'; b.classList.toggle('on',on); }   // Go to button (5 Dec 2026, Michael)
   $('adDist').textContent=(pick.d<10?pick.d.toFixed(1):Math.round(pick.d))+' NM';
   $('adBrg').textContent=fmt3(pick.b-varE)+'°M';
   $('adElev').textContent=a.e!=null?('ELEV '+a.e):'';
@@ -7982,6 +7983,9 @@ function e6Show(){ const p=E6P.p; if(!p) return; const C=E6.pc, m=a=>((a%360)+36
   else { C.rot=m(e6L(E6ARR[p.c[0]])-e6L(p.x)); C.cur=e6L(E6ARR[p.c[1]]); C.draw(); }
   $('e6bPRes').innerHTML='Set up as it should be: read the answer off the computer, then Check.'; }
 $('bE6b').onclick=e6Open; $('bAirac').onclick=()=>airacOpen(); $('adArr').onclick=()=>{ if(st.adShown) arrOpen(st.adShown); };
+// the card's aerodrome as your Go to (5 Dec 2026, Michael: "Also add a Go to button to the aerodrome card"): the explicit way to
+// make a tapped (SELECTED) aerodrome your target. setGo: with a plan, its point in the plan or a direct-to (Resume plan goes back)
+$('adGo').onclick=()=>{ const a=st.adShown; if(!a||(GO&&GO.c===a.i)) return; setGo({k:'AD',c:a.i,n:a.n,la:a.la,lo:a.lo}); render(); };
 $('arrClose').onclick=()=>$('arrDlg').close(); $('airacClose').onclick=()=>$('airacDlg').close();
 $('airacF').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; AIRAC.f=b.dataset.f; for(const x of $('airacF').children) x.classList.toggle('on',x===b); airacRender(); });
 $('airacGo').onclick=()=>{ $('airacBar').hidden=true; ls.set('airacSeen',AIRAC.key); airacOpen(); }; $('airacX').onclick=()=>{ $('airacBar').hidden=true; ls.set('airacSeen',AIRAC.key); };

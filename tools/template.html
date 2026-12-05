@@ -135,7 +135,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--f-body);
 .ad-id{font:700 40px/1 var(--f-label);letter-spacing:.02em}
 /* scrolled down the card: the stuck header shrinks to one line (code, name, distance, bearing, arrow); tap it to go back up */
 .ad-head.cx{padding:6px 12px;gap:8px;align-items:center;cursor:pointer}
-.ad-head.cx .ad-mode,.ad-head.cx #adFac,.ad-head.cx #adArr,.ad-head.cx #adElev{display:none}   /* Arrival too: in the one-line header it squeezed the name out (26 Nov 2026, YOLA) */
+.ad-head.cx .ad-mode,.ad-head.cx #adFac,.ad-head.cx #adArr,.ad-head.cx #adGo,.ad-head.cx #adElev{display:none}   /* Arrival too: in the one-line header it squeezed the name out (26 Nov 2026, YOLA) */
 .ad-head.cx>div:first-child{display:flex;align-items:baseline;gap:8px;min-width:0}
 .ad-head.cx .ad-id{font-size:22px;flex:none}
 .ad-head.cx .ad-name{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
@@ -336,6 +336,7 @@ dialog.opts::backdrop{background:rgba(0,0,0,.35)}
 #perfBox table{width:100%;border-collapse:collapse} #perfBox td{padding:0 3px;white-space:nowrap} #perfBox td.n{text-align:right} #perfBox tr.h td{color:#9fe0b8;font-weight:700;padding-top:4px} #perfBox tr.w td.n{color:#ffb4a8}
 #perfBox .pb{display:flex;gap:6px;align-items:center;margin-bottom:4px} #perfBox .pb b{flex:1} #perfBox .bn{margin:4px 0;white-space:pre;font:inherit;color:#ffe9a8;overflow-x:auto} #perfBox button:disabled{opacity:.6} #perfBox button{font:600 11px var(--f-mono);padding:3px 7px;border-radius:5px;border:1px solid #6b7b74;background:#1d2a2d;color:#e6efe8}
 .facb{margin-top:6px;padding:5px 9px;font-size:12px}
+#adGo.on{color:var(--wp);border-color:var(--wp)}   /* already your Go to: the Go to colour */
 dialog.facdlg{width:min(900px,calc(100vw - 16px));max-height:calc(100vh - 16px);padding:10px}
 .facdlg .fac-ctl{display:flex;gap:6px;align-items:center} .facdlg a.btn{text-decoration:none}
 #facBody{overflow:auto;max-height:calc(100vh - 110px);background:#fff;border-radius:6px} #facBody canvas{display:block;margin:0 auto 6px;max-width:none}
@@ -835,7 +836,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <div class="ad-mode"><span id="adMode">Closest aerodrome</span><button class="btn" id="unpin" hidden style="padding:5px 7px;font-size:11px">Back to auto</button></div>
         <div class="ad-id" id="adId">----</div>
         <div class="ad-name" id="adName">Waiting for position</div>
-        <button class="btn facb" id="adFac" type="button" hidden title="This aerodrome's ERSA FAC pages (PDF, saved for offline use once opened)">ERSA</button><button class="btn facb" id="adArr" type="button" title="Arrival card: runway for the wind, frequencies in order, squawk, NOTAMs, SUPs and hover performance">Arrival</button>
+        <button class="btn facb" id="adFac" type="button" hidden title="This aerodrome's ERSA FAC pages (PDF, saved for offline use once opened)">ERSA</button><button class="btn facb" id="adArr" type="button" title="Arrival card: runway for the wind, frequencies in order, squawk, NOTAMs, SUPs and hover performance">Arrival</button><button class="btn facb" id="adGo" type="button" title="Go to this aerodrome (with a flight plan: its point in the plan, else direct to it; Resume plan goes back)">Go to</button>
       </div>
       <div class="nav">
         <div class="navnum"><div class="big" id="adDist">—</div><div class="sm" id="adBrg">—</div><div class="sm" id="adElev"></div></div>
@@ -4957,7 +4958,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
     const t0=0; let t1=1;
     const ex=(t)=>[ox+(sx-ox)*t, oy+(sy-oy)*t], inside=([x,y])=>x>8&&y>8&&x<W_-8&&y<H_-8;
     while(t1>0.1&&!inside(ex(t1))) t1-=0.05;   // the aerodrome may be off screen: label the part you can see
-    const Lv=Math.hypot(sx-ox,sy-oy)*(t1-t0), [mx,my]=ex(Math.min(0.6*Lv,95)/Math.hypot(sx-ox,sy-oy)), lab=`${fmt3(pick.b-variation(st.pos[0],st.pos[1]))}°/${Math.round(pick.d)}NM`;   // short: magnetic bearing / whole NM
+    const Lv=Math.hypot(sx-ox,sy-oy)*(t1-t0), [mx,my]=ex(Math.min(0.6*Lv,95)/Math.hypot(sx-ox,sy-oy)), lab=`${st.pin&&pick.a&&pick.a.i===st.pin?'SELECTED':pick.why?'PLAN':'NEAREST'} ${fmt3(pick.b-variation(st.pos[0],st.pos[1]))}°/${Math.round(pick.d)}NM`;   // short: magnetic bearing / whole NM; what the line is to, so it isn't taken for the Go to (5 Dec 2026, Michael: "Label the selected aerodrome line as Selected to prevent confusion")
     brgBox(g,mx,my,Math.atan2(sy-oy,sx-ox),lab,C.acc,C); }
   pfMark('go to, lead, ownship');
   hdgArcDraw(g,P,ox,oy,own[0],own[1],W,Hh,C); pfMark('heading arc');
@@ -6908,6 +6909,7 @@ function render0(){
   $('adId').textContent=a.i;
   $('adName').textContent=titleCase(a.n)+(a.t==='H'?' · heliport':'');
   st.adShown=a; facBtn();
+  { const on=!!(GO&&(GO.c===a.i||(GO.k==='AD'&&distBrg(GO.la,GO.lo,a.la,a.lo)[0]<0.1))), b=$('adGo'); b.textContent= on? 'Going ✓' : 'Go to'; b.classList.toggle('on',on); }   // Go to button (5 Dec 2026, Michael)
   $('adDist').textContent=(pick.d<10?pick.d.toFixed(1):Math.round(pick.d))+' NM';
   $('adBrg').textContent=fmt3(pick.b-varE)+'°M';
   $('adElev').textContent=a.e!=null?('ELEV '+a.e):'';
@@ -9143,6 +9145,9 @@ function e6Show(){ const p=E6P.p; if(!p) return; const C=E6.pc, m=a=>((a%360)+36
   else { C.rot=m(e6L(E6ARR[p.c[0]])-e6L(p.x)); C.cur=e6L(E6ARR[p.c[1]]); C.draw(); }
   $('e6bPRes').innerHTML='Set up as it should be: read the answer off the computer, then Check.'; }
 $('bE6b').onclick=e6Open; $('bAirac').onclick=()=>airacOpen(); $('adArr').onclick=()=>{ if(st.adShown) arrOpen(st.adShown); };
+// the card's aerodrome as your Go to (5 Dec 2026, Michael: "Also add a Go to button to the aerodrome card"): the explicit way to
+// make a tapped (SELECTED) aerodrome your target. setGo: with a plan, its point in the plan or a direct-to (Resume plan goes back)
+$('adGo').onclick=()=>{ const a=st.adShown; if(!a||(GO&&GO.c===a.i)) return; setGo({k:'AD',c:a.i,n:a.n,la:a.la,lo:a.lo}); render(); };
 $('arrClose').onclick=()=>$('arrDlg').close(); $('airacClose').onclick=()=>$('airacDlg').close();
 $('airacF').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; AIRAC.f=b.dataset.f; for(const x of $('airacF').children) x.classList.toggle('on',x===b); airacRender(); });
 $('airacGo').onclick=()=>{ $('airacBar').hidden=true; ls.set('airacSeen',AIRAC.key); airacOpen(); }; $('airacX').onclick=()=>{ $('airacBar').hidden=true; ls.set('airacSeen',AIRAC.key); };
