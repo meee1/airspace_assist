@@ -5916,10 +5916,17 @@ $('pcCopy').onclick=async()=>{ const t=PC.text+(PC.offTxt?'\n\n'+PC.offTxt:''); 
 $('pcPrint').onclick=()=>{ const w=window.open('','_blank'); if(!w){ dlFile('plan-check.txt',PC.text,'text/plain'); return; }
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Plan check</title><style>body{font:12px system-ui,sans-serif;margin:16px;color:#111} table{width:100%;border-collapse:collapse} td{padding:4px;border-bottom:1px solid #ccc;vertical-align:top} td.m{font-family:monospace;white-space:nowrap} td.k{font-weight:700;white-space:nowrap} tr.w td.k{color:#b00} tr.wp td{background:#f3eef7} .pc-sec{font-weight:700;margin:12px 0 4px;text-transform:uppercase;font-size:11px}</style>${$('pcOut').innerHTML}`);
   w.document.close(); w.focus(); setTimeout(()=>w.print(),300); };
+function nxAway(la,lo,t){ if(!t||st.trk==null||!(st.gs>=20)) return false; const brg=distBrg(la,lo,t[0],t[1])[1]; return Math.abs(((st.trk-brg)%360+540)%360-180)>90; }
+function nxTgt(){ return FP&&FP.dct&&GO? [GO.la,GO.lo] : FP&&FP.pts[FP.i]? [FP.pts[FP.i].la,FP.pts[FP.i].lo] : null; }   // the first point of the plan / direct-to path
 function nxPath(la,lo){
   const pts=[[la,lo]], MAX=80;
   if(FP&&FP.dct&&GO) pts.push([GO.la,GO.lo]);   // direct-to: straight to the point
   else if(FP&&FP.pts[FP.i]){ for(let k=FP.i;k<FP.pts.length;k++) pts.push([FP.pts[k].la,FP.pts[k].lo]); }
+  // flying away from the plan / direct-to point (more than 90° off the bearing to it, at 20 kt+): the path is your track, not the
+  // plan behind you (5 Dec 2026, Michael: heading 275° off Point Nepean with a direct-to point 25 NM east, "next" gave Tyabb 128.0
+  // ahead of the point instead of Barwon Heads 119.0 ahead of the aircraft)
+  if(pts.length>1&&nxAway(la,lo,pts[1])) pts.length=1;
+  if(pts.length>1){}   /* the plan or direct-to path */
   else if(st.trk!=null && st.gs>5){ const d=MAX/60*R, b=st.trk*R, p1=la*R, l1=lo*R;
     const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(b));
     pts.push([p2/R,(l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2)))/R]); }
@@ -5955,7 +5962,7 @@ function clsNext(dd){   // alert row: controlled (A/C/D) or restricted airspace 
   if(SAY.cls){ const nm=Math.max(1,Math.round(n.d));
     say('cls|'+(R_?n.prd.n:n.key), `${R_?'Restricted area '+sayCode(tgt):'Class '+n.k} ahead, ${nm} mile${nm>1?'s':''}${!R_&&f?', '+sayUnit(who)+', '+sayFreq(f):''}`, 10*60e3); } }
 function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
-  const key=[NTN?NTN.t:0,Math.floor(Date.now()/300e3),la.toFixed(2),lo.toFixed(2),Math.round(altFt/100),FP?FP.i+':'+FP.pts.length+':'+FP.name+':'+FP.pts[FP.pts.length-1].la+':'+(FP.rev||0):'-',TER.tiles.size,FP?'':Math.round((st.trk||0)/5)+(st.gs>5?'m':''),ctafNow,adNow.i,cur&&cur.f,clsNow,st.heli,st.all].join('|');
+  const key=[NTN?NTN.t:0,Math.floor(Date.now()/300e3),la.toFixed(2),lo.toFixed(2),Math.round(altFt/100),FP?FP.i+':'+FP.pts.length+':'+FP.name+':'+FP.pts[FP.pts.length-1].la+':'+(FP.rev||0):'-',TER.tiles.size,FP&&FP.dct&&GO?GO.la+','+GO.lo:'',FP&&!nxAway(la,lo,nxTgt())?'':Math.round((st.trk||0)/5)+(st.gs>5?'m':''),ctafNow,adNow.i,cur&&cur.f,clsNow,st.heli,st.all].join('|');
   if(key!==NX.key){ NX.key=key; NX.ctaf=null; NX.area=null; NX.cls=null;
     const path=nxPath(la,lo);
     if(path.length){
