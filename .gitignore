@@ -58,3 +58,4 @@ tools/coastroute.py
 # local scratch
 chart_clips.pdf
 tools/__pycache__/
+tools/shore_osm_*.osm

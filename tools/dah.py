@@ -58,11 +58,21 @@ def geometry(text):
 HDR = re.compile(r'^(Y[A-Z]{3}(?:-Y[A-Z]{3})?)/(.+?)\s*$')
 FIELDS = ('LATERAL LIMITS:', 'VERTICAL LIMITS:', 'HOURS OF ACTIVITY:', 'CONTROLLING AUTHORITY:', 'CONDITIONAL STATUS:', 'COMMUNICATIONS')
 
+# lateral limits that follow a shoreline ("then along SY Darling Harbour") with too few points to make an area: the shoreline
+# traced by tools/shore.py (OpenStreetMap), used only for these entries and only when the DAH's own points don't make an area
+try:
+    import json as _json, os as _os
+    SHORE = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'shore.json')))
+except Exception:
+    SHORE = {'areas': {}}
+
 def parse(lines):
     out = []; sec = 0; cur = None; field = None
     def flush():
         if cur and cur.get('lat'):
             poly = geometry(' '.join(cur['lat']))
+            if len(poly) < 3 and cur['name'] in SHORE['areas'] and 'then along' in ' '.join(cur['lat']):
+                poly = [tuple(p) for p in SHORE['areas'][cur['name']]]; cur['shore'] = SHORE.get('src', 'OpenStreetMap')
             if len(poly) >= 3:
                 cur['poly'] = poly; out.append(cur)
     for ln in lines:

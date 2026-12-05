@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796450632352;
+const APP_BUILT=1796464891316;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -1466,6 +1466,9 @@ function renderFP(h,varE){
 
 // the ERSA services shown on the aerodrome card and in the map menu (ACC ... BASE added after the 5 Dec 2026 data audit: military and
 // other centres, Sydney PRM / coordinator, Brisbane finals, apron, weapons range control, mine-site bases)
+// airspace whose boundary follows a shoreline the DAH only names ("then along SY Darling Harbour"): traced from OpenStreetMap by
+// tools/shore.py (5 Dec 2026); shown with that source wherever the area is listed
+const SHORE_NOTE=x=>x&&x.x&&x.x.sh? ' <span class="tag w" title="The DAH gives two points and “then along SY Darling Harbour”; the shoreline between them is from OpenStreetMap (ODbL). Check the VTC.">shoreline: OpenStreetMap</span>' : '';
 const XLAB=['TWR','GND','SMC','DEL','APP','DEP','UNICOM','AFIS','ACC','TFC','PRM','FINAL','COORD','APRON','RANGE','BASE'];
 function renderCtl(a,tp,open,ts,id='sCtl'){ // controlled aerodrome: the other frequencies in one row under CTAF/AREA
   const box=$(id); if(!a){ box.hidden=true; box.innerHTML=''; return; } const X=(a.x||[]).filter(x=>/^(TWR|GND|SMC|DEL|APP|DEP)$/.test(x[0]));
@@ -5837,7 +5840,7 @@ function render0(){
     const above=AS.bands.filter(b=>b.L>=cur.H-50).sort((x,y)=>x.L-y.L)[0];
     const what = cur.k==='G' ? `Class G · <em>${esc(cur.unit||'FIA')}</em>`
                : `Class ${cur.k==='CTR'?cur.ctrCls:cur.k} · <em>${esc(cur.unit||'see ERSA')}</em>${cur.k==='E'?'':' · clearance required'}${cur.alt&&cur.alt.length?`<br>ERSA also lists ${esc(cur.alt.slice(0,3).join(', '))}${cur.alt.length>3?' …':''}`:''}`;
-    let sub=`${what} ${chip(cur.us)}<br><span class="tag">${limTxt(cur.L)}–${limTxt(cur.H)}</span> ${chip(ASRC)}${altKnown?'':' <span class="tag w">alt unknown · SFC assumed</span>'}`;
+    let sub=`${what} ${chip(cur.us)}<br><span class="tag">${limTxt(cur.L)}–${limTxt(cur.H)}</span> ${chip(ASRC)}${SHORE_NOTE(cur)}${altKnown?'':' <span class="tag w">alt unknown · SFC assumed</span>'}`;
     for(const r of AS.rev) sub+=`<br><span class="tag w">${esc(titleCase(r.x.n))}: tower likely closed now, so class G</span> <span class="ev">ERSA ${r.a.i}: “${esc(r.ev)}”</span>`;
     if(above) sub+=`<br>Above ${limTxt(above.L)}: class ${above.k==='CTR'?above.ctrCls:above.k}${above.f?` <b class="mono">${above.f}</b>`:''}`;
     html+=freqRow(cur.k==='G'||cur.k==='E'?'AREA':'ATC',cur.f,sub,cur.k==='G'||cur.k==='E'?'':'ctl');
@@ -5883,7 +5886,7 @@ function render0(){
   for(const b of AS.ba.filter(b=>altFt>=b.L-50&&altFt<b.H))
     html+=freqRow('BCST',b.f,`<em>${esc(titleCase(b.n))} broadcast area</em> · ${limTxt(b.L)}–${limTxt(b.H)} ${chip(ASRC)}`);
   for(const p of AS.prd.filter(p=>altFt>=p.L-50&&altFt<p.H))
-    html+=freqRow(p.k==='R'?'R AREA':'DANGER','',`<em>${esc(p.n)}</em><br><span class="tag w">${p.lok==='NOTAM'&&!p.nl?'NTM':limTxt(p.L)}–${p.hik==='NOTAM'&&!p.nl?'NTM':limTxt(p.H)}</span> `+
+    html+=freqRow(p.k==='R'?'R AREA':'DANGER','',`<em>${esc(p.n)}</em>${SHORE_NOTE(p)}<br><span class="tag w">${p.lok==='NOTAM'&&!p.nl?'NTM':limTxt(p.L)}–${p.hik==='NOTAM'&&!p.nl?'NTM':limTxt(p.H)}</span> `+
       (p.st? (p.st.s==='off'? `<b>not active</b> (${esc(p.st.why)}${p.st.until?' till '+hhmmZ(p.st.until):''})` : p.st.s==='act'? `<b>active</b> (${esc(p.st.why)}${p.st.until?' until '+hhmmZ(p.st.until):''})${p.nl?' · limits from the NOTAM':''}` : '') : `${p.ntm?'limits set by NOTAM · ':''}check status`),'prd'+(p.st&&p.st.s==='off'?' off':''));
   // the selected aerodrome's own approach unit
   const adName=callName(a.n).toLowerCase(), shown=new Set([cur&&cur.f]);
@@ -6639,7 +6642,7 @@ function suaHere(la,lo){
     const hr=e&&e.hr? esc(e.hr)+(HRS[e.hr]? ` (${HRS[e.hr]})` : /\bHJ\b/.test(e.hr)? ' (HJ = sunrise to sunset)' : /\bHN\b/.test(e.hr)? ' (HN = sunset to sunrise)' : '') : '';
     const ph=e&&e.ph? ` · <a href="tel:${esc(e.ph.match(/[\d ]{8,}/)?e.ph.match(/[\d ]{8,}/)[0].replace(/\s/g,''):'')}">${esc(e.ph)}</a>` : '';
     const ss=suaStatus(id), now_= ss? (ss.s==='act'? ` · <b style="color:var(--as-r)">ACTIVE</b> (${esc(ss.why)}${ss.until?' until '+hhmmZ(ss.until):''})` : ss.s==='off'? ` · <b>not active</b> (${esc(ss.why)}${ss.until?' till '+hhmmZ(ss.until):''})` : '') : '';
-    return `<div class="sua ${x.k==='R'||x.k==='P'?'r':''}"><b class="id">${esc(x.n)}</b> · ${kind}${st?` · <b>${esc(st)}</b>`:''}${now_}<br>`+
+    return `<div class="sua ${x.k==='R'||x.k==='P'?'r':''}"><b class="id">${esc(x.n)}</b> · ${kind}${st?` · <b>${esc(st)}</b>`:''}${now_}${SHORE_NOTE(x)}<br>`+
       `${lim}${hr?' · hours '+hr:''}${e&&e.act?' · '+esc(titleCase(e.act)):''}`+
       (e&&e.auth? `<br>${x.k==='R'?'Controlling authority':'Contact'}: ${esc(e.auth)}${ph}` : '')+
       (st&&RA[st]? `<div class="ra">${esc(st)}: ${esc(RA[st].charAt(0).toUpperCase()+RA[st].slice(1))} (ERSA SUA)</div>` : '')+

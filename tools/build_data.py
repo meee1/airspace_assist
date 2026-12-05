@@ -323,6 +323,7 @@ if ARGS.dah:
         x = {}
         if r.get('ctrcls'): x['cc'] = r['ctrcls']
         if r.get('status'): x['st'] = r['status']
+        if r.get('shore'): x['sh'] = 'OSM'   # the shoreline part of the boundary is OpenStreetMap's (tools/shore.py)
         dah_air.append(dict(cls=r['cls'], name=r['name'], lo=lo, lok=lok, hi=hi, hik=hik,
                             freq=fq(r['freq']) if r['freq'] else None, poly=r['poly'], x=x))
 
@@ -405,7 +406,7 @@ for a in src_air:
     if a['cls'] in ('CTR', 'C', 'D') and ersa_idx:
         u = ersa_unit(a['name'], a['cls'], a['lo'])
         if u: x['u'] = u
-    poly = [[round(p, 4), round(q, 4)] for p, q in openair.simplify(a['poly'], 0.002)]
+    poly = [[round(p, 4), round(q, 4)] for p, q in openair.simplify(a['poly'], 0.0001 if x.get('sh') else 0.002)]   # a shoreline keeps its bays (~10 m)
     if len(poly) < 3: continue
     airspace.append([a['cls'], a['name'], a['lo'], a['lok'], a['hi'], a['hik'], a['freq'], poly, x])
 

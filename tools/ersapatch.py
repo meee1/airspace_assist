@@ -12,7 +12,8 @@ Added, for ERSA aerodromes (s == 'E'):
   - COMM services ersa.py didn't read before (ACC, TFC, PRM, BMN -> FINAL, COORD, APRON, RANGE, BASE, GND), into x
   - circuit sides read since (RH / LH abbreviations, both sides in one sentence), for runway ends with none
   - AWIS on a navaid frequency (wn), e.g. Avalon 116.1
-and DAH navaids the parser missed (a type joined to the name: 'GROOTE EYLANDT DME'), with the ERSA frequency.
+and DAH navaids the parser missed (a type joined to the name: 'GROOTE EYLANDT DME'), with the ERSA frequency, and DAH airspace along a
+shoreline that tools/shore.py traced (Darling Harbour: SYDNEY CTA C01B, R407A SYDNEY).
 """
 import io, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -85,6 +86,23 @@ def main(txtp, dahp, datap):
             if (ident, typ) in have: continue
             if any(x[0] == ident and abs(x[3] - la) + abs(x[4] - lo) < 0.01 and {x[1], typ} <= {'VOR', 'DME', 'VOR/DME'} for x in D['na']): continue
             D['na'].append([ident, typ, name, la, lo, (en.get((ident, typ)) or [None])[0]]); note('navaids added', f'{ident} {typ} {name}')
+        # DAH airspace along a shoreline (tools/shore.py: SYDNEY CTA C01B, R407A SYDNEY over Darling Harbour), missing because
+        # its two points don't make an area: added as build_data.py writes it; a class C step's ERSA units ('u') are copied from
+        # another step of the same CTA (build_data.py looks them up in the ERSA)
+        import openair
+        names = {a[1] for a in D['asp']}
+        for r in dah.parse(lines):
+            if not r.get('shore') or r['name'] in names: continue
+            lo, lok = dah.parse_limit(r['al']); hi, hik = dah.parse_limit(r['ah'])
+            x = {'sh': 'OSM'}
+            if r.get('ctrcls'): x['cc'] = r['ctrcls']
+            if r.get('status'): x['st'] = r['status']
+            if r['cls'] in ('C', 'D'):
+                pre = r['name'].rsplit(' ', 1)[0]
+                sib = next((a for a in D['asp'] if a[0] == r['cls'] and a[1].startswith(pre + ' ') and a[8].get('u')), None)
+                if sib: x['u'] = sib[8]['u']
+            poly = [[round(p, 4), round(q, 4)] for p, q in openair.simplify(r['poly'], 0.0001)]
+            D['asp'].append([r['cls'], r['name'], lo, lok, hi, hik, r['freq'], poly, x]); note('airspace added (shoreline)', f"{r['cls']} {r['name']} {r['al']}-{r['ah']} {len(poly)} points")
     json.dump(D, open(datap, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
     for k, v in n.items(): print(f'{k}: {len(v)}\n   ' + '\n   '.join(v))
 
