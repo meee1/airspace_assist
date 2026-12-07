@@ -17,7 +17,7 @@ folder keeps its old name.)
 4. **Check:** open `https://<your worker>/traffic?lat=-38.04&lon=144.47&nm=25` in a browser: it should list aircraft.
 
 ## What it does
-- `GET /traffic?lat=&lon=&nm=` (nm max 100; the response says the nm used): aircraft from **adsb.lol** (free, ODbL, no key), falling back to
+- `GET /traffic?lat=&lon=&nm=` (nm max 200; the response says the nm used): aircraft from **adsb.lol** (free, ODbL, no key), falling back to
   **adsb.fi** if adsb.lol fails, cached 3 s per ~0.6 NM position. The app asks every 10 s while the map's **Traffic**
   button is on and there's signal. (airplanes.live was the first choice but its API now answers 403 "please contact
   us" until they approve a project.) If both fail the answer is 502 with `errors` naming each feed's status, which the
@@ -107,8 +107,8 @@ Without Docker: `node server.mjs` (PORT, default 8787) behind any reverse proxy 
 ## Traffic is shared between callers (25 Nov 2026)
 
 `/traffic` no longer asks the feed for each caller. Callers are grouped by 0.5° cell (about 30 × 24 NM); the feed is asked for
-100 NM round the cell's centre, at most once every 8 s per cell (everyone in the cell shares it), and the snapshot is kept for
+200 NM round the cell's centre (100 NM before 7 Dec 2026), at most once every 8 s per cell (everyone in the cell shares it), and the snapshot is kept for
 60 s as a fallback when the feeds fail or are rate limited (`X-Cache: STALE`). Each aircraft carries the time of its position;
 positions over 60 s old are dropped, aircraft seen by neighbouring cells' fetches are merged in (newer wins), and each caller
-gets the aircraft within its own `nm` (max 100) with `seen` counted to now. The response adds `cell`, `fetchNm`, `age`.
+gets the aircraft within its own `nm` (max 200) with `seen` counted to now. The response adds `cell`, `fetchNm`, `age`.
 Tests: `node test.mjs`, `node test_429.mjs`, `node test_share.mjs`. Redeploy the Worker for it to take effect.

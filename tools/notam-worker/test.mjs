@@ -17,7 +17,7 @@ const pre=await W.fetch(new Request('https://w.dev/traffic',{method:'OPTIONS',he
 // with the adsb.lol key: re-api first, key in x-api-key; a bad key falls back to the public API
 const seen=[]; env.ADSBLOL_KEY='test-key';
 globalThis.fetch=async(u,o)=>{ u=String(u); seen.push(u.split('?')[0]+' '+(o.headers['x-api-key']||'-'));
-  if(u.startsWith('https://re-api.adsb.lol/?circle=-35.2500,144.7500,100')&&o.headers['x-api-key']==='test-key') return new Response(JSON.stringify({now:1,aircraft:AC.ac.map(x=>({...x,lat:x.lat+2.7}))}));   // shared cell: its centre, 100 NM
+  if(u.startsWith('https://re-api.adsb.lol/?circle=-35.2500,144.7500,200')&&o.headers['x-api-key']==='test-key') return new Response(JSON.stringify({now:1,aircraft:AC.ac.map(x=>({...x,lat:x.lat+2.7}))}));   // shared cell: its centre, 100 NM
   return new Response('x',{status:500}); };
 [s,o,c,j]=await go('/traffic?lat=-35.5&lon=144.9&nm=25'); console.log('keyed',s,j.src,j.n,seen.join(' | '));
 seen.length=0; globalThis.fetch=async(u,o)=>{ u=String(u); seen.push(u.split('?')[0]+' '+(o.headers['x-api-key']||'-')); return u.includes('re-api')||o.headers['x-api-key']? new Response('api key bound to a different address',{status:401}) : new Response(JSON.stringify(AC)); };

@@ -4,7 +4,7 @@
    were removed 29 Oct 2026: NOTAMs now come only from a NAIPS briefing the pilot loads into the app.)
 
    GET /traffic?lat=-38.25&lon=144.43&nm=25
-     ADS-B traffic within nm (max 100) of you, from one shared fetch per 0.5-degree cell (100 NM round the cell's centre, fresh
+     ADS-B traffic within nm (max 200) of you, from one shared fetch per 0.5-degree cell (200 NM round the cell's centre, fresh
      8 s, kept as a fallback 60 s; positions older than 60 s dropped; see traffic()), from adsb.lol (ODbL; with the ADSBLOL_KEY secret its keyed re-api first),
      falling back to adsb.fi, or, with ADSB_URL/ADSB_KEY set, another readsb-style feed. (airplanes.live's API now answers 403 "please contact us"
      unless they have approved the project.)
@@ -64,7 +64,7 @@ export default {
 async function traffic(req, u, env, ctx, H) {
   /* Shared by every caller (25 Nov 2026, Michael: "request 100nm and cache per aircraft with appropriate timeouts so multiple
      clients can use the same data"). Callers are grouped by 0.5-degree cell (~30 x 24 NM); the feed is asked for FETCH_NM
-     (100 NM) round the cell's centre, which covers any caller in the cell out to ~80 NM. The cell's snapshot (each aircraft
+     (200 NM) round the cell's centre, which covers any caller in the cell out to ~180 NM. The cell's snapshot (each aircraft
      with the time of its position, pt) is kept in the edge cache: fresh for FRESH_S (8 s: everyone in the cell inside 8 s
      shares one feed call), then only a fallback, up to KEEP_S (60 s), when the feeds fail or are rate limited. Aircraft from
      other cells' fetches seen by this isolate are merged in (the newer position wins), and an aircraft whose position is over
@@ -97,7 +97,8 @@ async function traffic(req, u, env, ctx, H) {
   // keyed: the ADSBLOL_KEY secret is set; skipped: why earlier feeds were passed over (e.g. re-api 401 invalid api key)
   return json({ src: snap.src, keyed: !!env.ADSBLOL_KEY, skipped: snap.skipped || [], t: new Date(snap.t).toISOString(), age: Math.round((now - snap.t) / 100) / 10, cell, fetchNm: FETCH_NM, nm, n: out.length, ac: out },
     200, { ...H, 'Cache-Control': 'public, max-age=3', 'X-Cache': how }); }
-const CELL = 0.5, FETCH_NM = 100, MAX_NM = 100, FRESH_S = 8, KEEP_S = 60, SEEN = new Map(); let SEEN_T = 0;
+const CELL = 0.5, FETCH_NM = 200, MAX_NM = 200,   // 200 NM: 7 Dec 2026, Michael "update the worker to use a base of 200nm" (feeds allow 250); MAX_NM too, so a mirror answers the Worker's 200 NM ask in full
+      FRESH_S = 8, KEEP_S = 60, SEEN = new Map(); let SEEN_T = 0;
 // one feed call: the feeds in order (adsb.lol keyed re-api, its public v2 API, adsb.fi; or ADSB_URL), skipping ones over quota.
 // -> {ac: [{hex, flt, reg, type, la, lo, ab, gnd, ag, gs, trk, vs, cat, pt (ms: when the position was)}], src, errs} or {errs, wait}
 async function feedFetch(la, lo, nm, env, ctx, viaMirror) {
