@@ -586,6 +586,15 @@ body.fsm #mapSec .mapctl .icob .il,#layPop .icob .il{font:700 8.5px/1 var(--f-la
 body.fsm #mapLayers[aria-expanded=true]{background:var(--freq)!important;border-color:var(--freq);color:#fff}
 .laypop{display:none} body.fsm .laypop:not([hidden]){display:grid;position:fixed;z-index:30;grid-template-columns:repeat(6,58px);gap:6px;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--rule);box-shadow:0 6px 22px rgba(0,0,0,.28)}
 .laypop .btn{min-height:52px;justify-content:center;margin:0}
+/* timers pop-over (7 Dec 2026): both layouts, fixed beside the Timers button */
+.timpop:not([hidden]){display:flex;flex-direction:column;gap:8px;position:fixed;z-index:31;width:min(300px,calc(100vw - 32px));padding:10px;border-radius:12px;background:color-mix(in srgb,var(--panel) 96%,transparent);border:1px solid var(--rule);box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.tim{display:grid;grid-template-columns:1fr auto;grid-template-areas:"h h" "v b";align-items:center;gap:2px 8px;padding:6px 8px;border:1px solid var(--rule);border-radius:10px}
+.tim-h{grid-area:h;display:flex;justify-content:space-between;align-items:baseline;gap:8px} .tim-h b{font:700 12px var(--f-label);letter-spacing:.4px;text-transform:uppercase} .tim-s{color:var(--dim);font-size:11px}
+.tim-v{grid-area:v;font-size:30px;font-weight:700;letter-spacing:.5px;color:var(--dim)} .tim.run .tim-v{color:var(--freq)}
+.tim-b{grid-area:b;display:flex;gap:6px} .tim-b .btn{min-height:44px;min-width:62px;margin:0;justify-content:center}
+.tim.run .tim-go{background:var(--warn);border-color:var(--warn);color:#fff} .tim:not(.run) .tim-go{background:var(--freq);border-color:var(--freq);color:#fff}
+.tim-rs.sure{background:var(--warn);border-color:var(--warn);color:#fff}
+#mapTimers[aria-expanded=true]{background:var(--freq)!important;border-color:var(--freq);color:#fff} #mapTimers.run .il{color:var(--freq)} #mapTimers.run[aria-expanded=true] .il{color:#fff}
 @media (max-width:420px){ body.fsm .laypop:not([hidden]){grid-template-columns:repeat(4,58px)} }
 body.fsm #fsSheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;height:var(--fsH,64px);z-index:30;background:var(--bg);border-top:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.2);transition:height .18s ease-out}
 #fsSheet.drag{transition:none}
@@ -713,6 +722,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <span class="maphint" id="mapHint" title="Press and hold (or right-click) anywhere on the map: what's there (town, R/D areas, NOTAMs, terrain), Go to, and add it to the flight plan">Hold map<br>for menu</span>
         <button class="btn" id="mapTraffic" style="margin-left:auto" aria-pressed="false" title="ADS-B traffic from the internet through your proxy (about 5–10 s old): grey = other traffic, cyan = within 6 NM and ±1,200 ft, amber = within 2.5 NM and ±600 ft">Traffic</button>
         <button class="btn" id="mapUp">Track up</button>
+        <button class="btn" id="mapTimers" aria-expanded="false" aria-controls="timPop" title="Flight and engine timers: start and stop them by hand">Timers</button>
         <button class="btn" id="mapLayers" aria-expanded="false" aria-controls="layPop" title="Map layers: CTAF, terrain, satellite, charts, lead line, power lines, radar, measure, range, log, weather, side view">Layers</button>
         <button class="btn" id="fsBtn" title="Full-screen map: the map fills the screen, key tiles float over it (phone) or sit in a column (tablet), everything else is in the sheet at the bottom">⤢</button><button class="btn" id="mapHome" hidden title="Back to your position">◎ Centre</button>
         <button class="btn sosb" id="sosBtn" title="Emergency: MAYDAY / PAN PAN call with your position, the frequency, squawk 7700, and the nearest places to land">SOS</button>
@@ -733,6 +743,10 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <button class="btn" id="mapSide" aria-pressed="false" title="Side view: terrain and airspace for 20 NM ahead along the flight plan (or your track), with your altitude">Side</button>
       </div>
       <div class="laypop" id="layPop" hidden role="group" aria-label="Map layers"></div>
+      <div class="timpop" id="timPop" hidden role="group" aria-label="Timers">
+        <div class="tim" data-k="f"><div class="tim-h"><b>Flight</b><small class="tim-s"></small></div><div class="tim-v mono">0:00:00</div><div class="tim-b"><button class="btn tim-go" type="button">Start</button><button class="btn tim-rs" type="button">Reset</button></div></div>
+        <div class="tim" data-k="e"><div class="tim-h"><b>Engine</b><small class="tim-s"></small></div><div class="tim-v mono">0:00:00</div><div class="tim-b"><button class="btn tim-go" type="button">Start</button><button class="btn tim-rs" type="button">Reset</button></div></div>
+      </div>
       <div class="legend ctafleg" id="ctafLeg" hidden></div>
       <details class="chartbox" id="chartBox">
         <summary><span class="lbl">Chart underlay</span><span class="mono" id="chartSum"></span></summary>
@@ -1197,7 +1211,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2164105, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=447a7ba830';
+    const s=document.createElement('script'); s.src='app.js?v=5e2ea09f14';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);

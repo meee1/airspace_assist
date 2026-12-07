@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796467197049;
+const APP_BUILT=1796623205739;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -6223,13 +6223,14 @@ const ICO={
   trf:'<path d="M12 2.5c.9 0 1.4.9 1.4 2v4.7l7.6 4.3v2l-7.6-2.3v4.6l2.4 1.8V21L12 20l-3.8 1v-1.4l2.4-1.8v-4.6L3 15.5v-2l7.6-4.3V4.5c0-1.1.5-2 1.4-2Z"/>',
   up:'<circle cx="12" cy="12" r="9.5"/><path class="fl" d="M12 4.8 15 13l-3-1.4L9 13Z"/><path d="M12 15.5v3"/>',
   home:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
+  timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/>',
   layers:'<path d="M12 3 2.5 8 12 13l9.5-5Z"/><path d="M2.5 12 12 17l9.5-5M2.5 16 12 21l9.5-5"/>',
   wx:'<path d="M7.5 19h9a3.6 3.6 0 0 0 .4-7.2A5.3 5.3 0 0 0 6.6 13a3 3 0 0 0 .9 6Z"/><path d="M15 5.2a3.6 3.6 0 0 1 5.3 3.6M17.6 1.6v1.6M22.4 6.5h-1.6M21 3l-1.1 1.1"/>',
   side:'<path d="M2 20h20"/><path d="M2 20l4.5-6 3.5 3.5 4-6.5 4 5 4-3V20" class="fl" style="opacity:.35"/><path d="M2 7h11" stroke-dasharray="2.4 2"/><path d="M14 7l-3-2.2v4.4Z" class="fl"/>'
 };
 function icoBtn(id,k,label){ const b=$(id); if(!b) return; b.classList.add('icob'); b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="il"></span>`; b.querySelector('.il').textContent=label; }
 function icoLbl(id,t){ const s=$(id)&&$(id).querySelector('.il'); if(s){ if(s.textContent!==t) s.textContent=t; } else if($(id)) $(id).textContent=t; }
-for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],['mapFuel','fuel','Fuel'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
+for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],['mapFuel','fuel','Fuel'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapTimers','timer','Timers'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
 // full-screen map: the ten layer buttons are in a grid over the map, opened by Layers (next to the other map buttons);
 // it stays open while you switch layers and closes on a tap anywhere else
 // the grid lives at page level (fixed, above the floating tiles: inside #mapSec, z-index 5, it went under them on a narrow phone)
@@ -6239,6 +6240,36 @@ function layPopShow(on){ const pop=$('layPop'), b=$('mapLayers'); if(!pop||!b) r
   pop.style.left=Math.max(sec.left+8,r.left-w-8)+'px'; pop.style.top=Math.max(sec.top+8,Math.min(r.bottom-h, sec.bottom-h-8))+'px'; }
 $('mapLayers').onclick=()=>layPopShow($('layPop').hidden);
 document.addEventListener('pointerdown',e=>{ const pop=$('layPop'); if(!pop||pop.hidden) return; if(e.target.closest('#layPop,#mapLayers')) return; layPopShow(false); },true);
+/* ---------- flight and engine timers (7 Dec 2026, Michael: "add a timer that can be manually started and stopped. There should be
+   2 timers, one for flight time, one for engine time. Accessed from the map via a pop over box like the layers selection").
+   TIM.f / TIM.e = {acc: ms counted before the current run, t0: start of the current run (null when stopped), s: first start}.
+   Kept in rc_timers, so a running timer goes on across a reload or the phone sleeping (it's worked out from t0, not counted).
+   Start / Stop pause and carry on (Resume); Reset asks for a second tap within 3 s. While one runs, the button's label is its
+   time (flight first, "E" before the engine's). Nothing automatic: they run only when you start them. */
+const TIM=Object.assign({f:{acc:0,t0:null,s:null},e:{acc:0,t0:null,s:null}},ls.get('timers',{}));
+const timMs=k=>TIM[k].acc+(TIM[k].t0? Date.now()-TIM[k].t0 : 0);
+const timTxt=ms=>{ const s=Math.floor(ms/1000); return `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+function timSave(){ ls.set('timers',{f:TIM.f,e:TIM.e}); }
+function timUI(){ const pop=$('timPop'); if(!pop) return;
+  for(const k of ['f','e']){ const row=pop.querySelector(`.tim[data-k="${k}"]`), T=TIM[k], run=!!T.t0;
+    row.classList.toggle('run',run); const v=row.querySelector('.tim-v'), t=timTxt(timMs(k)); if(v.textContent!==t) v.textContent=t;
+    const go=row.querySelector('.tim-go'), gt=run?'Stop':(timMs(k)?'Resume':'Start'); if(go.textContent!==gt) go.textContent=gt;
+    const st=row.querySelector('.tim-s'), stt= T.s? `${run?'started':'first started'} ${hhmmZ(T.s)}` : ''; if(st.textContent!==stt) st.textContent=stt; }
+  const r= TIM.f.t0? 'f' : TIM.e.t0? 'e' : null, b=$('mapTimers');
+  if(b){ b.classList.toggle('run',!!r); icoLbl('mapTimers', r? (r==='e'?'E ':'')+timTxt(timMs(r)).replace(/:\d\d$/,'') : 'Timers'); } }
+function timPopShow(on){ const pop=$('timPop'), b=$('mapTimers'); if(!pop||!b) return; pop.hidden=!on; b.setAttribute('aria-expanded',on);
+  if(!on) return; timUI(); const r=b.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight, left=r.left-w-8>=8;   // to the left of the button, else below it
+  pop.style.left=Math.max(8,Math.min(innerWidth-w-8, left? r.left-w-8 : r.right-w))+'px';
+  pop.style.top=Math.max(8,Math.min(innerHeight-h-8, left? r.bottom-h : r.bottom+6))+'px'; }
+document.body.appendChild($('timPop'));
+$('mapTimers').onclick=()=>timPopShow($('timPop').hidden);
+document.addEventListener('pointerdown',e=>{ const pop=$('timPop'); if(!pop||pop.hidden) return; if(e.target.closest('#timPop,#mapTimers')) return; timPopShow(false); },true);
+$('timPop').addEventListener('click',e=>{ const row=e.target.closest('.tim'); if(!row) return; const k=row.dataset.k, T=TIM[k];
+  if(e.target.closest('.tim-go')){ if(T.t0){ T.acc+=Date.now()-T.t0; T.t0=null; } else { T.t0=Date.now(); if(!T.s||!T.acc) T.s=T.t0; } timSave(); timUI(); }
+  else if(e.target.closest('.tim-rs')){ const b=e.target.closest('.tim-rs');
+    if(b.classList.contains('sure')){ TIM[k]={acc:0,t0:null,s:null}; timSave(); b.classList.remove('sure'); b.textContent='Reset'; timUI(); }
+    else { b.classList.add('sure'); b.textContent='Sure?'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('sure'); b.textContent='Reset'; },3000); } } });
+setInterval(()=>{ if(!$('timPop').hidden||TIM.f.t0||TIM.e.t0) timUI(); },1000); timUI();
 // north up <-> track up (a map turned by hand goes to north up); moved off your position, track up holds the track of the
 // moment you tap it
 $('mapUp').onclick=()=>{ MAP.up= MAP.up==='north'? 'trk' : 'north'; ls.set('mapUp',MAP.up);
