@@ -4673,6 +4673,46 @@ function drawMap0(la,lo,h,pick,AS,altFt){
   const order={FIA:0,E:1,C:2,A:2,D:3,CTR:4,Q:5,R:6};
   vis.sort((a,b)=>order[a.k]-order[b.k]);
   const labels=[[ox-16,oy-16,32,32],[W-34,2,32,32]], drawL=[];
+  // aerodrome labels take their room first, then the airspace labels look for space round them (7 Dec 2026, Michael: "Use
+  // anticollision on airport and class notifications. Eg YMMB. On the main map"). The CTAF boxes (below right of each dot) are
+  // fixed and reserve theirs; then each code (and the selected aerodrome's name) tries right of the dot, left, above, below,
+  // selected first, then plan / Go to aerodromes, then by distance from you. One with no free spot loses its label (the dot
+  // stays), except the selected one. ADL: aerodrome -> where its label goes (drawn in the aerodrome loop below).
+  // where an aerodrome's label may go, nearest first: beside the dot (right, left), then a line up / down on each side, then two,
+  // then above / below the dot
+  const ADSPOTS=(x,y,rd)=>{ const o=[['l',x+rd+4,y+3],['r',x-rd-4,y+3]]; for(const dy of [-13,13,-26,26]) o.push(['l',x+rd+4,y+3+dy],['r',x-rd-4,y+3+dy]); o.push(['c',x,y-rd-5],['c',x,y+rd+13]); return o; };
+  const ADL=new Map(), boxHit=bx=>labels.some(b=>!(bx[0]>b[0]+b[2]||bx[0]+bx[2]<b[0]||bx[1]>b[1]+b[3]||bx[1]+bx[3]<b[1]));
+  // the symbols themselves (aerodrome dots, VFR waypoint diamonds, navaids) first, so no label covers one
+  const wpOn=MAP.range<=20&&!MAP.hide.has('VFR'), naOn=MAP.range<=20&&MAP.vor, onScr=(x,y,m)=>!(x<-m||y<-m||x>W+m||y>Hh+m);
+  for(const ad of DATA.ap){ if(ad.t==='H'&&!st.heli) continue; if(Math.abs(ad.la-la)>reach||Math.abs(ad.lo-lo)>reach/cosl) continue; const [x,y]=P(ad.la,ad.lo); if(!onScr(x,y,10)) continue;
+    const rd=(ad===pick.a?7:MAP.range>80?2.5:MAP.range>40?3.5:4.5)+1.5; labels.push([x-rd,y-rd,2*rd,2*rd,'s']); }
+  if(wpOn) for(const q of VW){ if(Math.abs(q.la-la)>reach||Math.abs(q.lo-lo)>reach/cosl) continue; const [x,y]=P(q.la,q.lo); if(onScr(x,y,8)) labels.push([x-6,y-6,12,12,'s']); }
+  if(naOn) for(const q of NA){ if(Math.abs(q.la-la)>reach||Math.abs(q.lo-lo)>reach/cosl) continue; const [x,y]=P(q.la,q.lo); if(onScr(x,y,8)) labels.push([x-7,y-7,14,14,'s']); }   /* 's', 'c': fixed boxes (symbols, CTAF boxes); a test checks only that no placed label overlaps anything */
+  if(MAP.ctaf&&MAP.range<=40){ g.font='700 10px "IBM Plex Mono", monospace';
+    for(const [ad,x,y,f,lab] of ctafAt){ if(x<-10||y<-10||x>W+10||y>Hh+10) continue; if(f==='126.7'&&MAP.range>10&&ad!==pick.a) continue; labels.push([x+6,y+6,g.measureText(lab).width+4,12,'c']); } }
+  // aerodrome, VFR waypoint and navaid labels in one pass, in this order: the selected aerodrome, anything on your plan or your
+  // Go to, then the rest nearest you first (aerodromes and waypoints mixed: near you a reporting point matters as much as a field).
+  // Each takes the first free spot round its symbol, else goes without a label (the symbol stays); the selected aerodrome's is
+  // placed where it overlaps least ('f'). ADL: aerodrome -> label place; WPL: waypoint / navaid -> [x, baseline y].
+  const WPL=new Map();
+  { const cand=[], fA='600 10px "IBM Plex Mono", monospace', fW='600 9.5px "IBM Plex Mono", monospace', onPlan=c=>(GO&&GO.c===c)||(FP&&FP.pts.some(q=>(q.c||'').toUpperCase()===c));
+    for(const ad of DATA.ap){ if(ad.t==='H'&&!st.heli) continue; if(Math.abs(ad.la-la)>reach||Math.abs(ad.lo-lo)>reach/cosl) continue;
+      const sel=ad===pick.a; if(!(sel||MAP.range<=20)) continue; const [x,y]=P(ad.la,ad.lo); if(x<-10||y<-10||x>W+10||y>Hh+10) continue;
+      cand.push({k:'ad',ad,x,y,sel,pri: sel? 0 : onPlan(ad.i)? 1 : 2}); }
+    if(wpOn) for(const q of VW){ if(Math.abs(q.la-la)>reach||Math.abs(q.lo-lo)>reach/cosl) continue; const [x,y]=P(q.la,q.lo); if(onScr(x,y,8)) cand.push({k:'wp',q,x,y,t:q.c,pri:onPlan(q.c)?1:2}); }
+    if(naOn) for(const q of NA){ if(Math.abs(q.la-la)>reach||Math.abs(q.lo-lo)>reach/cosl) continue; const [x,y]=P(q.la,q.lo); if(onScr(x,y,8)) cand.push({k:'na',q,x,y,t:q.c+(q.f&&MAP.range<=10?' '+q.f:''),pri:3}); }
+    for(const c of cand) c.d=(c.x-ox)**2+(c.y-oy)**2;
+    cand.sort((a,b)=>a.pri-b.pri||a.d-b.d);
+    for(const c of cand){
+      if(c.k==='ad'){ g.font=fA; const rd=c.sel?7:MAP.range>80?2.5:MAP.range>40?3.5:4.5, w=g.measureText(c.ad.i).width; let nm=null, nw=0;
+        if(c.sel){ nm=callName(c.ad.n,c.ad.i); if(nm&&nm.toUpperCase()!==c.ad.i){ g.font=fA.replace(/\d+(\.\d+)?px/,'11px'); nw=g.measureText(nm).width+5; g.font=fA; } else nm=null; }
+        const tw=w+nw, box=(al,tx,ty,f)=>{ const x0= al==='l'? tx : al==='r'? tx-tw : tx-tw/2; return {x0,ty,bx: f? [x0-2,ty-10,tw+4,13,'f'] : [x0-2,ty-10,tw+4,13]}; };
+        let L=null; for(const [al,tx,ty] of ADSPOTS(c.x,c.y,rd)){ const b=box(al,tx,ty); if(!boxHit(b.bx)){ L=b; break; } }
+        if(!L&&c.sel){ let n0=1e9; for(const [al,tx,ty] of ADSPOTS(c.x,c.y,rd)){ const b=box(al,tx,ty,1), n=labels.filter(q=>!(b.bx[0]>q[0]+q[2]||b.bx[0]+b.bx[2]<q[0]||b.bx[1]>q[1]+q[3]||b.bx[1]+b.bx[3]<q[1])).length; if(n<n0){ n0=n; L=b; } } }
+        if(L){ labels.push(L.bx); ADL.set(c.ad,{x0:L.x0,ty:L.ty,w,nm}); } }
+      else { g.font=fW; const w=g.measureText(c.t).width, x=c.x, y=c.y;
+        const spots= c.k==='na'? [[x+9,y+10],[x+9,y-4],[x-9-w,y+10],[x-9-w,y-4]] : [[x+8,y-5],[x+8,y+13],[x-8-w,y-5],[x-8-w,y+13]];   // clear of the point's own symbol box (diamond 12 px, navaid 14 px)
+        for(const [tx,ty] of spots){ const bx=[tx-1,ty-9,w+2,11]; if(!boxHit(bx)){ labels.push(bx); WPL.set(c.q,[tx,ty]); break; } } } } }
   // screen polygons up front: label placement needs the others to keep each label inside its own step
   const SPX=new Map(); for(const x of vis){ const sp=x.p.map(q=>P(q[0],q[1])); let a=1e9,b=1e9,c=-1e9,d=-1e9; for(const q of sp){ a=Math.min(a,q[0]); b=Math.min(b,q[1]); c=Math.max(c,q[0]); d=Math.max(d,q[1]); } SPX.set(x,{sp,bb:[a,b,c,d]}); }
   const CTLK=new Set(['C','D','CTR','E']), baseOf=x=>x.lok==='AGL'?x.lo:(x.lo||0);
@@ -4736,6 +4776,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
       g.textBaseline='alphabetic';
     });
   }
+  MAP.labs=labels; MAP.adl=ADL; MAP.wpl=WPL;   // placed label boxes (tests check that none overlap)
   pfMark('airspace');
   // range rings
   g.strokeStyle=C.dim; g.globalAlpha=.5; g.lineWidth=1; g.setLineDash([1,3]);
@@ -4762,8 +4803,9 @@ function drawMap0(la,lo,h,pick,AS,altFt){
         if(r.tmp){ g.lineWidth=2; g.setLineDash([3,2.5]); g.strokeStyle=WX_COL[r.tmp]; g.beginPath(); g.arc(x,y,rd+8.5,0,2*Math.PI); g.stroke(); g.setLineDash([]); } } }
     g.beginPath(); g.arc(x,y,rd,0,2*Math.PI); g.fillStyle=sel?C.acc:C.ink; g.lineWidth=1.5; g.strokeStyle=C.bg; g.stroke(); g.fill();
     if(FLY.on&&FDB){ const F=FDB.items[ad.i]; if(F&&F.f.length&&(!FLY.jet||F.f.includes('JET A1'))) fuelBadges(g,F,x,y,rd); }
-    if(sel||MAP.range<=20){ g.fillStyle=sel?C.acc:C.dim; g.textAlign='left'; g.fillText(ad.i,x+rd+4,y+3);
-      if(sel){ const nm=callName(ad.n,ad.i); if(nm&&nm.toUpperCase()!==ad.i){ const f0=g.font, cw=g.measureText(ad.i).width, x0=x+rd+4+cw+5; g.font=f0.replace(/\d+(\.\d+)?px/,'11px'); const tw=g.measureText(nm).width;
+    const AL=ADL.get(ad);   // its label's place, chosen before the airspace labels (anticollision)
+    if(AL){ g.fillStyle=sel?C.acc:C.dim; g.textAlign='left'; g.fillText(ad.i,AL.x0,AL.ty);
+      if(sel){ const nm=AL.nm, y=AL.ty-3; if(nm){ const f0=g.font, x0=AL.x0+AL.w+5; g.font=f0.replace(/\d+(\.\d+)?px/,'11px'); const tw=g.measureText(nm).width;
           /* the selected aerodrome's name (26 Nov 2026, Michael: "when clicking YOLA, the airport name doesnt show"), on the code's line after it:
              under the code it sat on the CTAF frequency box (30 Nov 2026, Michael: "De conflict the name vs ctaf frequency") */
           g.globalAlpha=.85; g.fillStyle=C.bg; g.fillRect(x0-2,y-7,tw+4,13); g.globalAlpha=1; g.fillStyle=C.acc; g.fillText(nm,x0,y+3); g.font=f0; } } }
@@ -4796,14 +4838,14 @@ function drawMap0(la,lo,h,pick,AS,altFt){
       const [x,y]=P(p.la,p.lo); if(x<-8||y<-8||x>W+8||y>Hh+8) continue; MAP.hits.push({x,y,p});
       const go=GO&&GO.c===p.c;
       g.save(); g.translate(x,y); g.rotate(Math.PI/4); g.fillStyle=go?C.acc:wpC; g.fillRect(-4,-4,8,8); g.fillStyle=C.bg; g.fillRect(-1.6,-1.6,3.2,3.2); g.restore();
-      g.fillStyle=go?C.acc:wpC; g.fillText(p.c,x+7,y-5); }
+      const wl=WPL.get(p); if(wl){ g.fillStyle=go?C.acc:wpC; g.fillText(p.c,wl[0],wl[1]); } }   // no room: no label (anticollision, 7 Dec 2026)
     for(const p of NA){ if(Math.abs(p.la-la)>reach||Math.abs(p.lo-lo)>reach/cosl) continue; if(!MAP.vor) continue;   // navaids (NDB, VOR, DME, VOR/DME, TACAN) only when on in the legend (ls mapVor)
       const [x,y]=P(p.la,p.lo); if(x<-8||y<-8||x>W+8||y>Hh+8) continue; MAP.hits.push({x,y,p});
       g.strokeStyle=C.ink; g.fillStyle=C.ink; g.lineWidth=1.3;
       if(p.t==='NDB'){ g.setLineDash([1.5,2]); g.beginPath(); g.arc(x,y,6,0,2*Math.PI); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x,y,1.6,0,2*Math.PI); g.fill(); }
       else { g.beginPath(); for(let i=0;i<6;i++){ const an=Math.PI/3*i; i?g.lineTo(x+6*Math.cos(an),y+6*Math.sin(an)):g.moveTo(x+6,y); } g.closePath(); g.stroke();
         if(p.t.includes('DME')||p.t==='TAC') g.strokeRect(x-6,y-5.2,12,10.4); g.beginPath(); g.arc(x,y,1.4,0,2*Math.PI); g.fill(); }
-      g.fillStyle=C.dim; g.fillText(p.c+(p.f&&MAP.range<=10?' '+p.f:''),x+8,y+10); }
+      const nl=WPL.get(p); if(nl){ g.fillStyle=C.dim; g.fillText(p.c+(p.f&&MAP.range<=10?' '+p.f:''),nl[0],nl[1]); } }
   }
   // your own waypoints (★), to 80 NM; names to 40 NM
   if(WPTS.length&&MAP.range<=80){ const wpC=cssv('--wp'); g.font='700 9.5px "IBM Plex Mono", monospace'; g.textAlign='left';

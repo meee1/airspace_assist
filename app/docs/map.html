@@ -127,6 +127,9 @@
 <h2 id="timers">Flight and engine timers</h2>
 <p><b>Timers</b> (the stopwatch button with the map's other buttons) opens a small box with two timers, <b>Flight</b> and <b>Engine</b>. Each has <b>Start</b> / <b>Stop</b> (stopping pauses it; <b>Resume</b> carries on from there) and <b>Reset</b>, which asks <b>Sure?</b> first so it can't be hit by accident. Each shows when it was started (UTC). They run only when you start them, and keep running if you reload the app or the phone sleeps. While one is running the button shows its time (the engine's with an E when only it runs). A tap anywhere else closes the box.</p>
 
+<h2 id="labels">Labels don't overlap</h2>
+<p>Map labels are placed so they don't cover each other or a symbol: aerodrome codes (and the selected aerodrome's name), VFR waypoint and navaid names, CTAF frequency boxes and the airspace class boxes. Aerodrome and waypoint names go next to their symbol, trying each side in turn: the selected aerodrome first, then anything on your flight plan or Go to, then the nearest. Airspace class boxes then find space within their area. When there's no room (a crowded area zoomed out, e.g. the Sydney basin at 20 NM), a name is left off and the symbol stays (you can still tap it); zoom in to see it. The selected aerodrome always keeps its label.</p>
+
 <h2 id="airspace">Airspace drawing</h2>
 <ul>
   <li>Chart conventions: C solid blue, D and CTR dashed blue, E violet, restricted areas red, danger areas dashed orange. Area frequency boundaries are dotted green with the frequency inside.</li>
