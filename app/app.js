@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796623205739;
+const APP_BUILT=1796628703091;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -6223,6 +6223,7 @@ const ICO={
   trf:'<path d="M12 2.5c.9 0 1.4.9 1.4 2v4.7l7.6 4.3v2l-7.6-2.3v4.6l2.4 1.8V21L12 20l-3.8 1v-1.4l2.4-1.8v-4.6L3 15.5v-2l7.6-4.3V4.5c0-1.1.5-2 1.4-2Z"/>',
   up:'<circle cx="12" cy="12" r="9.5"/><path class="fl" d="M12 4.8 15 13l-3-1.4L9 13Z"/><path d="M12 15.5v3"/>',
   home:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
+  clist:'<path d="M8 4h8v3H8z"/><path d="M8 5.5H5.5V21h13V5.5H16"/><path d="m8.5 11 1.5 1.5 3-3M8.5 16.5l1.5 1.5 3-3M15 11.5h1.5M15 17h1.5"/>',
   timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/>',
   layers:'<path d="M12 3 2.5 8 12 13l9.5-5Z"/><path d="M2.5 12 12 17l9.5-5M2.5 16 12 21l9.5-5"/>',
   wx:'<path d="M7.5 19h9a3.6 3.6 0 0 0 .4-7.2A5.3 5.3 0 0 0 6.6 13a3 3 0 0 0 .9 6Z"/><path d="M15 5.2a3.6 3.6 0 0 1 5.3 3.6M17.6 1.6v1.6M22.4 6.5h-1.6M21 3l-1.1 1.1"/>',
@@ -6230,7 +6231,7 @@ const ICO={
 };
 function icoBtn(id,k,label){ const b=$(id); if(!b) return; b.classList.add('icob'); b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="il"></span>`; b.querySelector('.il').textContent=label; }
 function icoLbl(id,t){ const s=$(id)&&$(id).querySelector('.il'); if(s){ if(s.textContent!==t) s.textContent=t; } else if($(id)) $(id).textContent=t; }
-for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],['mapFuel','fuel','Fuel'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapTimers','timer','Timers'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
+for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],['mapFuel','fuel','Fuel'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapTimers','timer','Timers'],['mapCl','clist','Checklists'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
 // full-screen map: the ten layer buttons are in a grid over the map, opened by Layers (next to the other map buttons);
 // it stays open while you switch layers and closes on a tap anywhere else
 // the grid lives at page level (fixed, above the floating tiles: inside #mapSec, z-index 5, it went under them on a narrow phone)
@@ -6454,7 +6455,7 @@ $('clBody').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'), 
   else if(a==='del'){ const c=CL.find(x=>x.id===CLV.id); if(!c||!confirm(`Delete the checklist "${c.name}"?`)) return;
     CL=CL.filter(x=>x!==c); listDel('clDel',c.id); delete CLT[c.id]; clStore(); ls.set('clTick',CLT); CLV.v='list'; clRender(); } });
 $('clBody').addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')&&e.target.matches('li.i')){ e.preventDefault(); e.target.click(); } });
-$('fpCl').onclick=clOpen; $('clClose').onclick=()=>$('clDlg').close();
+$('fpCl').onclick=clOpen; $('mapCl').onclick=clOpen;   /* map button (7 Dec 2026, Michael: "Add a checklists button") */ $('clClose').onclick=()=>$('clDlg').close();
 $('clDlg').addEventListener('close',()=>{ if(HF.on) hfStop(); });
 /* ---------- hands-free checklist (21 Nov 2026, Michael chose "hands-free checklists"): the tablet reads the next item aloud
    (speechSynthesis), then listens through the speech model (Options → Radio audio and transcription: the same input and

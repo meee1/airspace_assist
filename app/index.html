@@ -723,6 +723,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <button class="btn" id="mapTraffic" style="margin-left:auto" aria-pressed="false" title="ADS-B traffic from the internet through your proxy (about 5–10 s old): grey = other traffic, cyan = within 6 NM and ±1,200 ft, amber = within 2.5 NM and ±600 ft">Traffic</button>
         <button class="btn" id="mapUp">Track up</button>
         <button class="btn" id="mapTimers" aria-expanded="false" aria-controls="timPop" title="Flight and engine timers: start and stop them by hand">Timers</button>
+        <button class="btn" id="mapCl" aria-haspopup="dialog" title="Checklists (the same as Flight plan → Checklists)">Checklists</button>
         <button class="btn" id="mapLayers" aria-expanded="false" aria-controls="layPop" title="Map layers: CTAF, terrain, satellite, charts, lead line, power lines, radar, measure, range, log, weather, side view">Layers</button>
         <button class="btn" id="fsBtn" title="Full-screen map: the map fills the screen, key tiles float over it (phone) or sit in a column (tablet), everything else is in the sheet at the bottom">⤢</button><button class="btn" id="mapHome" hidden title="Back to your position">◎ Centre</button>
         <button class="btn sosb" id="sosBtn" title="Emergency: MAYDAY / PAN PAN call with your position, the frequency, squawk 7700, and the nearest places to land">SOS</button>
@@ -1211,7 +1212,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2164105, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=5e2ea09f14';
+    const s=document.createElement('script'); s.src='app.js?v=44588c811a';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);
