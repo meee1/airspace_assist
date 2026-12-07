@@ -5991,7 +5991,10 @@ function nxPath(la,lo){
   // ahead of the point instead of Barwon Heads 119.0 ahead of the aircraft)
   if(pts.length>1&&nxAway(la,lo,pts[1])) pts.length=1;
   if(pts.length>1){}   /* the plan or direct-to path */
-  else if(st.trk!=null && st.gs>5){ const d=MAX/60*R, b=st.trk*R, p1=la*R, l1=lo*R;
+  // no plan: along your track while moving; stopped, along your heading (the compass, or the simulator's track), so turning on the
+  // ground shows what's ahead each way (7 Dec 2026, Michael: "Show it even when stopped. That way I can change the heading and
+  // validate the next value")
+  else if((st.trk!=null && st.gs>5) || heading()){ const d=MAX/60*R, b=(st.trk!=null&&st.gs>5? st.trk : heading().deg)*R, p1=la*R, l1=lo*R;
     const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(b));
     pts.push([p2/R,(l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2)))/R]); }
   else return [];
@@ -6026,9 +6029,12 @@ function clsNext(dd){   // alert row: controlled (A/C/D) or restricted airspace 
   if(SAY.cls){ const nm=Math.max(1,Math.round(n.d));
     say('cls|'+(R_?n.prd.n:n.key), `${R_?'Restricted area '+sayCode(tgt):'Class '+n.k} ahead, ${nm} mile${nm>1?'s':''}${!R_&&f?', '+sayUnit(who)+', '+sayFreq(f):''}`, 10*60e3); } }
 function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
-  const key=[NTN?NTN.t:0,Math.floor(Date.now()/300e3),la.toFixed(2),lo.toFixed(2),Math.round(altFt/100),FP?FP.i+':'+FP.pts.length+':'+FP.name+':'+FP.pts[FP.pts.length-1].la+':'+(FP.rev||0):'-',TER.tiles.size,FP&&FP.dct&&GO?GO.la+','+GO.lo:'',FP&&!nxAway(la,lo,nxTgt())?'':Math.round((st.trk||0)/5)+(st.gs>5?'m':''),ctafNow,adNow.i,cur&&cur.f,clsNow,st.heli,st.all].join('|');
+  const key=[NTN?NTN.t:0,Math.floor(Date.now()/300e3),la.toFixed(2),lo.toFixed(2),Math.round(altFt/100),FP?FP.i+':'+FP.pts.length+':'+FP.name+':'+FP.pts[FP.pts.length-1].la+':'+(FP.rev||0):'-',TER.tiles.size,FP&&FP.dct&&GO?GO.la+','+GO.lo:'',FP&&!nxAway(la,lo,nxTgt())?'':(st.gs>5? Math.round((st.trk||0)/5)+'m' : 'h'+(heading()? Math.round(heading().deg/5) : '-')),ctafNow,adNow.i,cur&&cur.f,clsNow,st.heli,st.all].join('|');
   if(key!==NX.key){ NX.key=key; NX.ctaf=null; NX.area=null; NX.cls=null;
-    const path=nxPath(la,lo);
+    const path=nxPath(la,lo); NX.has=path.length>0;
+    // the NEXT CLASS alert (and its spoken warning) only on a plan / direct-to or moving: stopped, the path is just your heading,
+    // there to check the next frequencies, and an alert for the class C step you happen to face on the ground would be noise
+    const clsOk= st.gs>5 || !!(FP&&(FP.dct||FP.pts[FP.i])&&!nxAway(la,lo,nxTgt()));
     if(path.length){
       let la0=90,la1=-90,lo0=360,lo1=-360; for(const [a,o] of path){ la0=Math.min(la0,a); la1=Math.max(la1,a); lo0=Math.min(lo0,o); lo1=Math.max(lo1,o); }
       const pad=10/60, padl=pad/Math.cos(la*R);
@@ -6044,13 +6050,14 @@ function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
           if(!NX.area && b&&b.f&&b.f!==(cur&&cur.f)){ const sp=splitTwr(b.f,pa,po,pa,po,viaRp); NX.area={f:sp?sp[2]:b.f,k:b.k==='CTR'?b.ctrCls:b.k,unit:sp?(sp[1]||b.unit)+' '+sp[4]:b.unit,d:D}; }
           const bx=AS.bands.find(q=>altFt>=q.L-50&&altFt<q.H);   // no fallback band here: a gap in the data is not a class change
           const eta=Date.now()+(st.gs>20? D/st.gs*3600e3 : 0);   // an R area counts if it's on when you'd get there
-          if(!NX.cls && D<=10 && bx){ const ck=clsKey(bx,AS.prd.find(q=>altFt>=q.L-50&&altFt<q.H&&q.k==='R'&&suaOn(q.n.split(' ')[0],eta))); if(ck.key!==clsNow && (ck.prd||/^(A|C|D)$/.test(ck.k))) NX.cls={...ck,b:bx,d:D}; } }
+          if(!NX.cls && clsOk && D<=10 && bx){ const ck=clsKey(bx,AS.prd.find(q=>altFt>=q.L-50&&altFt<q.H&&q.k==='R'&&suaOn(q.n.split(' ')[0],eta))); if(ck.key!==clsNow && (ck.prd||/^(A|C|D)$/.test(ck.k))) NX.cls={...ck,b:bx,d:D}; } }
         if(NX.ctaf&&NX.area&&NX.cls) break; } } }
   const dd=d=>d<10?d.toFixed(1):Math.round(d);
   clsNext(dd);
   // distance before the name, so a narrow tile cuts the name, not the distance
-  $('sCtafNx').innerHTML= NX.ctaf? `next <b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.a.i)}` : '';
-  $('sAreaNx').innerHTML= NX.area? `next ${NX.area.k&&NX.area.k!=='G'&&NX.area.k!=='E'?'ATC ':''}<b>${NX.area.f}</b> in ${dd(NX.area.d)} NM · ${esc(unitShort(NX.area.unit))}` : '';
+  // a path but nothing changes on it (out to 80 NM): say so, so a blank line isn't taken for "not working" (7 Dec 2026)
+  $('sCtafNx').innerHTML= NX.ctaf? `next <b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.a.i)}` : NX.has? 'no change ahead' : '';
+  $('sAreaNx').innerHTML= NX.area? `next ${NX.area.k&&NX.area.k!=='G'&&NX.area.k!=='E'?'ATC ':''}<b>${NX.area.f}</b> in ${dd(NX.area.d)} NM · ${esc(unitShort(NX.area.unit))}` : NX.has? 'no change ahead' : '';
 }
 function heading(){ // returns {deg(true), src}
   if(st.trk!=null && (st.sim || (st.gs!=null && st.gs>5))) return {deg:st.trk, src:'TRK'};
@@ -7101,7 +7108,8 @@ function render0(){
     // (Michael: "Dedup the tiles")
     const f=$('sCtaf').textContent, dup=st.ctafFar&&f!=='—'&&f===$('sArea').textContent;
     $('sAreaBox').classList.toggle('dup',dup); $('sCtafBox').classList.toggle('solo',dup);
-    if(dup&&$('sAreaNx').innerHTML) $('sCtafNx').innerHTML=($('sCtafNx').innerHTML? $('sCtafNx').innerHTML+' · ' : '')+$('sAreaNx').innerHTML; }
+    if(dup&&$('sAreaNx').innerHTML){ const nc='no change ahead', L=[$('sCtafNx').innerHTML,$('sAreaNx').innerHTML], real=L.filter(t=>t&&t!==nc);   // "no change ahead" once, and only when neither line has a next
+      $('sCtafNx').innerHTML= real.length? real.join(' · ') : nc; } }
   renderGoTiles(here,$('sArea').textContent,altFt);
   for(const b of AS.ba.filter(b=>altFt>=b.L-50&&altFt<b.H))
     html+=freqRow('BCST',b.f,`<em>${esc(titleCase(b.n))} broadcast area</em> · ${limTxt(b.L)}–${limTxt(b.H)} ${chip(ASRC)}`);
