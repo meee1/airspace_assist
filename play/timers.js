@@ -17,7 +17,7 @@ const {chromium}=require('playwright'); const {PX9,TAB}=require('./px9.js');
     await p.locator('#timPop .tim[data-k="e"] .tim-go').click(); await p.clock.fastForward(5*60e3); r=await S(); ok(r.e==='0:05:00'&&r.f==='1:28:07',`${name}: engine started too: engine ${r.e}, flight ${r.f}`);
     await p.screenshot({path:__dirname+`/timers_${name}.png`});
     // closes on a tap elsewhere; the button shows the running flight time
-    await p.mouse.click(30,(await p.evaluate(()=>innerHeight))-200); r=await S(); ok(!r.open&&/1:28/.test(r.lbl),`${name}: tap on the map closes it; button "${r.lbl}"`);
+    { const pt=await p.evaluate(()=>{ const r=$('timPop').getBoundingClientRect(), m=$('map').getBoundingClientRect(); for(const [x,y] of [[m.left+20,m.top+20],[m.left+20,m.bottom-20],[m.right-120,m.top+20]]) if(!(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)&&y>=0&&y<innerHeight) return [x,y]; return [5,5]; }); await p.mouse.click(pt[0],pt[1]); }   // a point on the map outside the pop-over r=await S(); ok(!r.open&&/1:28/.test(r.lbl),`${name}: tap on the map closes it; button "${r.lbl}"`);
     // stop, resume carries on
     const sec=t=>{ const [h,m,s]=t.split(':').map(Number); return h*3600+m*60+s; };
     await btn.click(); await p.locator('#timPop .tim[data-k="f"] .tim-go').click(); const at=(await S()).f; await p.clock.fastForward(10*60e3); r=await S();

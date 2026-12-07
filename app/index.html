@@ -594,6 +594,19 @@ body.fsm #mapLayers[aria-expanded=true]{background:var(--freq)!important;border-
 .tim-b{grid-area:b;display:flex;gap:6px} .tim-b .btn{min-height:44px;min-width:62px;margin:0;justify-content:center}
 .tim.run .tim-go{background:var(--warn);border-color:var(--warn);color:#fff} .tim:not(.run) .tim-go{background:var(--freq);border-color:var(--freq);color:#fff}
 .tim-rs.sure{background:var(--warn);border-color:var(--warn);color:#fff}
+/* compact top bar (8 Dec 2026): phone full-screen map only (body.cbar); theme colours */
+.cbar:not([hidden]){position:fixed;z-index:21;top:calc(env(safe-area-inset-top,0px) + 6px);left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));
+  background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.22);overflow:hidden;display:flex;flex-direction:column}
+.cb-tape{border-bottom:1px solid var(--rule)} .cb-tape canvas{display:block;width:100%;height:48px}
+.cb-grid{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr))} .cb-grid:empty{display:none} .cb-f{border-top:1px solid var(--rule)} .cb-i:empty+.cb-f{border-top:0}
+.cbc{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:4px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:none;border-top:0;border-left:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.cbc small{font:600 10px var(--f-label);letter-spacing:.5px;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbc b{font:700 19px/1.15 var(--f-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)} .cbc i{font-style:normal;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-f .cbc b{color:var(--freq);font-size:20px} .cb-f .cbc i{color:var(--accent)} .cbc.warn b{color:var(--warn)} .cbc.amber b{color:var(--accent)} .cbc.hid{display:none}
+.cb-opts .cb-o{display:flex;align-items:center;gap:8px;padding:4px 0} .cb-opts .cb-o span{flex:1} .cb-opts .cb-o .btn{min-height:32px;padding:2px 9px;margin:0} .cb-opts .cb-h{font:700 11px var(--f-label);letter-spacing:.5px;text-transform:uppercase;color:var(--dim);padding-top:6px}
+body.fsm.cbar #hudL,body.fsm.cbar #hudR,body.fsm.cbar #hudT{display:none!important} body.cb-lsalt #sAhead{display:none!important}
+.tim-a{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);padding-top:4px;border-top:1px dashed var(--rule);margin-top:4px} .tim-a input[type=checkbox]{width:20px;height:20px;flex:none}
+.tim-a input[type=number]{width:52px;font:600 14px var(--f-mono,monospace);padding:2px 4px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)} .tim.auto .tim-go::after{content:" (auto)";font-size:10px}
 #mapTimers[aria-expanded=true]{background:var(--freq)!important;border-color:var(--freq);color:#fff} #mapTimers.run .il{color:var(--freq)} #mapTimers.run[aria-expanded=true] .il{color:#fff}
 @media (max-width:420px){ body.fsm .laypop:not([hidden]){grid-template-columns:repeat(4,58px)} }
 body.fsm #fsSheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;height:var(--fsH,64px);z-index:30;background:var(--bg);border-top:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.2);transition:height .18s ease-out}
@@ -744,8 +757,10 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <button class="btn" id="mapSide" aria-pressed="false" title="Side view: terrain and airspace for 20 NM ahead along the flight plan (or your track), with your altitude">Side</button>
       </div>
       <div class="laypop" id="layPop" hidden role="group" aria-label="Map layers"></div>
+      <div class="cbar" id="cbar" hidden aria-label="Compact top bar"><div class="cb-tape" id="cbTapeRow"><canvas id="cbTape"></canvas><span id="cbTapeS" hidden></span></div><div class="cb-grid cb-i" id="cbI"></div><div class="cb-grid cb-f" id="cbF"></div></div>
       <div class="timpop" id="timPop" hidden role="group" aria-label="Timers">
-        <div class="tim" data-k="f"><div class="tim-h"><b>Flight</b><small class="tim-s"></small></div><div class="tim-v mono">0:00:00</div><div class="tim-b"><button class="btn tim-go" type="button">Start</button><button class="btn tim-rs" type="button">Reset</button></div></div>
+        <div class="tim" data-k="f"><div class="tim-h"><b>Flight</b><small class="tim-s"></small></div><div class="tim-v mono">0:00:00</div><div class="tim-b"><button class="btn tim-go" type="button">Start</button><button class="btn tim-rs" type="button">Reset</button></div>
+          <label class="tim-a"><input type="checkbox" id="timAuto"><span>Air switch: runs at <input type="number" id="timSpd" min="5" max="150" step="1" inputmode="numeric" value="30"> kt and above, pauses below</span></label></div>
         <div class="tim" data-k="e"><div class="tim-h"><b>Engine</b><small class="tim-s"></small></div><div class="tim-v mono">0:00:00</div><div class="tim-b"><button class="btn tim-go" type="button">Start</button><button class="btn tim-rs" type="button">Reset</button></div></div>
       </div>
       <div class="legend ctafleg" id="ctafLeg" hidden></div>
@@ -1001,6 +1016,9 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
     <div class="lbl" style="margin-top:10px">Top bar tiles</div>
     <div class="opts-list"><label style="cursor:default"><span><b>Flash CTAF and AREA when they change</b><br><small>The tile pulses when its frequency changes, so a new CTAF or area frequency catches your eye. 0 = off.</small></span><select id="optFlash" style="margin-left:auto;font:600 15px var(--f-mono);padding:6px 8px;border-radius:7px;border:1px solid var(--rule);background:var(--panel);color:var(--ink)"><option value="0">0 (off)</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select><span class="meta">pulses</span></label></div>
     <div class="opts-list opts-tiles" id="optsTiles"></div>
+    <div class="lbl" style="margin-top:10px">Compact bar (phone, full-screen map)</div>
+    <label class="opt-row"><input type="checkbox" id="cbOn"><span><b>Compact top bar</b><br><small>One bar across the top instead of the floating tiles: the heading tape (if on), a row of instrument cells and a row of frequency cells. Alerts show under it. Tick and order the cells below; a tap on a cell does what its tile does.</small></span></label>
+    <div class="opts-list cb-opts" id="cbOpts"></div>
     <div class="opts-list"><label><input type="checkbox" id="optTileZoom"><span><b>Tap a tile to enlarge it</b><br><small>The first tap makes a tile bigger, so it's easier to read on a small screen; it stays big until you tap somewhere else. Tap it again while it's big for what the tile normally does (the whole top bar, the fuel timer, your clearance notes…).</small></span></label></div>
     <div class="vnote">Untick a tile to hide it, separately for the phone (and a tablet held upright) and the tablet in landscape; the column in use now is highlighted. The others widen to fill the row. The alert rows (IN, NEXT CLASS, LAST LIGHT, TRAFFIC) only appear when there is something to show, so think twice before hiding them.</div>
     <div class="lbl" style="margin-top:10px">Map</div>
@@ -1212,7 +1230,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2164105, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=96af3f5aac';
+    const s=document.createElement('script'); s.src='app.js?v=32bea12a24';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);

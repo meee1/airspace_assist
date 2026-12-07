@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796644139671;
+const APP_BUILT=1796672872554;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -2085,6 +2085,63 @@ const tilesOffFor=m=>new Set(m==='tab'? (ls.get('tilesOffTab',null)??ls.get('til
 const tilesOffNow=()=>{ const off=tilesOffFor(tilesKey()==='tilesOffTab'?'tab':'phone');
   try{ if(hdgOn('A')||hdgOn('D')) off.add('trk'); }catch(e){}   // a heading tape shows your track: no TRK tile (Michael: "hide TRK when the tape is on"); at start-up HDGO doesn't exist yet
   return off; };
+/* ---------- compact top bar (8 Dec 2026, Michael chose mock-up 1D: "make the bar follow the colour theme. Also the tiles shown need to be
+   selectable" -> "Full screen"). Phone full-screen map only (not the tablet column, not the classic page): body.cbar hides the floating
+   tile columns and the tape; #cbar shows the heading tape (when one is on in Options → Map) and two rows of cells chosen in Options:
+   instruments (default GS, TRK, ALT, LSALT, CLASS) and frequencies (default CTAF, AREA). Each cell reads its value from the tile it
+   stands for (they keep updating while hidden), so nothing is worked out twice; a tap on a cell is a tap on that tile. Alerts sit
+   under the bar. CB = rc_cbar {on, i:[keys], f:[keys]}. */
+const CB_CELLS={
+  gps:{r:'i',l:'GPS',box:'gpsTile',v:()=>{ const d=$('gpsDot'), c=d.className; return {v:'●',i:$('gpsAge').textContent||$('sAcc').textContent, cls:/bad/.test(c)?'warn':/warn/.test(c)?'amber':''}; }},
+  gs:{r:'i',l:'GS',box:'sGsBox',v:()=>({v:$('sGs').textContent,i:$('sGsW').textContent})},
+  trk:{r:'i',l:'TRK °M',box:'sHdgBox',v:()=>({v:$('sHdg').textContent.replace('°',''),i:''})},
+  plan:{r:'i',l:()=>$('sPlanLbl').textContent||'PLAN',box:'sPlanBox',v:()=>({v:$('sPlan').textContent,i:[$('sPlanTo').textContent,$('sPlanTurn').textContent].filter(Boolean).join(' ')})},
+  alt:{r:'i',l:'ALT',box:'sAltBox',v:()=>({v:$('sAlt').textContent,i:$('sAgl').textContent})},
+  lsalt:{r:'i',l:'LSALT',box:'sAhead',v:()=>{ const e=$('sAhead'), t=e.textContent.replace(/\s+/g,' '), m=/LSALT\s*([\d,]+)/.exec(t); return {v:m?m[1]:'—',i:'',cls:/\bwarn\b/.test(e.className)?'warn':/\bamber\b/.test(e.className)?'amber':''}; }},
+  cls:{r:'i',l:'CLASS',box:'sClsBox',v:()=>({v:$('sCls').textContent,i:$('sClsP').textContent,col:$('sCls').style.color})},
+  lims:{r:'i',l:'CAP / LL',box:'sLimBox',v:()=>({v:$('sCap').textContent,i:'LL '+$('sLL').textContent})},
+  hdg:{r:'i',l:'HDG °M',box:'nHdg',v:()=>({v:$('nHdgV').textContent,i:$('nHdgS').textContent})},
+  to:{r:'i',l:'→HDG °M',box:'nTo',v:()=>({v:$('nToV').textContent,i:$('nToS').textContent})},
+  tot:{r:'i',l:'TOT',box:'nTot',v:()=>({v:$('nTotV').textContent,i:$('nTotS').textContent})},
+  wind:{r:'i',l:'WIND',box:'sGsBox',v:()=>({v:($('sWind').textContent||'—').replace(/^W\/V\s*/,''),i:''})},
+  last:{r:'i',l:'LAST LIGHT',box:'sGsBox',v:()=>({v:$('sLast').textContent||'—',i:''})},
+  ctaf:{r:'f',l:()=>$('sCtafLbl').textContent+' · '+$('sCtafAd').textContent,box:'sCtafBox',v:()=>({v:$('sCtaf').textContent,i:$('sCtafNx').textContent||$('sCtafCn').textContent})},
+  area:{r:'f',l:()=>$('sAreaLbl').textContent+' · '+$('sAreaWho').textContent,box:'sAreaBox',hid:()=>$('sAreaBox').classList.contains('dup'),v:()=>({v:$('sArea').textContent,i:$('sAreaNx').textContent})},
+  gctaf:{r:'f',l:()=>'→ '+$('gCtafLbl').textContent.replace(/^→\s*/,'')+' · '+$('gCtafAd').textContent,box:'gCtafBox',hid:()=>$('gCtafBox').hidden,v:()=>({v:$('gCtaf').textContent,i:$('gCtafNx').textContent})},
+  garea:{r:'f',l:()=>'→ '+$('gAreaLbl').textContent.replace(/^→\s*/,'')+' · '+$('gAreaWho').textContent,box:'gAreaBox',hid:()=>$('gAreaBox').hidden||$('gAreaBox').classList.contains('dup'),v:()=>({v:$('gArea').textContent,i:$('gAreaNx').textContent})},
+  ctl:{r:'f',l:'ATIS / TWR / GND',box:'sCtl',hid:()=>$('sCtl').hidden,v:()=>({v:'',i:$('sCtl').innerText.replace(/\s+/g,' ')})} };
+const CB_NAME={gps:'GPS status',gs:'GS (with head/tail wind)',trk:'TRK',plan:'PLAN (bearing to the active point)',alt:'ALT (with AGL)',lsalt:'LSALT ahead',cls:'CLASS',lims:'CAP / LL',hdg:'HDG (compass)',to:'→HDG (heading to steer)',tot:'TOT (time over target)',wind:'Wind (GPS estimate)',last:'Last light',
+  ctaf:'CTAF / TWR (with next)',area:'AREA / ATC (with next)',gctaf:'→ CTAF / TWR at your Go to',garea:'→ AREA / ATC at your Go to',ctl:'ATIS / TWR / GND row'};
+const CB=Object.assign({on:false,i:['gs','trk','alt','lsalt','cls'],f:['ctaf','area']},ls.get('cbar',{}));
+function cbActive(){ return CB.on&&document.body.classList.contains('fsm')&&!document.body.classList.contains('fsm-tab'); }
+function cbApply(){ const on=cbActive(); document.body.classList.toggle('cbar',on); $('cbar').hidden=!on; CB.key=''; if(on) cbUpdate(); try{ fsHudPos(); }catch(e){} }
+function cbUpdate(){ document.body.classList.toggle('cb-lsalt',cbActive()&&CB.i.includes('lsalt')); if(!cbActive()) return;   // with an LSALT cell, the LSALT row under the bar would repeat it
+  const key=CB.i.join()+'|'+CB.f.join(); if(CB.key!==key){ CB.key=key;   // build the cells once per selection; values are written in place below
+    for(const [id,list] of [['cbI',CB.i],['cbF',CB.f]]) $(id).innerHTML=list.filter(k=>CB_CELLS[k]).map(k=>`<button type="button" class="cbc" data-cb="${k}"><small></small><b></b><i></i></button>`).join(''); }
+  for(const id of ['cbI','cbF']){ let n=0;
+    for(const el of $(id).children){ const c=CB_CELLS[el.dataset.cb], hid=c.hid? !!c.hid() : false; el.classList.toggle('hid',hid); if(hid) continue; n++;
+      const V=c.v()||{}, L=typeof c.l==='function'? c.l() : c.l, set=(e,t)=>{ if(e.textContent!==t) e.textContent=t; };
+      set(el.children[0],L||''); set(el.children[1],V.v==null?'—':String(V.v).trim()||(id==='cbF'?'':'—')); set(el.children[2],(V.i||'').trim());
+      el.children[1].style.color=V.col||''; el.classList.toggle('warn',V.cls==='warn'); el.classList.toggle('amber',V.cls==='amber'); }
+    $(id).style.setProperty('--n', id==='cbI'? Math.min(5,Math.max(1,n)) : Math.min(2,Math.max(1,n))); }
+  // the heading tape in the bar's top row when one is on (Options → Map → Heading display)
+  let tape=false; try{ tape=hdgOn('A')||hdgOn('D'); }catch(e){}
+  $('cbTapeRow').hidden=!tape; if(tape){ try{ hdgTape1($('cbTape'),$('cbTapeS'),variation(st.pos[0],st.pos[1])); }catch(e){} } }
+// a tap on a cell is a tap on its tile (the tile-zoom tap is skipped: the tile is hidden)
+$('cbar').addEventListener('click',e=>{ const b=e.target.closest('[data-cb]'); if(!b) return; const t=$(CB_CELLS[b.dataset.cb].box); if(!t) return;
+  const z=TZ.on; TZ.on=false; try{ t.click(); } finally{ TZ.on=z; } });
+// Options: on/off, and the cells: tick, and move up / down within their row
+function cbOpts(){ const row=(r,title)=>{ const sel=CB[r], rest=Object.keys(CB_CELLS).filter(k=>CB_CELLS[k].r===r&&!sel.includes(k));
+    return `<div class="cb-h">${title}</div>`+[...sel,...rest].map(k=>{ const on=sel.includes(k), i=sel.indexOf(k);
+      return `<div class="cb-o"><input type="checkbox" data-cbk="${k}" data-r="${r}"${on?' checked':''}><span>${CB_NAME[k]}</span>${on?`<button class="btn" type="button" data-cbm="${k}" data-d="-1" data-r="${r}"${i===0?' disabled':''} aria-label="Move up">▲</button><button class="btn" type="button" data-cbm="${k}" data-d="1" data-r="${r}"${i===sel.length-1?' disabled':''} aria-label="Move down">▼</button>`:''}</div>`; }).join(''); };
+  $('cbOn').checked=CB.on; $('cbOpts').innerHTML=row('i','Instrument row (up to 5 a row)')+row('f','Frequency row (up to 2 a row)'); }
+function cbSave(){ ls.set('cbar',{on:CB.on,i:CB.i,f:CB.f}); cbOpts(); cbApply(); }
+$('cbOn').addEventListener('change',()=>{ CB.on=$('cbOn').checked; cbSave(); });
+$('cbOpts').addEventListener('change',e=>{ const c=e.target.closest('[data-cbk]'); if(!c) return; const r=c.dataset.r, k=c.dataset.cbk;
+  CB[r]= c.checked? [...CB[r].filter(x=>x!==k),k] : CB[r].filter(x=>x!==k); cbSave(); });
+$('cbOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-cbm]'); if(!b) return; const r=b.dataset.r, L=CB[r], i=L.indexOf(b.dataset.cbm), j=i+ +b.dataset.d;
+  if(i<0||j<0||j>=L.length) return; [L[i],L[j]]=[L[j],L[i]]; cbSave(); });
+cbOpts(); document.body.appendChild($('cbar')); cbApply();   // page level, above the floating tiles and the sheet (inside #mapSec it would sit under them)
 function tilesLayout(){ const off=tilesOffNow(); navRowOff();
   for(const [k,,ids] of TILES) for(const id of ids){ const e=$(id); if(e) e.classList.toggle('off',off.has(k)); }
   const sb=document.querySelector('.status'), narrow=matchMedia('(max-width:370px)').matches, fqIds=['sCtafBox','sAreaBox','gCtafBox','gAreaBox'];
@@ -2142,6 +2199,7 @@ function fsSecs(){ return [$('effBanner'),$('adCard'),$('colA'),$('ntSet'),FS_NE
 function fsApply(){ try{ if(!$('mapMenu').hidden) mmPlace(); }catch(e){}   // an open map menu follows the layout
   const want=FS.on&&!$('mapSec').hidden, tab=want&&FS_TAB, hud=want&&!tab&&!FS.bar;
   document.body.classList.toggle('fsm',want); document.body.classList.toggle('fsm-tab',tab); document.body.classList.toggle('fsm-bar',want&&!tab&&FS.bar);
+  try{ cbApply(); }catch(e){}   // the compact bar (phone full screen only); at start-up its settings may not exist yet
   $('fsBtn').textContent= FS.on? '⤡' : '⤢'; $('fsBtn').title= FS.on? 'Exit the full-screen map (classic page)' : 'Full-screen map';
   if(want){ for(const id of FS_LAY) fsMove($(id),$('layPop')); for(const id of ['ctafLeg','fuelLeg','mapLeg','chartBox']) fsMove($(id),$('fsLayers'));
     for(const el of fsSecs()) fsMove(el,$('fsBody')); }
@@ -2163,10 +2221,11 @@ function fsApply(){ try{ if(!$('mapMenu').hidden) mmPlace(); }catch(e){}   // an
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); setW(cur+(e.key==='ArrowRight'?20:-20),true); } });
   addEventListener('resize',()=>{ const w=ls.get('tabW',null); if(w) setW(w,false); }); }
 function fsHudPos(){ const ds=document.documentElement.style, vis=e=>[...e.children].some(c=>!c.hidden&&getComputedStyle(c).display!=='none');
+  if(document.body.classList.contains('cbar')){ ds.setProperty('--hudAT',Math.round($('cbar').getBoundingClientRect().bottom+6)+'px'); ds.removeProperty('--hudTop'); return; }   // compact bar: alerts under it
   // the heading tape (A) is at the top of the screen; the tile columns start under it
   if(vis($('hudT'))) ds.setProperty('--hudTop',Math.round($('hudT').getBoundingClientRect().bottom+6)+'px'); else ds.removeProperty('--hudTop');
   const r=$('hudL').getBoundingClientRect(); ds.setProperty('--hudAT',Math.round(r.bottom+5)+'px'); }
-if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(document.body.classList.contains('fsm')) fsHudPos(); }); for(const id of ['hudL','hudR','hudA','hudT']) ro.observe($(id)); }
+if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(document.body.classList.contains('fsm')) fsHudPos(); }); for(const id of ['hudL','hudR','hudA','hudT','cbar']) ro.observe($(id)); }   /* cbar: alerts follow the compact bar's height */
 function fsPeekH(){ return $('fsHead').offsetHeight+Math.max(0,parseFloat(getComputedStyle($('fsBody')).paddingBottom)-14); }
 function fsSheet(s){ FS.s=s; if(!document.body.classList.contains('fsm')) return; const pk=fsPeekH(), H=innerHeight;
   const h= s==='full'? H-Math.max(56,Math.round(H*0.08)) : s==='half'? Math.round(H*0.5) : pk;
@@ -5971,6 +6030,7 @@ function render0(){
       <span class="r">${c.d<10?c.d.toFixed(1):Math.round(c.d)} NM · ${fmt3(c.b-varE)}°<br><span class="c">${(()=>{const ci=ctafInfo(c.a); return ci.f? ci.f+(ci.src==='ERSA'?'':'*') : 'TWR';})()}</span>${c.a.a?' / ATIS '+c.a.a[0]:''}</span></button>`;
   }).join('');
   $('listMode').textContent=h?'Arrows relative to '+h.src.toLowerCase():'Arrows north-up (no heading yet)';
+  try{ cbUpdate(); }catch(e){}   // the compact bar copies the tiles just written
 }
 
 /* ---------- sensors ---------- */
@@ -6297,15 +6357,29 @@ document.addEventListener('pointerdown',e=>{ const pop=$('layPop'); if(!pop||pop
    Kept in rc_timers, so a running timer goes on across a reload or the phone sleeping (it's worked out from t0, not counted).
    Start / Stop pause and carry on (Resume); Reset asks for a second tap within 3 s. While one runs, the button's label is its
    time (flight first, "E" before the engine's). Nothing automatic: they run only when you start them. */
-const TIM=Object.assign({f:{acc:0,t0:null,s:null},e:{acc:0,t0:null,s:null}},ls.get('timers',{}));
+const TIM=Object.assign({f:{acc:0,t0:null,s:null},e:{acc:0,t0:null,s:null},auto:false,spd:30},ls.get('timers',{}));
+// air switch for the flight timer (8 Dec 2026, Michael: "Add optional air-switch mode for the flight timer"): with it on, the flight
+// timer starts after 3 s at or above TIM.spd kt groundspeed and pauses after 20 s below (a hover counts as below, as on an air
+// switch). Start / Stop by hand still work; the air switch acts again at the next crossing. AS: when the speed went over / under.
+const AS={over:null,under:null,was:null};
+function timAir(){ if(!TIM.auto||st.gs==null) { AS.over=AS.under=null; return; }
+  const now=Date.now(), up=st.gs>=TIM.spd;
+  if(AS.was!==null&&up!==AS.was){ AS.over=up?now:null; AS.under=up?null:now; } AS.was=up;
+  if(up&&AS.over==null) AS.over=now; if(!up&&AS.under==null) AS.under=now;
+  const T=TIM.f;
+  if(up&&!T.t0&&AS.over!=null&&now-AS.over>=3000&&!AS.manualOff){ T.t0=now; if(!T.s||!T.acc) T.s=T.t0; timSave(); AS.over=null; }
+  if(!up&&T.t0&&AS.under!=null&&now-AS.under>=20000&&!AS.manualOn){ T.acc+=now-T.t0; T.t0=null; timSave(); AS.under=null; }
+  if(up!==AS.lastSide){ AS.manualOff=AS.manualOn=false; AS.lastSide=up; } }   // a hand Start / Stop holds only until the next crossing
 const timMs=k=>TIM[k].acc+(TIM[k].t0? Date.now()-TIM[k].t0 : 0);
 const timTxt=ms=>{ const s=Math.floor(ms/1000); return `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
-function timSave(){ ls.set('timers',{f:TIM.f,e:TIM.e}); }
+function timSave(){ ls.set('timers',{f:TIM.f,e:TIM.e,auto:TIM.auto,spd:TIM.spd}); }
 function timUI(){ const pop=$('timPop'); if(!pop) return;
   for(const k of ['f','e']){ const row=pop.querySelector(`.tim[data-k="${k}"]`), T=TIM[k], run=!!T.t0;
     row.classList.toggle('run',run); const v=row.querySelector('.tim-v'), t=timTxt(timMs(k)); if(v.textContent!==t) v.textContent=t;
     const go=row.querySelector('.tim-go'), gt=run?'Stop':(timMs(k)?'Resume':'Start'); if(go.textContent!==gt) go.textContent=gt;
     const st=row.querySelector('.tim-s'), stt= T.s? `${run?'started':'first started'} ${hhmmZ(T.s)}` : ''; if(st.textContent!==stt) st.textContent=stt; }
+  pop.querySelector('.tim[data-k="f"]').classList.toggle('auto',!!TIM.auto); if($('timAuto').checked!==!!TIM.auto) $('timAuto').checked=!!TIM.auto;
+  if(document.activeElement!==$('timSpd')&&+$('timSpd').value!==TIM.spd) $('timSpd').value=TIM.spd;
   const r= TIM.f.t0? 'f' : TIM.e.t0? 'e' : null, b=$('mapTimers');
   if(b){ b.classList.toggle('run',!!r); icoLbl('mapTimers', r? (r==='e'?'E ':'')+timTxt(timMs(r)).replace(/:\d\d$/,'') : 'Timers'); } }
 function timPopShow(on){ const pop=$('timPop'), b=$('mapTimers'); if(!pop||!b) return; pop.hidden=!on; b.setAttribute('aria-expanded',on);
@@ -6316,11 +6390,13 @@ document.body.appendChild($('timPop'));
 $('mapTimers').onclick=()=>timPopShow($('timPop').hidden);
 document.addEventListener('pointerdown',e=>{ const pop=$('timPop'); if(!pop||pop.hidden) return; if(e.target.closest('#timPop,#mapTimers')) return; timPopShow(false); },true);
 $('timPop').addEventListener('click',e=>{ const row=e.target.closest('.tim'); if(!row) return; const k=row.dataset.k, T=TIM[k];
-  if(e.target.closest('.tim-go')){ if(T.t0){ T.acc+=Date.now()-T.t0; T.t0=null; } else { T.t0=Date.now(); if(!T.s||!T.acc) T.s=T.t0; } timSave(); timUI(); }
+  if(e.target.closest('.tim-go')){ if(T.t0){ T.acc+=Date.now()-T.t0; T.t0=null; if(k==='f') AS.manualOff=true; } else { T.t0=Date.now(); if(!T.s||!T.acc) T.s=T.t0; if(k==='f') AS.manualOn=true; } timSave(); timUI(); }
   else if(e.target.closest('.tim-rs')){ const b=e.target.closest('.tim-rs');
     if(b.classList.contains('sure')){ TIM[k]={acc:0,t0:null,s:null}; timSave(); b.classList.remove('sure'); b.textContent='Reset'; timUI(); }
     else { b.classList.add('sure'); b.textContent='Sure?'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('sure'); b.textContent='Reset'; },3000); } } });
-setInterval(()=>{ if(!$('timPop').hidden||TIM.f.t0||TIM.e.t0) timUI(); },1000); timUI();
+$('timAuto').onchange=()=>{ TIM.auto=$('timAuto').checked; AS.over=AS.under=AS.was=null; AS.manualOff=AS.manualOn=false; timSave(); timUI(); };
+$('timSpd').onchange=()=>{ const v=Math.round(+$('timSpd').value); if(v>=5&&v<=150){ TIM.spd=v; timSave(); } else $('timSpd').value=TIM.spd; };
+setInterval(()=>{ timAir(); if(!$('timPop').hidden||TIM.f.t0||TIM.e.t0) timUI(); },1000); timUI();
 // north up <-> track up (a map turned by hand goes to north up); moved off your position, track up holds the track of the
 // moment you tap it
 $('mapUp').onclick=()=>{ MAP.up= MAP.up==='north'? 'trk' : 'north'; ls.set('mapUp',MAP.up);

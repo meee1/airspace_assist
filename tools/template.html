@@ -594,6 +594,19 @@ body.fsm #mapLayers[aria-expanded=true]{background:var(--freq)!important;border-
 .tim-b{grid-area:b;display:flex;gap:6px} .tim-b .btn{min-height:44px;min-width:62px;margin:0;justify-content:center}
 .tim.run .tim-go{background:var(--warn);border-color:var(--warn);color:#fff} .tim:not(.run) .tim-go{background:var(--freq);border-color:var(--freq);color:#fff}
 .tim-rs.sure{background:var(--warn);border-color:var(--warn);color:#fff}
+/* compact top bar (8 Dec 2026): phone full-screen map only (body.cbar); theme colours */
+.cbar:not([hidden]){position:fixed;z-index:21;top:calc(env(safe-area-inset-top,0px) + 6px);left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));
+  background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.22);overflow:hidden;display:flex;flex-direction:column}
+.cb-tape{border-bottom:1px solid var(--rule)} .cb-tape canvas{display:block;width:100%;height:48px}
+.cb-grid{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr))} .cb-grid:empty{display:none} .cb-f{border-top:1px solid var(--rule)} .cb-i:empty+.cb-f{border-top:0}
+.cbc{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:4px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:none;border-top:0;border-left:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.cbc small{font:600 10px var(--f-label);letter-spacing:.5px;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbc b{font:700 19px/1.15 var(--f-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)} .cbc i{font-style:normal;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-f .cbc b{color:var(--freq);font-size:20px} .cb-f .cbc i{color:var(--accent)} .cbc.warn b{color:var(--warn)} .cbc.amber b{color:var(--accent)} .cbc.hid{display:none}
+.cb-opts .cb-o{display:flex;align-items:center;gap:8px;padding:4px 0} .cb-opts .cb-o span{flex:1} .cb-opts .cb-o .btn{min-height:32px;padding:2px 9px;margin:0} .cb-opts .cb-h{font:700 11px var(--f-label);letter-spacing:.5px;text-transform:uppercase;color:var(--dim);padding-top:6px}
+body.fsm.cbar #hudL,body.fsm.cbar #hudR,body.fsm.cbar #hudT{display:none!important} body.cb-lsalt #sAhead{display:none!important}
+.tim-a{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);padding-top:4px;border-top:1px dashed var(--rule);margin-top:4px} .tim-a input[type=checkbox]{width:20px;height:20px;flex:none}
+.tim-a input[type=number]{width:52px;font:600 14px var(--f-mono,monospace);padding:2px 4px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)} .tim.auto .tim-go::after{content:" (auto)";font-size:10px}
 #mapTimers[aria-expanded=true]{background:var(--freq)!important;border-color:var(--freq);color:#fff} #mapTimers.run .il{color:var(--freq)} #mapTimers.run[aria-expanded=true] .il{color:#fff}
 @media (max-width:420px){ body.fsm .laypop:not([hidden]){grid-template-columns:repeat(4,58px)} }
 body.fsm #fsSheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;height:var(--fsH,64px);z-index:30;background:var(--bg);border-top:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.2);transition:height .18s ease-out}
@@ -744,8 +757,10 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <button class="btn" id="mapSide" aria-pressed="false" title="Side view: terrain and airspace for 20 NM ahead along the flight plan (or your track), with your altitude">Side</button>
       </div>
       <div class="laypop" id="layPop" hidden role="group" aria-label="Map layers"></div>
+      <div class="cbar" id="cbar" hidden aria-label="Compact top bar"><div class="cb-tape" id="cbTapeRow"><canvas id="cbTape"></canvas><span id="cbTapeS" hidden></span></div><div class="cb-grid cb-i" id="cbI"></div><div class="cb-grid cb-f" id="cbF"></div></div>
       <div class="timpop" id="timPop" hidden role="group" aria-label="Timers">
-        <div class="tim" data-k="f"><div class="tim-h"><b>Flight</b><small class="tim-s"></small></div><div class="tim-v mono">0:00:00</div><div class="tim-b"><button class="btn tim-go" type="button">Start</button><button class="btn tim-rs" type="button">Reset</button></div></div>
+        <div class="tim" data-k="f"><div class="tim-h"><b>Flight</b><small class="tim-s"></small></div><div class="tim-v mono">0:00:00</div><div class="tim-b"><button class="btn tim-go" type="button">Start</button><button class="btn tim-rs" type="button">Reset</button></div>
+          <label class="tim-a"><input type="checkbox" id="timAuto"><span>Air switch: runs at <input type="number" id="timSpd" min="5" max="150" step="1" inputmode="numeric" value="30"> kt and above, pauses below</span></label></div>
         <div class="tim" data-k="e"><div class="tim-h"><b>Engine</b><small class="tim-s"></small></div><div class="tim-v mono">0:00:00</div><div class="tim-b"><button class="btn tim-go" type="button">Start</button><button class="btn tim-rs" type="button">Reset</button></div></div>
       </div>
       <div class="legend ctafleg" id="ctafLeg" hidden></div>
@@ -1001,6 +1016,9 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
     <div class="lbl" style="margin-top:10px">Top bar tiles</div>
     <div class="opts-list"><label style="cursor:default"><span><b>Flash CTAF and AREA when they change</b><br><small>The tile pulses when its frequency changes, so a new CTAF or area frequency catches your eye. 0 = off.</small></span><select id="optFlash" style="margin-left:auto;font:600 15px var(--f-mono);padding:6px 8px;border-radius:7px;border:1px solid var(--rule);background:var(--panel);color:var(--ink)"><option value="0">0 (off)</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select><span class="meta">pulses</span></label></div>
     <div class="opts-list opts-tiles" id="optsTiles"></div>
+    <div class="lbl" style="margin-top:10px">Compact bar (phone, full-screen map)</div>
+    <label class="opt-row"><input type="checkbox" id="cbOn"><span><b>Compact top bar</b><br><small>One bar across the top instead of the floating tiles: the heading tape (if on), a row of instrument cells and a row of frequency cells. Alerts show under it. Tick and order the cells below; a tap on a cell does what its tile does.</small></span></label>
+    <div class="opts-list cb-opts" id="cbOpts"></div>
     <div class="opts-list"><label><input type="checkbox" id="optTileZoom"><span><b>Tap a tile to enlarge it</b><br><small>The first tap makes a tile bigger, so it's easier to read on a small screen; it stays big until you tap somewhere else. Tap it again while it's big for what the tile normally does (the whole top bar, the fuel timer, your clearance notes…).</small></span></label></div>
     <div class="vnote">Untick a tile to hide it, separately for the phone (and a tablet held upright) and the tablet in landscape; the column in use now is highlighted. The others widen to fill the row. The alert rows (IN, NEXT CLASS, LAST LIGHT, TRAFFIC) only appear when there is something to show, so think twice before hiding them.</div>
     <div class="lbl" style="margin-top:10px">Map</div>
@@ -3262,6 +3280,63 @@ const tilesOffFor=m=>new Set(m==='tab'? (ls.get('tilesOffTab',null)??ls.get('til
 const tilesOffNow=()=>{ const off=tilesOffFor(tilesKey()==='tilesOffTab'?'tab':'phone');
   try{ if(hdgOn('A')||hdgOn('D')) off.add('trk'); }catch(e){}   // a heading tape shows your track: no TRK tile (Michael: "hide TRK when the tape is on"); at start-up HDGO doesn't exist yet
   return off; };
+/* ---------- compact top bar (8 Dec 2026, Michael chose mock-up 1D: "make the bar follow the colour theme. Also the tiles shown need to be
+   selectable" -> "Full screen"). Phone full-screen map only (not the tablet column, not the classic page): body.cbar hides the floating
+   tile columns and the tape; #cbar shows the heading tape (when one is on in Options → Map) and two rows of cells chosen in Options:
+   instruments (default GS, TRK, ALT, LSALT, CLASS) and frequencies (default CTAF, AREA). Each cell reads its value from the tile it
+   stands for (they keep updating while hidden), so nothing is worked out twice; a tap on a cell is a tap on that tile. Alerts sit
+   under the bar. CB = rc_cbar {on, i:[keys], f:[keys]}. */
+const CB_CELLS={
+  gps:{r:'i',l:'GPS',box:'gpsTile',v:()=>{ const d=$('gpsDot'), c=d.className; return {v:'●',i:$('gpsAge').textContent||$('sAcc').textContent, cls:/bad/.test(c)?'warn':/warn/.test(c)?'amber':''}; }},
+  gs:{r:'i',l:'GS',box:'sGsBox',v:()=>({v:$('sGs').textContent,i:$('sGsW').textContent})},
+  trk:{r:'i',l:'TRK °M',box:'sHdgBox',v:()=>({v:$('sHdg').textContent.replace('°',''),i:''})},
+  plan:{r:'i',l:()=>$('sPlanLbl').textContent||'PLAN',box:'sPlanBox',v:()=>({v:$('sPlan').textContent,i:[$('sPlanTo').textContent,$('sPlanTurn').textContent].filter(Boolean).join(' ')})},
+  alt:{r:'i',l:'ALT',box:'sAltBox',v:()=>({v:$('sAlt').textContent,i:$('sAgl').textContent})},
+  lsalt:{r:'i',l:'LSALT',box:'sAhead',v:()=>{ const e=$('sAhead'), t=e.textContent.replace(/\s+/g,' '), m=/LSALT\s*([\d,]+)/.exec(t); return {v:m?m[1]:'—',i:'',cls:/\bwarn\b/.test(e.className)?'warn':/\bamber\b/.test(e.className)?'amber':''}; }},
+  cls:{r:'i',l:'CLASS',box:'sClsBox',v:()=>({v:$('sCls').textContent,i:$('sClsP').textContent,col:$('sCls').style.color})},
+  lims:{r:'i',l:'CAP / LL',box:'sLimBox',v:()=>({v:$('sCap').textContent,i:'LL '+$('sLL').textContent})},
+  hdg:{r:'i',l:'HDG °M',box:'nHdg',v:()=>({v:$('nHdgV').textContent,i:$('nHdgS').textContent})},
+  to:{r:'i',l:'→HDG °M',box:'nTo',v:()=>({v:$('nToV').textContent,i:$('nToS').textContent})},
+  tot:{r:'i',l:'TOT',box:'nTot',v:()=>({v:$('nTotV').textContent,i:$('nTotS').textContent})},
+  wind:{r:'i',l:'WIND',box:'sGsBox',v:()=>({v:($('sWind').textContent||'—').replace(/^W\/V\s*/,''),i:''})},
+  last:{r:'i',l:'LAST LIGHT',box:'sGsBox',v:()=>({v:$('sLast').textContent||'—',i:''})},
+  ctaf:{r:'f',l:()=>$('sCtafLbl').textContent+' · '+$('sCtafAd').textContent,box:'sCtafBox',v:()=>({v:$('sCtaf').textContent,i:$('sCtafNx').textContent||$('sCtafCn').textContent})},
+  area:{r:'f',l:()=>$('sAreaLbl').textContent+' · '+$('sAreaWho').textContent,box:'sAreaBox',hid:()=>$('sAreaBox').classList.contains('dup'),v:()=>({v:$('sArea').textContent,i:$('sAreaNx').textContent})},
+  gctaf:{r:'f',l:()=>'→ '+$('gCtafLbl').textContent.replace(/^→\s*/,'')+' · '+$('gCtafAd').textContent,box:'gCtafBox',hid:()=>$('gCtafBox').hidden,v:()=>({v:$('gCtaf').textContent,i:$('gCtafNx').textContent})},
+  garea:{r:'f',l:()=>'→ '+$('gAreaLbl').textContent.replace(/^→\s*/,'')+' · '+$('gAreaWho').textContent,box:'gAreaBox',hid:()=>$('gAreaBox').hidden||$('gAreaBox').classList.contains('dup'),v:()=>({v:$('gArea').textContent,i:$('gAreaNx').textContent})},
+  ctl:{r:'f',l:'ATIS / TWR / GND',box:'sCtl',hid:()=>$('sCtl').hidden,v:()=>({v:'',i:$('sCtl').innerText.replace(/\s+/g,' ')})} };
+const CB_NAME={gps:'GPS status',gs:'GS (with head/tail wind)',trk:'TRK',plan:'PLAN (bearing to the active point)',alt:'ALT (with AGL)',lsalt:'LSALT ahead',cls:'CLASS',lims:'CAP / LL',hdg:'HDG (compass)',to:'→HDG (heading to steer)',tot:'TOT (time over target)',wind:'Wind (GPS estimate)',last:'Last light',
+  ctaf:'CTAF / TWR (with next)',area:'AREA / ATC (with next)',gctaf:'→ CTAF / TWR at your Go to',garea:'→ AREA / ATC at your Go to',ctl:'ATIS / TWR / GND row'};
+const CB=Object.assign({on:false,i:['gs','trk','alt','lsalt','cls'],f:['ctaf','area']},ls.get('cbar',{}));
+function cbActive(){ return CB.on&&document.body.classList.contains('fsm')&&!document.body.classList.contains('fsm-tab'); }
+function cbApply(){ const on=cbActive(); document.body.classList.toggle('cbar',on); $('cbar').hidden=!on; CB.key=''; if(on) cbUpdate(); try{ fsHudPos(); }catch(e){} }
+function cbUpdate(){ document.body.classList.toggle('cb-lsalt',cbActive()&&CB.i.includes('lsalt')); if(!cbActive()) return;   // with an LSALT cell, the LSALT row under the bar would repeat it
+  const key=CB.i.join()+'|'+CB.f.join(); if(CB.key!==key){ CB.key=key;   // build the cells once per selection; values are written in place below
+    for(const [id,list] of [['cbI',CB.i],['cbF',CB.f]]) $(id).innerHTML=list.filter(k=>CB_CELLS[k]).map(k=>`<button type="button" class="cbc" data-cb="${k}"><small></small><b></b><i></i></button>`).join(''); }
+  for(const id of ['cbI','cbF']){ let n=0;
+    for(const el of $(id).children){ const c=CB_CELLS[el.dataset.cb], hid=c.hid? !!c.hid() : false; el.classList.toggle('hid',hid); if(hid) continue; n++;
+      const V=c.v()||{}, L=typeof c.l==='function'? c.l() : c.l, set=(e,t)=>{ if(e.textContent!==t) e.textContent=t; };
+      set(el.children[0],L||''); set(el.children[1],V.v==null?'—':String(V.v).trim()||(id==='cbF'?'':'—')); set(el.children[2],(V.i||'').trim());
+      el.children[1].style.color=V.col||''; el.classList.toggle('warn',V.cls==='warn'); el.classList.toggle('amber',V.cls==='amber'); }
+    $(id).style.setProperty('--n', id==='cbI'? Math.min(5,Math.max(1,n)) : Math.min(2,Math.max(1,n))); }
+  // the heading tape in the bar's top row when one is on (Options → Map → Heading display)
+  let tape=false; try{ tape=hdgOn('A')||hdgOn('D'); }catch(e){}
+  $('cbTapeRow').hidden=!tape; if(tape){ try{ hdgTape1($('cbTape'),$('cbTapeS'),variation(st.pos[0],st.pos[1])); }catch(e){} } }
+// a tap on a cell is a tap on its tile (the tile-zoom tap is skipped: the tile is hidden)
+$('cbar').addEventListener('click',e=>{ const b=e.target.closest('[data-cb]'); if(!b) return; const t=$(CB_CELLS[b.dataset.cb].box); if(!t) return;
+  const z=TZ.on; TZ.on=false; try{ t.click(); } finally{ TZ.on=z; } });
+// Options: on/off, and the cells: tick, and move up / down within their row
+function cbOpts(){ const row=(r,title)=>{ const sel=CB[r], rest=Object.keys(CB_CELLS).filter(k=>CB_CELLS[k].r===r&&!sel.includes(k));
+    return `<div class="cb-h">${title}</div>`+[...sel,...rest].map(k=>{ const on=sel.includes(k), i=sel.indexOf(k);
+      return `<div class="cb-o"><input type="checkbox" data-cbk="${k}" data-r="${r}"${on?' checked':''}><span>${CB_NAME[k]}</span>${on?`<button class="btn" type="button" data-cbm="${k}" data-d="-1" data-r="${r}"${i===0?' disabled':''} aria-label="Move up">▲</button><button class="btn" type="button" data-cbm="${k}" data-d="1" data-r="${r}"${i===sel.length-1?' disabled':''} aria-label="Move down">▼</button>`:''}</div>`; }).join(''); };
+  $('cbOn').checked=CB.on; $('cbOpts').innerHTML=row('i','Instrument row (up to 5 a row)')+row('f','Frequency row (up to 2 a row)'); }
+function cbSave(){ ls.set('cbar',{on:CB.on,i:CB.i,f:CB.f}); cbOpts(); cbApply(); }
+$('cbOn').addEventListener('change',()=>{ CB.on=$('cbOn').checked; cbSave(); });
+$('cbOpts').addEventListener('change',e=>{ const c=e.target.closest('[data-cbk]'); if(!c) return; const r=c.dataset.r, k=c.dataset.cbk;
+  CB[r]= c.checked? [...CB[r].filter(x=>x!==k),k] : CB[r].filter(x=>x!==k); cbSave(); });
+$('cbOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-cbm]'); if(!b) return; const r=b.dataset.r, L=CB[r], i=L.indexOf(b.dataset.cbm), j=i+ +b.dataset.d;
+  if(i<0||j<0||j>=L.length) return; [L[i],L[j]]=[L[j],L[i]]; cbSave(); });
+cbOpts(); document.body.appendChild($('cbar')); cbApply();   // page level, above the floating tiles and the sheet (inside #mapSec it would sit under them)
 function tilesLayout(){ const off=tilesOffNow(); navRowOff();
   for(const [k,,ids] of TILES) for(const id of ids){ const e=$(id); if(e) e.classList.toggle('off',off.has(k)); }
   const sb=document.querySelector('.status'), narrow=matchMedia('(max-width:370px)').matches, fqIds=['sCtafBox','sAreaBox','gCtafBox','gAreaBox'];
@@ -3319,6 +3394,7 @@ function fsSecs(){ return [$('effBanner'),$('adCard'),$('colA'),$('ntSet'),FS_NE
 function fsApply(){ try{ if(!$('mapMenu').hidden) mmPlace(); }catch(e){}   // an open map menu follows the layout
   const want=FS.on&&!$('mapSec').hidden, tab=want&&FS_TAB, hud=want&&!tab&&!FS.bar;
   document.body.classList.toggle('fsm',want); document.body.classList.toggle('fsm-tab',tab); document.body.classList.toggle('fsm-bar',want&&!tab&&FS.bar);
+  try{ cbApply(); }catch(e){}   // the compact bar (phone full screen only); at start-up its settings may not exist yet
   $('fsBtn').textContent= FS.on? '⤡' : '⤢'; $('fsBtn').title= FS.on? 'Exit the full-screen map (classic page)' : 'Full-screen map';
   if(want){ for(const id of FS_LAY) fsMove($(id),$('layPop')); for(const id of ['ctafLeg','fuelLeg','mapLeg','chartBox']) fsMove($(id),$('fsLayers'));
     for(const el of fsSecs()) fsMove(el,$('fsBody')); }
@@ -3340,10 +3416,11 @@ function fsApply(){ try{ if(!$('mapMenu').hidden) mmPlace(); }catch(e){}   // an
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); setW(cur+(e.key==='ArrowRight'?20:-20),true); } });
   addEventListener('resize',()=>{ const w=ls.get('tabW',null); if(w) setW(w,false); }); }
 function fsHudPos(){ const ds=document.documentElement.style, vis=e=>[...e.children].some(c=>!c.hidden&&getComputedStyle(c).display!=='none');
+  if(document.body.classList.contains('cbar')){ ds.setProperty('--hudAT',Math.round($('cbar').getBoundingClientRect().bottom+6)+'px'); ds.removeProperty('--hudTop'); return; }   // compact bar: alerts under it
   // the heading tape (A) is at the top of the screen; the tile columns start under it
   if(vis($('hudT'))) ds.setProperty('--hudTop',Math.round($('hudT').getBoundingClientRect().bottom+6)+'px'); else ds.removeProperty('--hudTop');
   const r=$('hudL').getBoundingClientRect(); ds.setProperty('--hudAT',Math.round(r.bottom+5)+'px'); }
-if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(document.body.classList.contains('fsm')) fsHudPos(); }); for(const id of ['hudL','hudR','hudA','hudT']) ro.observe($(id)); }
+if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(document.body.classList.contains('fsm')) fsHudPos(); }); for(const id of ['hudL','hudR','hudA','hudT','cbar']) ro.observe($(id)); }   /* cbar: alerts follow the compact bar's height */
 function fsPeekH(){ return $('fsHead').offsetHeight+Math.max(0,parseFloat(getComputedStyle($('fsBody')).paddingBottom)-14); }
 function fsSheet(s){ FS.s=s; if(!document.body.classList.contains('fsm')) return; const pk=fsPeekH(), H=innerHeight;
   const h= s==='full'? H-Math.max(56,Math.round(H*0.08)) : s==='half'? Math.round(H*0.5) : pk;
@@ -7148,6 +7225,7 @@ function render0(){
       <span class="r">${c.d<10?c.d.toFixed(1):Math.round(c.d)} NM · ${fmt3(c.b-varE)}°<br><span class="c">${(()=>{const ci=ctafInfo(c.a); return ci.f? ci.f+(ci.src==='ERSA'?'':'*') : 'TWR';})()}</span>${c.a.a?' / ATIS '+c.a.a[0]:''}</span></button>`;
   }).join('');
   $('listMode').textContent=h?'Arrows relative to '+h.src.toLowerCase():'Arrows north-up (no heading yet)';
+  try{ cbUpdate(); }catch(e){}   // the compact bar copies the tiles just written
 }
 
 /* ---------- sensors ---------- */
@@ -7474,15 +7552,29 @@ document.addEventListener('pointerdown',e=>{ const pop=$('layPop'); if(!pop||pop
    Kept in rc_timers, so a running timer goes on across a reload or the phone sleeping (it's worked out from t0, not counted).
    Start / Stop pause and carry on (Resume); Reset asks for a second tap within 3 s. While one runs, the button's label is its
    time (flight first, "E" before the engine's). Nothing automatic: they run only when you start them. */
-const TIM=Object.assign({f:{acc:0,t0:null,s:null},e:{acc:0,t0:null,s:null}},ls.get('timers',{}));
+const TIM=Object.assign({f:{acc:0,t0:null,s:null},e:{acc:0,t0:null,s:null},auto:false,spd:30},ls.get('timers',{}));
+// air switch for the flight timer (8 Dec 2026, Michael: "Add optional air-switch mode for the flight timer"): with it on, the flight
+// timer starts after 3 s at or above TIM.spd kt groundspeed and pauses after 20 s below (a hover counts as below, as on an air
+// switch). Start / Stop by hand still work; the air switch acts again at the next crossing. AS: when the speed went over / under.
+const AS={over:null,under:null,was:null};
+function timAir(){ if(!TIM.auto||st.gs==null) { AS.over=AS.under=null; return; }
+  const now=Date.now(), up=st.gs>=TIM.spd;
+  if(AS.was!==null&&up!==AS.was){ AS.over=up?now:null; AS.under=up?null:now; } AS.was=up;
+  if(up&&AS.over==null) AS.over=now; if(!up&&AS.under==null) AS.under=now;
+  const T=TIM.f;
+  if(up&&!T.t0&&AS.over!=null&&now-AS.over>=3000&&!AS.manualOff){ T.t0=now; if(!T.s||!T.acc) T.s=T.t0; timSave(); AS.over=null; }
+  if(!up&&T.t0&&AS.under!=null&&now-AS.under>=20000&&!AS.manualOn){ T.acc+=now-T.t0; T.t0=null; timSave(); AS.under=null; }
+  if(up!==AS.lastSide){ AS.manualOff=AS.manualOn=false; AS.lastSide=up; } }   // a hand Start / Stop holds only until the next crossing
 const timMs=k=>TIM[k].acc+(TIM[k].t0? Date.now()-TIM[k].t0 : 0);
 const timTxt=ms=>{ const s=Math.floor(ms/1000); return `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
-function timSave(){ ls.set('timers',{f:TIM.f,e:TIM.e}); }
+function timSave(){ ls.set('timers',{f:TIM.f,e:TIM.e,auto:TIM.auto,spd:TIM.spd}); }
 function timUI(){ const pop=$('timPop'); if(!pop) return;
   for(const k of ['f','e']){ const row=pop.querySelector(`.tim[data-k="${k}"]`), T=TIM[k], run=!!T.t0;
     row.classList.toggle('run',run); const v=row.querySelector('.tim-v'), t=timTxt(timMs(k)); if(v.textContent!==t) v.textContent=t;
     const go=row.querySelector('.tim-go'), gt=run?'Stop':(timMs(k)?'Resume':'Start'); if(go.textContent!==gt) go.textContent=gt;
     const st=row.querySelector('.tim-s'), stt= T.s? `${run?'started':'first started'} ${hhmmZ(T.s)}` : ''; if(st.textContent!==stt) st.textContent=stt; }
+  pop.querySelector('.tim[data-k="f"]').classList.toggle('auto',!!TIM.auto); if($('timAuto').checked!==!!TIM.auto) $('timAuto').checked=!!TIM.auto;
+  if(document.activeElement!==$('timSpd')&&+$('timSpd').value!==TIM.spd) $('timSpd').value=TIM.spd;
   const r= TIM.f.t0? 'f' : TIM.e.t0? 'e' : null, b=$('mapTimers');
   if(b){ b.classList.toggle('run',!!r); icoLbl('mapTimers', r? (r==='e'?'E ':'')+timTxt(timMs(r)).replace(/:\d\d$/,'') : 'Timers'); } }
 function timPopShow(on){ const pop=$('timPop'), b=$('mapTimers'); if(!pop||!b) return; pop.hidden=!on; b.setAttribute('aria-expanded',on);
@@ -7493,11 +7585,13 @@ document.body.appendChild($('timPop'));
 $('mapTimers').onclick=()=>timPopShow($('timPop').hidden);
 document.addEventListener('pointerdown',e=>{ const pop=$('timPop'); if(!pop||pop.hidden) return; if(e.target.closest('#timPop,#mapTimers')) return; timPopShow(false); },true);
 $('timPop').addEventListener('click',e=>{ const row=e.target.closest('.tim'); if(!row) return; const k=row.dataset.k, T=TIM[k];
-  if(e.target.closest('.tim-go')){ if(T.t0){ T.acc+=Date.now()-T.t0; T.t0=null; } else { T.t0=Date.now(); if(!T.s||!T.acc) T.s=T.t0; } timSave(); timUI(); }
+  if(e.target.closest('.tim-go')){ if(T.t0){ T.acc+=Date.now()-T.t0; T.t0=null; if(k==='f') AS.manualOff=true; } else { T.t0=Date.now(); if(!T.s||!T.acc) T.s=T.t0; if(k==='f') AS.manualOn=true; } timSave(); timUI(); }
   else if(e.target.closest('.tim-rs')){ const b=e.target.closest('.tim-rs');
     if(b.classList.contains('sure')){ TIM[k]={acc:0,t0:null,s:null}; timSave(); b.classList.remove('sure'); b.textContent='Reset'; timUI(); }
     else { b.classList.add('sure'); b.textContent='Sure?'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('sure'); b.textContent='Reset'; },3000); } } });
-setInterval(()=>{ if(!$('timPop').hidden||TIM.f.t0||TIM.e.t0) timUI(); },1000); timUI();
+$('timAuto').onchange=()=>{ TIM.auto=$('timAuto').checked; AS.over=AS.under=AS.was=null; AS.manualOff=AS.manualOn=false; timSave(); timUI(); };
+$('timSpd').onchange=()=>{ const v=Math.round(+$('timSpd').value); if(v>=5&&v<=150){ TIM.spd=v; timSave(); } else $('timSpd').value=TIM.spd; };
+setInterval(()=>{ timAir(); if(!$('timPop').hidden||TIM.f.t0||TIM.e.t0) timUI(); },1000); timUI();
 // north up <-> track up (a map turned by hand goes to north up); moved off your position, track up holds the track of the
 // moment you tap it
 $('mapUp').onclick=()=>{ MAP.up= MAP.up==='north'? 'trk' : 'north'; ls.set('mapUp',MAP.up);
