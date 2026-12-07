@@ -1,0 +1,6 @@
+node_modules
+.env
+*.mjs
+!server.mjs
+README.md
+wrangler.toml

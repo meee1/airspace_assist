@@ -59,3 +59,4 @@ tools/coastroute.py
 chart_clips.pdf
 tools/__pycache__/
 tools/shore_osm_*.osm
+tools/notam-worker/.env

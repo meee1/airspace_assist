@@ -50,6 +50,49 @@ folder keeps its old name.)
 - It's internet ADS-B: only aircraft transmitting ADS-B that a ground receiver hears, 5–10 s late, patchy at low
   level. Not TCAS.
 
+## Your own server in Docker (7 Dec 2026)
+Tested 7 Dec 2026, the Cloudflare Worker (test.mission.workers.dev, current code) got no traffic: adsb.lol answered **429** (its
+free allowance is 500 requests a day per IP, and a Worker sends from addresses Cloudflare shares with everyone, so it is used up
+all the time) and adsb.fi **403** (it blocks Cloudflare). An adsb.lol key can't fix that on Cloudflare either: adsb.lol binds a key
+to one IP. A small server of your own has one fixed address, so the key can be bound to it.
+
+The same `worker.js` runs there under `server.mjs` (Node 22; it supplies what Cloudflare would: an in-memory cache that honours
+each entry's max-age, up to `CACHE_MB`, `ctx.waitUntil`, and the vars/secrets from environment variables), behind Caddy for HTTPS.
+The app is served over https, so phones only call an **https** proxy: you need a domain name pointing at the server.
+
+1. **A server** with Docker (any small Linux VM, e.g. 1 vCPU / 512 MB) and a fixed public IP. Point a DNS name at it (A record,
+   e.g. `adsb.yourdomain`), open ports 80 and 443.
+2. **An adsb.lol API key bound to that IP** (ask adsb.lol). Without one the server gets the same 500 requests a day: one phone
+   polling every 10 s uses that up in under 1.5 hours.
+3. Copy this folder to the server, then:
+   ```
+   cp .env.example .env      # set DOMAIN, ADSBLOL_KEY (and ESRI_KEY / GOOGLE_* if you use them); never commit .env
+   docker compose up -d --build
+   curl https://adsb.yourdomain/healthz                                  # ok
+   curl -H "Origin: https://meee1.github.io" "https://adsb.yourdomain/traffic?lat=-38.04&lon=144.47&nm=25"
+   ```
+   Caddy gets a Let's Encrypt certificate the first time; `docker compose logs -f` shows it (and each request with `LOG=1`).
+4. **In the app:** Options → NOTAMs (NAIPS) and traffic → **Traffic proxy** = `https://adsb.yourdomain`. (To make it the default
+   for everyone, change `NT_DEFAULT` in tools/template.html.)
+5. **Updating:** copy the new `worker.js` / `server.mjs` and `docker compose up -d --build`. Nothing else to redeploy on Cloudflare.
+
+### Mirrors: Cloudflare first, your server behind it
+The app keeps calling the Cloudflare Worker. When its feeds fail (adsb.lol 429, adsb.fi 403), the Worker asks your server(s) for
+the same 0.5° cell and caches the answer for everyone, so a mirror is asked at most once per cell every 8 s. On Cloudflare set the
+var **`MIRRORS`** (comma-separated `https://` addresses) and the secret **`MIRRORS_KEY`**; on each mirror set **`MIRROR_KEY`** in
+`.env` to the same value (`openssl rand -hex 24`). A mirror with MIRROR_KEY answers `/traffic` only to callers that send it (403
+otherwise), so its keyed allowance isn't used by anyone who finds the address; leave the app's Traffic proxy setting on the
+Cloudflare address. Requests from the Worker carry `X-Radio-Mirror: 1` and a mirror never passes those on (don't set MIRRORS on a
+mirror, but it can't loop if you do). A mirror's 429 blocks it until its Retry-After like a feed's. The answer's `src` names
+the mirror, e.g. `adsb.yourdomain (re-api.adsb.lol)`. Test: `node test_mirror.mjs`.
+
+**429 when anything is rate limited (7 Dec 2026):** when nothing answered and at least one feed or mirror is rate limited, the
+Worker answers 429 with the shortest Retry-After (it used to answer 502 unless every feed was limited, and adsb.fi's 403 on
+Cloudflare meant that never happened, so the app kept polling every 10 s).
+
+Without Docker: `node server.mjs` (PORT, default 8787) behind any reverse proxy with TLS. Test: `node test_server.mjs`
+(the server against a fake feed on this machine: health check, CORS, the shared cache, 429 passed on, a POST).
+
 ## Test locally (no network)
 - `node test.mjs`: the Worker against fake feeds (parsing, adsb.lol → adsb.fi fallback, errors, cache, CORS; tiles: key, origin and Australia checks, edge cache MISS → HIT, Esri errors).
 - `node mockserver.mjs`: the Worker on http://localhost:8812 with four fake aircraft around the first position asked

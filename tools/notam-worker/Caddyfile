@@ -1,0 +1,9 @@
+# HTTPS in front of the proxy on port 2083 (7 Dec 2026: 443 was taken on Michael's server; 2083 is one of the HTTPS ports Cloudflare can fetch from). DOMAIN comes from .env via
+# docker-compose.yml. "tls internal": a certificate from Caddy's own CA, which phones and (probably) Cloudflare's fetch won't
+# trust; for a publicly trusted one on 2083, replace it with a DNS-challenge setup or put the proxy behind the server's
+# existing web server on 443 (see README "Mirrors").
+{$DOMAIN}:2083 {
+	tls internal
+	encode gzip
+	reverse_proxy proxy:8787
+}

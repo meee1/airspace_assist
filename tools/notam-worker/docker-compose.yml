@@ -1,0 +1,29 @@
+# The traffic proxy behind Caddy (HTTPS with an automatic Let's Encrypt certificate). The app is served over https, so a phone
+# will only call an https proxy. Caddy listens on 2083 with its own certificate (tls internal), see Caddyfile.
+#   cp .env.example .env    (fill it in; never commit .env)
+#   docker compose up -d --build     (or the older: docker-compose up -d --build)
+#   curl -k https://$DOMAIN:2083/healthz      (-k: the internal certificate isn't publicly trusted)
+# version: needed by the old docker-compose v1 (the hyphenated command), which otherwise reads this as the v1 file format;
+# 3.3 because older v1 releases stop at it (nothing here needs newer)
+# ("Unsupported config option for services"); docker compose v2 just warns that it is obsolete
+version: "3.3"
+services:
+  proxy:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    expose: ["8787"]              # reachable by Caddy only, not from outside
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [proxy]
+    ports: ["2083:2083"]          # 443 is often taken by another service; Caddy serves https on 2083 (see Caddyfile)
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:

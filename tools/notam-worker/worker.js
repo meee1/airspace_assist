@@ -50,14 +50,18 @@ export default {
     const H = cors(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { headers: { ...H, 'Access-Control-Max-Age': '86400' } });
     const u = new URL(req.url);
-    if (u.pathname === '/traffic') return traffic(u, env, ctx, H);
+    if (u.pathname === '/traffic') {
+      // a mirror with MIRROR_KEY set serves only callers that send it (the Cloudflare Worker that falls back to it), so its keyed
+      // adsb.lol allowance isn't used by anyone who finds its address
+      if (env.MIRROR_KEY && req.headers.get('X-Mirror-Key') !== env.MIRROR_KEY) return json({ error: 'this proxy is a mirror: use the main one' }, 403, H);
+      return traffic(req, u, env, ctx, H); }
     if (u.pathname.startsWith('/tile/')) return tile(req, u, env, ctx, H);
     if (u.pathname === '/naips') return naips(req, env, ctx, H);
     if (u.pathname === '/gauth') return gauth(req, env, H);
     return json({ error: 'use /traffic?lat=&lon=&nm=, /tile/{wi|st}/{z}/{y}/{x}, POST /naips or /gauth' }, 404, H);
   }
 };
-async function traffic(u, env, ctx, H) {
+async function traffic(req, u, env, ctx, H) {
   /* Shared by every caller (25 Nov 2026, Michael: "request 100nm and cache per aircraft with appropriate timeouts so multiple
      clients can use the same data"). Callers are grouped by 0.5-degree cell (~30 x 24 NM); the feed is asked for FETCH_NM
      (100 NM) round the cell's centre, which covers any caller in the cell out to ~80 NM. The cell's snapshot (each aircraft
@@ -74,7 +78,7 @@ async function traffic(u, env, ctx, H) {
   if (!dbg) { const hit = await cache.match(key); if (hit) { try { snap = await hit.json(); } catch (e) { snap = null; } } }
   if (snap && now - snap.t < FRESH_S * 1000) how = 'HIT';
   else {
-    const got = await feedFetch(cla.toFixed(4), clo.toFixed(4), FETCH_NM, env, ctx);
+    const got = await feedFetch(cla.toFixed(4), clo.toFixed(4), FETCH_NM, env, ctx, req.headers.get('X-Radio-Mirror') === '1');
     if (got.ac) { snap = { t: now, src: got.src, cell, ac: got.ac, skipped: got.errs };
       ctx.waitUntil(cache.put(key, new Response(JSON.stringify(snap), { headers: { 'Cache-Control': `public, max-age=${KEEP_S}`, 'Content-Type': 'application/json' } }))); }
     else if (snap && now - snap.t < KEEP_S * 1000) how = 'STALE';   // the feeds failed: the last snapshot, while its positions are still usable
@@ -96,7 +100,7 @@ async function traffic(u, env, ctx, H) {
 const CELL = 0.5, FETCH_NM = 100, MAX_NM = 100, FRESH_S = 8, KEEP_S = 60, SEEN = new Map(); let SEEN_T = 0;
 // one feed call: the feeds in order (adsb.lol keyed re-api, its public v2 API, adsb.fi; or ADSB_URL), skipping ones over quota.
 // -> {ac: [{hex, flt, reg, type, la, lo, ab, gnd, ag, gs, trk, vs, cat, pt (ms: when the position was)}], src, errs} or {errs, wait}
-async function feedFetch(la, lo, nm, env, ctx) {
+async function feedFetch(la, lo, nm, env, ctx, viaMirror) {
   // feeds in order, each [url template, extra headers]. With the ADSBLOL_KEY secret: adsb.lol's keyed re-api first
   // (x-api-key header), then its public v2 API WITHOUT the key (a key bound to another address makes it answer 401
   // "api key bound to a different address" even though the public API needs none), then adsb.fi.
@@ -123,7 +127,30 @@ async function feedFetch(la, lo, nm, env, ctx) {
     }
     catch (e) { errs.push(`${host}: ${e.name === 'AbortError' ? 'timeout' : e.message}`); }
   }
-  if (!j) return { errs, wait: wait.length === feeds.length ? Math.min(...wait) : 0 };   // every feed rate limited: when to ask again
+  // the feeds failed (on Cloudflare: adsb.lol 429 from its shared addresses, adsb.fi 403): ask the mirrors, servers of your own
+  // running this same worker.js under server.mjs, with an adsb.lol key bound to their fixed address (MIRRORS = comma-separated
+  // base URLs, 7 Dec 2026, Michael: "leave cloudflare as the first contact point, and fallback to my cloud mirrors"). A request
+  // from here carries X-Radio-Mirror: 1, and a request carrying it is never passed on again (no loops). MIRRORS_KEY (set here)
+  // is sent as X-Mirror-Key; a mirror with MIRROR_KEY (set there, the same value) serves only callers that send it.
+  let mirrors = 0;
+  if (!j && !viaMirror && env.MIRRORS) for (const base of env.MIRRORS.split(',').map(x => x.trim().replace(/\/+$/, '')).filter(Boolean)) {
+    mirrors++; let host = base; try { host = new URL(base).host; } catch (e) { errs.push(`mirror ${base}: bad URL`); continue; }
+    const until = await blockedUntil(host);
+    if (until) { const s = Math.ceil((until - Date.now()) / 1000); errs.push(`mirror ${host} 429: next try in ${s} s`); wait.push(s); continue; }
+    try {
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
+      const r = await fetch(`${base}/traffic?lat=${la}&lon=${lo}&nm=${nm}`, { signal: ac.signal, headers: { Accept: 'application/json', 'X-Radio-Mirror': '1', ...(env.MIRRORS_KEY ? { 'X-Mirror-Key': env.MIRRORS_KEY } : {}) } }).finally(() => clearTimeout(tm));
+      if (r.status === 429) { const s = Math.max(1, Math.min(86400, parseInt(r.headers.get('Retry-After'), 10) || 60)); await block(host, s, ctx); errs.push(`mirror ${host} 429 (Retry-After ${s} s)`); wait.push(s); continue; }
+      if (!r.ok) { errs.push(`mirror ${host} ${r.status}: ${(await r.text()).slice(0, 120)}`); continue; }
+      const m = await r.json(), t0 = Date.now();
+      if (!Array.isArray(m.ac)) { errs.push(`mirror ${host}: no aircraft list`); continue; }
+      const list = m.ac.map(({ seen, ...a }) => ({ ...a, pt: t0 - 1000 * (typeof seen === "number" ? seen : 0) }));   // back to a position time, as feedFetch keeps it
+      return { ac: list, src: `${host} (${m.src || "mirror"})`, errs };
+    } catch (e) { errs.push(`mirror ${host}: ${e.name === 'AbortError' ? 'timeout' : e.message}`); }
+  }
+  // nothing answered and something is rate limited: tell the app when to ask again (429 + Retry-After), so it backs off. The rest
+  // failed some other way (adsb.fi's 403 on Cloudflare is permanent, so waiting for it alone would never come)
+  if (!j) return { errs, wait: wait.length ? Math.min(...wait) : 0 };
   const num = v => typeof v === 'number' && isFinite(v) ? v : null, t0 = Date.now();
   const ac = (j.ac || j.aircraft || []).filter(a => num(a.lat) != null && num(a.lon) != null).map(a => ({
     hex: a.hex || '', flt: (a.flight || '').replace(/@/g, '').trim(), reg: a.r || '', type: a.t || '',
