@@ -1,10 +1,11 @@
 // Tiles shown once (19 Nov 2026, Michael: "Dedup the tiles"): GS only on the GS tile (with the head/tail wind), and a heading
+// floating tiles: the compact bar (on by default since 8 Dec 2026) is turned off here; play/cbar.js covers it
 // tape (A or D) takes the place of the HDG and →HDG tiles. node play/dedup.js  (app on :8811)
 const {chromium}=require('playwright'); const {PX9,TAB}=require('./px9.js');
 (async()=>{ const b=await chromium.launch(), errs=[], fail=[]; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail.push(m); };
   const vis=(p,id)=>p.evaluate(id=>{ const e=$(id); return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0; },id);
   for(const [n,prof,fs] of [['phone classic',PX9,false],['phone full screen',PX9,true],['tablet',TAB,true]]){
-    const ctx=await b.newContext({...prof,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:String(fs)}]}]}});
+    const ctx=await b.newContext({...prof,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:String(fs)},{name:'rc_cbar',value:'{"on":false}'}]}]}});
     // the → TWR / → ATC checks need Moorabbin Tower open: the clock is pinned to local midday (0130Z), so the test doesn't fail at night
     await ctx.addInitScript(()=>{ const D=Date, off=D.parse('2026-11-01T01:30:00Z')-D.now(); window.Date=class extends D{ constructor(...a){ super(...(a.length?a:[D.now()+off])); } static now(){ return D.now()+off; } }; });
     const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));

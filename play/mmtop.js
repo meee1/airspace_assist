@@ -1,10 +1,11 @@
 // The map menu (press and hold / right click) above the floating tiles in full screen (21 Nov 2026, Michael: "The right
+// floating tiles: the compact bar (on by default since 8 Dec 2026) is turned off here; play/cbar.js covers it
 // click menu shows under the tiles, this means I can't close the menu"). Phone, narrow phone and tablet full screen, and
 // the classic page: every button in the menu is the top element at its middle; ✕ closes it. node play/mmtop.js  (app on :8811)
 const {chromium}=require('playwright'); const {PX9,TAB}=require('./px9.js');
 (async()=>{ const b=await chromium.launch(), errs=[], fail=[]; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail.push(m); };
   for(const [n,prof,fs] of [['phone',PX9,true],['360',{...PX9,viewport:{width:360,height:740},screen:{width:360,height:740}},true],['tablet',TAB,true],['classic',PX9,false]]){
-    const ctx=await b.newContext({...prof,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:String(fs)}]}]}});
+    const ctx=await b.newContext({...prof,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:String(fs)},{name:'rc_cbar',value:'{"on":false}'}]}]}});
     const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(n+': '+e.message));
     await p.goto('http://localhost:8811/index.html?sim=YMMB&alt=1500&trk=000&gs=0'); await p.waitForFunction(()=>typeof render==='function'&&st.pos); await p.waitForTimeout(500);
     // right click on the map, upper part (under where the tiles float)

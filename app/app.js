@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796672872554;
+const APP_BUILT=1796728897598;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -2112,7 +2112,7 @@ const CB_CELLS={
   ctl:{r:'f',l:'ATIS / TWR / GND',box:'sCtl',hid:()=>$('sCtl').hidden,v:()=>({v:'',i:$('sCtl').innerText.replace(/\s+/g,' ')})} };
 const CB_NAME={gps:'GPS status',gs:'GS (with head/tail wind)',trk:'TRK',plan:'PLAN (bearing to the active point)',alt:'ALT (with AGL)',lsalt:'LSALT ahead',cls:'CLASS',lims:'CAP / LL',hdg:'HDG (compass)',to:'→HDG (heading to steer)',tot:'TOT (time over target)',wind:'Wind (GPS estimate)',last:'Last light',
   ctaf:'CTAF / TWR (with next)',area:'AREA / ATC (with next)',gctaf:'→ CTAF / TWR at your Go to',garea:'→ AREA / ATC at your Go to',ctl:'ATIS / TWR / GND row'};
-const CB=Object.assign({on:false,i:['gs','trk','alt','lsalt','cls'],f:['ctaf','area']},ls.get('cbar',{}));
+const CB=Object.assign({on:true,i:['gs','trk','alt','lsalt','cls'],f:['ctaf','area']},ls.get('cbar',{}));
 function cbActive(){ return CB.on&&document.body.classList.contains('fsm')&&!document.body.classList.contains('fsm-tab'); }
 function cbApply(){ const on=cbActive(); document.body.classList.toggle('cbar',on); $('cbar').hidden=!on; CB.key=''; if(on) cbUpdate(); try{ fsHudPos(); }catch(e){} }
 function cbUpdate(){ document.body.classList.toggle('cb-lsalt',cbActive()&&CB.i.includes('lsalt')); if(!cbActive()) return;   // with an LSALT cell, the LSALT row under the bar would repeat it
@@ -2256,9 +2256,12 @@ if(window.ResizeObserver) new ResizeObserver(()=>fsHudPos()).observe($('hudL'));
 // flash the CTAF / AREA tile when its frequency (or label: CTAF -> TWR, AREA -> ATC) changes: rc_fqFlash pulses (default 5, 0 = off).
 // Watches the tiles' text, so every path that updates them (GPS, sim, Go to, tower hours) is covered; the first value doesn't flash.
 const FQF={n:ls.get('fqFlash',5)};
-for(const [box,lbl,f] of [['sCtafBox','sCtafLbl','sCtaf'],['sAreaBox','sAreaLbl','sArea']]){ let last=null, q=0;
+// the compact bar hides these tiles, so its CTAF / AREA cell flashes too (8 Dec 2026, Michael: "the flashing on frequency change doesn't work")
+const fqFlash=el=>{ if(!el||FQF.n<=0) return; el.classList.remove('fqflash'); void el.offsetWidth; el.style.setProperty('--flashN',FQF.n); el.classList.add('fqflash'); };
+document.addEventListener('animationend',e=>{ if(e.animationName==='fqflash'&&e.target.classList&&e.target.classList.contains('cbc')) e.target.classList.remove('fqflash'); });
+for(const [box,lbl,f,cb] of [['sCtafBox','sCtafLbl','sCtaf','ctaf'],['sAreaBox','sAreaLbl','sArea','area']]){ let last=null, q=0;
   const chk=()=>{ q=0; const v=$(f).textContent.trim(), k=$(lbl).textContent.trim()+' '+v; if(!v||v==='—'){ return; }
-    if(last!==null&&k!==last&&FQF.n>0){ const el=$(box); el.classList.remove('fqflash'); void el.offsetWidth; el.style.setProperty('--flashN',FQF.n); el.classList.add('fqflash'); }
+    if(last!==null&&k!==last&&FQF.n>0){ fqFlash($(box)); const cbar=$('cbar'); if(cbar&&!cbar.hidden){ fqFlash(cbar.querySelector(`.cbc[data-cb="${cb}"]`)); if(cb==='area'&&$('sAreaBox').classList.contains('dup')) fqFlash(cbar.querySelector('.cbc[data-cb="ctaf"]')); } }
     last=k; };
   new MutationObserver(()=>{ if(!q) q=requestAnimationFrame(chk); }).observe($(box),{subtree:true,childList:true,characterData:true});
   $(box).addEventListener('animationend',()=>$(box).classList.remove('fqflash')); }
@@ -2320,7 +2323,7 @@ function inboundUI(){ const box=$('sInbound'); if(!st.pos){ box.hidden=true; INB
     const free=!INB.on||(stop&&INB.kind==='trn'&&INB.on!==a.i);
     if(free&&INB.armed[a.i]&&d<=10.2&&d>3&&closing&&st.gs>30&&(!hit||d<hit.d||stop&&!hit.stop)) hit={a,d,stop}; }
   if(hit){ INB.armed[hit.a.i]=false; INB.on=hit.a.i; INB.kind=hit.stop?'inb':'trn'; INB.t=Date.now(); INB.man=false; if(hit.stop) phEvent('inb',hit.a);
-    const el=$(hit.a===tgt?'gCtafBox':'sCtafBox'); if(el&&FQF.n>0){ el.classList.remove('fqflash'); void el.offsetWidth; el.style.setProperty('--flashN',FQF.n); el.classList.add('fqflash'); el.addEventListener('animationend',()=>el.classList.remove('fqflash'),{once:true}); } }
+    const el=$(hit.a===tgt?'gCtafBox':'sCtafBox'); if(el&&FQF.n>0){ el.classList.remove('fqflash'); void el.offsetWidth; el.style.setProperty('--flashN',FQF.n); el.classList.add('fqflash'); el.addEventListener('animationend',()=>el.classList.remove('fqflash'),{once:true}); } if($('cbar')&&!$('cbar').hidden) fqFlash($('cbar').querySelector(`.cbc[data-cb="${hit.a===tgt?'gctaf':'ctaf'}"]`)); }
   const ad=INB.on&&DATA.ap.find(a=>a.i===INB.on); if(!ad){ box.hidden=true; INB.on=null; return; }
   const [d,b]=distBrg(la,lo,ad.la,ad.lo);
   if((INB.man? d>15 : d<4&&INB.kind==='inb'||d>10.5&&INB.kind==='trn')||Date.now()-INB.t>240e3){ INB.on=null; INB.man=false; box.hidden=true; return; }   // brought back by a tap (INB.man): till you're 15 NM away or 4 min   // inbound: till 4 NM; transit: while inside 10 NM; 4 min at most
@@ -4912,7 +4915,7 @@ function clsNext(dd){   // alert row: controlled (A/C/D) or restricted airspace 
     say('cls|'+(R_?n.prd.n:n.key), `${R_?'Restricted area '+sayCode(tgt):'Class '+n.k} ahead, ${nm} mile${nm>1?'s':''}${!R_&&f?', '+sayUnit(who)+', '+sayFreq(f):''}`, 10*60e3); } }
 function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
   const key=[NTN?NTN.t:0,Math.floor(Date.now()/300e3),la.toFixed(2),lo.toFixed(2),Math.round(altFt/100),FP?FP.i+':'+FP.pts.length+':'+FP.name+':'+FP.pts[FP.pts.length-1].la+':'+(FP.rev||0):'-',TER.tiles.size,FP&&FP.dct&&GO?GO.la+','+GO.lo:'',FP&&!nxAway(la,lo,nxTgt())?'':(st.gs>5? Math.round((st.trk||0)/5)+'m' : 'h'+(heading()? Math.round(heading().deg/5) : '-')),ctafNow,adNow.i,cur&&cur.f,clsNow,st.heli,st.all].join('|');
-  if(key!==NX.key){ NX.key=key; NX.ctaf=null; NX.area=null; NX.cls=null;
+  if(key!==NX.key){ NX.key=key; NX.ctaf=null; NX.ctaf2=null; NX.area=null; NX.cls=null;
     const path=nxPath(la,lo); NX.has=path.length>0;
     // the NEXT CLASS alert (and its spoken warning) only on a plan / direct-to or moving: stopped, the path is just your heading,
     // there to check the next frequencies, and an alert for the class C step you happen to face on the ground would be noise
@@ -4926,19 +4929,27 @@ function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
       let viaRp=null;
       for(const [pa,po,D] of path){
         for(const q of RPS) if(!viaRp&&Math.abs(q.la-pa)<0.05&&distBrg(pa,po,q.la,q.lo)[0]<2) viaRp=q.c;
-        if(!NX.ctaf){ let best=null; for(const a of ads){ if(Math.abs(a.la-pa)>0.17) continue; const d=distBrg(pa,po,a.la,a.lo)[0]; if(d<=10&&(!best||d<best.d)) best={a,d}; }
-          if(best&&best.a!==adNow){ let f=ctafInfo(best.a).f; const tw=(best.a.x||[]).filter(x=>x[0]==='TWR'); if(tw.some(t=>t[4])&&tw.some(t=>t[2]===f)){ const t=twrSideAt(best.a,pa,po,viaRp); if(t) f=t[2]; } if(f&&f!==ctafNow) NX.ctaf={f,a:best.a,d:D}; } }
+        if(!NX.ctaf||(!NX.ctaf.a&&!NX.ctaf2)){ let best=null; for(const a of ads){ if(Math.abs(a.la-pa)>0.17) continue; const d=distBrg(pa,po,a.la,a.lo)[0]; if(d<=10&&(!best||d<best.d)) best={a,d}; }
+          if(best&&(best.a!==adNow||NX.ctaf)){ let f=ctafInfo(best.a).f; const tw=(best.a.x||[]).filter(x=>x[0]==='TWR'); if(tw.some(t=>t[4])&&tw.some(t=>t[2]===f)){ const t=twrSideAt(best.a,pa,po,viaRp); if(t) f=t[2]; } if(NX.ctaf){ if(f&&f!==NX.ctaf.f) NX.ctaf2={f,a:best.a,d:D}; } else if(f&&f!==ctafNow) NX.ctaf={f,a:best.a,d:D}; }
+          // after a stretch with no aerodrome (NX.ctaf far), the next aerodrome's CTAF is shown as well: "then 128.0 YTYA"
+          // no aerodrome within 10 NM there: the tile will read the broadcast area, else the area frequency at your level (as
+          // ctafTile's far case), so that's the next value (8 Dec 2026, Michael: leaving Modewarre southbound said "no change ahead")
+          else if(!best&&!NX.ctaf){ const ba=baAt(pa,po); let f, lab='CTAF', u='';
+            if(ba&&ba.f){ f=ba.f; u=titleCase(ba.n)+' BA'; }
+            else { const t=terrainFt(pa,po), AS=airStack(pa,po,t!=null?t:0), b=AS.bands.find(q=>altFt>=q.L-50&&altFt<q.H)||AS.bands[AS.bands.length-1];
+              f=b&&b.f; lab= b&&!(b.k==='G'||b.k==='E')? 'ATC' : 'AREA'; u=b&&b.unit? unitShort(b.unit) : 'area'; }
+            if(f&&f!==ctafNow) NX.ctaf={f,a:null,lab,u,d:D}; } }
         if(!NX.area||!NX.cls){ const t=terrainFt(pa,po), AS=airStack(pa,po,t!=null?t:0), b=AS.bands.find(b=>altFt>=b.L-50&&altFt<b.H)||AS.bands[AS.bands.length-1];
           if(!NX.area && b&&b.f&&b.f!==(cur&&cur.f)){ const sp=splitTwr(b.f,pa,po,pa,po,viaRp); NX.area={f:sp?sp[2]:b.f,k:b.k==='CTR'?b.ctrCls:b.k,unit:sp?(sp[1]||b.unit)+' '+sp[4]:b.unit,d:D}; }
           const bx=AS.bands.find(q=>altFt>=q.L-50&&altFt<q.H);   // no fallback band here: a gap in the data is not a class change
           const eta=Date.now()+(st.gs>20? D/st.gs*3600e3 : 0);   // an R area counts if it's on when you'd get there
           if(!NX.cls && clsOk && D<=10 && bx){ const ck=clsKey(bx,AS.prd.find(q=>altFt>=q.L-50&&altFt<q.H&&q.k==='R'&&suaOn(q.n.split(' ')[0],eta))); if(ck.key!==clsNow && (ck.prd||/^(A|C|D)$/.test(ck.k))) NX.cls={...ck,b:bx,d:D}; } }
-        if(NX.ctaf&&NX.area&&NX.cls) break; } } }
+        if(NX.ctaf&&(NX.ctaf.a||NX.ctaf2)&&NX.area&&NX.cls) break; } } }
   const dd=d=>d<10?d.toFixed(1):Math.round(d);
   clsNext(dd);
   // distance before the name, so a narrow tile cuts the name, not the distance
   // a path but nothing changes on it (out to 80 NM): say so, so a blank line isn't taken for "not working" (7 Dec 2026)
-  $('sCtafNx').innerHTML= NX.ctaf? `next <b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.a.i)}` : NX.has? 'no change ahead' : '';
+  $('sCtafNx').innerHTML= NX.ctaf? (NX.ctaf.a? `next <b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.a.i)}` : `next ${NX.ctaf.lab==='CTAF'?'':NX.ctaf.lab+' '}<b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.u)}`+(NX.ctaf2? ` · then <b>${NX.ctaf2.f}</b> ${esc(NX.ctaf2.a.i)} in ${dd(NX.ctaf2.d)}` : '')) : NX.has? 'no change ahead' : '';
   $('sAreaNx').innerHTML= NX.area? `next ${NX.area.k&&NX.area.k!=='G'&&NX.area.k!=='E'?'ATC ':''}<b>${NX.area.f}</b> in ${dd(NX.area.d)} NM · ${esc(unitShort(NX.area.unit))}` : NX.has? 'no change ahead' : '';
 }
 function heading(){ // returns {deg(true), src}

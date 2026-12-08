@@ -1,4 +1,5 @@
 // Bring the inbound / transit call back by tapping the → CTAF or CTAF tile (18 Nov 2026). node play/inbrecall.js  (app on :8811)
+// floating tiles: the compact bar (on by default since 8 Dec 2026) is turned off here; play/cbar.js covers it
 const {chromium}=require('playwright'); const {PX9}=require('./px9.js');
 (async()=>{ const b=await chromium.launch(), errs=[], fail=[]; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail.push(m); };
   const clock=()=>{ const D=Date, off=D.parse('2026-11-01T01:30:00Z')-D.now(); window.Date=class extends D{ constructor(...a){ super(...(a.length?a:[D.now()+off])); } static now(){ return D.now()+off; } }; };   // tower hours (12:30 local)
@@ -35,7 +36,7 @@ const {chromium}=require('playwright'); const {PX9}=require('./px9.js');
     else ok(await p.evaluate(()=>{ const a=DATA.ap.find(x=>x.i==='YMMB'); const r=inbRecall(a); return !r&&$('sInbound').hidden; }),'passing YMMB (tower open, not landing): no call (CTAF tile was '+t+')');
     await ctx.close(); }
   // full screen phone, tile zoom on: the first tap enlarges, the second brings the call back and doesn't open the whole bar
-  { const ctx=await b.newContext({...PX9,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:'true'}]}]}}); await ctx.addInitScript(clock);
+  { const ctx=await b.newContext({...PX9,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:'true'},{name:'rc_cbar',value:'{"on":false}'}]}]}}); await ctx.addInitScript(clock);
     const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
     await go(p,'-37.80,145.22&alt=1500&trk=070&gs=90','YLIL'); await p.evaluate(()=>{ setGo(null); render(); }); await p.waitForTimeout(300);
     await p.click('#sCtafBox'); ok(!(await row(p))&&await p.evaluate(()=>!!document.querySelector('#sCtafBox[data-zb]')),'full screen: first tap enlarges the tile');

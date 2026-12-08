@@ -1,8 +1,9 @@
 // Phone full screen: the → CTAF / → AREA tiles over the map when there's a Go to or plan (19 Nov 2026). node play/hudgo.js (app on :8811)
+// floating tiles: the compact bar (on by default since 8 Dec 2026) is turned off here; play/cbar.js covers it
 const {chromium}=require('playwright'); const {PX9}=require('./px9.js');
 (async()=>{ const b=await chromium.launch(), errs=[], fail=[]; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail.push(m); };
   for(const [n,vp] of [['pixel',null],['n360',{width:360,height:780}]]){
-    const ctx=await b.newContext({...PX9,...(vp?{viewport:vp,screen:vp}:{}),storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:'true'}]}]}});
+    const ctx=await b.newContext({...PX9,...(vp?{viewport:vp,screen:vp}:{}),storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:'true'},{name:'rc_cbar',value:'{"on":false}'}]}]}});
     await ctx.addInitScript(()=>{ const D=Date, off=D.parse('2026-11-01T01:30:00Z')-D.now(); window.Date=class extends D{ constructor(...a){ super(...(a.length?a:[D.now()+off])); } static now(){ return D.now()+off; } }; });
     const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
     await p.goto('http://localhost:8811/index.html?sim=-38.20,145.15&alt=1500&trk=330&gs=90'); await p.waitForFunction(()=>typeof render==='function'&&st.pos); await p.waitForTimeout(600);

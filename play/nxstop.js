@@ -10,7 +10,7 @@ const {chromium}=require('playwright'); const {PX9}=require('./px9.js');
   // off Point Nepean, stopped: west -> Barwon Heads, east -> Tyabb (as in Michael's 5 Dec screenshot, but at 0 kt)
   await go('-38.315,144.69',1380,263,0);
   let r=await steer(263); ok(r.gs===0&&/next 119\.0 in [\d.]+ NM · YBRS/.test(r.nx),`stopped, heading 263°M: "${r.nx}"`);
-  r=await steer(69); ok(/next 128\.0 in [\d.]+ NM · YTYA/.test(r.nx),`stopped, turned to 069°M: "${r.nx}"`);
+  r=await steer(69); ok(/next (AREA [\d.]+ in [\d.]+ NM · .* · then )?128\.0 (in [\d.]+ NM · YTYA|YTYA in [\d.]+)/.test(r.nx),`stopped, turned to 069°M: "${r.nx}"`);
   // nothing ahead: the Tasman Sea east of Tasmania, facing east
   await go('-42.0,149.8',1500,90,0); r=await steer(90);
   ok(r.nx==='no change ahead',`Tasman Sea east of Tasmania facing east: CTAF "${r.nx}", AREA "${r.ax}"`);

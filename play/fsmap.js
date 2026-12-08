@@ -1,8 +1,9 @@
 // full-screen map: phone HUD (C), tablet column (D), sheet tabs/drag, classic toggle
+// floating tiles: the compact bar (on by default since 8 Dec 2026) is turned off here; play/cbar.js covers it
 const {chromium}=require('playwright'); const {PX9}=require('./px9.js'); require('fs').mkdirSync(__dirname+'/fs',{recursive:true});   // its screenshots go in play/fs/
 (async()=>{ const b=await chromium.launch();
- const FSON={cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:'true'}]}]};
- const devs=[['phone',{...PX9,storageState:FSON}],['tablet',{viewport:{width:1280,height:800},deviceScaleFactor:1.5,isMobile:true,hasTouch:true}],['n360',{viewport:{width:360,height:780},deviceScaleFactor:3,isMobile:true,hasTouch:true}]];
+ const FSON={cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:'true'},{name:'rc_cbar',value:'{"on":false}'}]}]};
+ const devs=[['phone',{...PX9,storageState:FSON}],['tablet',{viewport:{width:1280,height:800},deviceScaleFactor:1.5,isMobile:true,hasTouch:true}],['n360',{viewport:{width:360,height:780},deviceScaleFactor:3,isMobile:true,hasTouch:true,storageState:FSON}]];
  for(const [dn,dv] of devs){
   const ctx=await b.newContext(dv); await ctx.addInitScript(()=>{ const D=Date, off=D.parse('2026-11-01T01:30:00Z')-D.now(); window.Date=class extends D{ constructor(...a){ super(...(a.length?a:[D.now()+off])); } static now(){ return D.now()+off; } }; });
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));

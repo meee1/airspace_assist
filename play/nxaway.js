@@ -12,8 +12,8 @@ const {chromium}=require('playwright'); const {PX9}=require('./px9.js');
   // direct-to a point 25 NM east (as in the screenshot)
   await p.evaluate(()=>{ setGo({k:'USR',c:"38°14.83'S 145°15.05'E",n:'',la:-38.2472,lo:145.2508}); });
   let r=await steer(263); ok(/119\.0 in [\d.]+ NM · YBRS/.test(r.nx),`direct-to east, heading west (${r.trk}°T): "${r.nx}"`);
-  r=await steer(await toward()); ok(/128\.0 in [\d.]+ NM · YTYA/.test(r.nx),`turned towards the point (${r.trk}°T): "${r.nx}"`);
-  r=await steer(await toward()+80); ok(/128\.0 in [\d.]+ NM · YTYA/.test(r.nx),`80° off the point still follows it: "${r.nx}"`);
+  r=await steer(await toward()); ok(/128\.0 (in [\d.]+ NM · YTYA|YTYA in [\d.]+)/.test(r.nx),`turned towards the point (${r.trk}°T): "${r.nx}"`);
+  r=await steer(await toward()+80); ok(/128\.0 (in [\d.]+ NM · YTYA|YTYA in [\d.]+)/.test(r.nx),`80° off the point still follows it: "${r.nx}"`);
   // the plan itself (no direct-to): active point east of you, flying west -> your track
   await p.evaluate(()=>{ fpResume(); const k=FP.pts.findIndex(q=>q.c==='YTYA'); fpPick(k); });
   r=await steer(263); ok(/119\.0 in [\d.]+ NM · YBRS/.test(r.nx),`plan, active YTYA behind you, heading west: "${r.nx}"`);

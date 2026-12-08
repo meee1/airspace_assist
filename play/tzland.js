@@ -1,10 +1,11 @@
 // An enlarged tile (tap a tile) in landscape is in front of the map across its whole width, on the tablet's full-screen
+// floating tiles: the compact bar (on by default since 8 Dec 2026) is turned off here; play/cbar.js covers it
 // map (a 300 px tile column that scrolls and used to clip it: the tile is lifted out with a gap left), the tablet's
 // classic layout and a phone on its side, full-screen map or not; still big after 5 s; a tap elsewhere puts it back where it was and the gap is gone.
 const {chromium}=require('playwright'); const {PX9,TAB}=require('./px9.js');
 (async()=>{ const b=await chromium.launch(); const errs=[];
  const cases=[['tab-fs',{...TAB},true],['tab-classic',{...TAB},false],['phone-land-fs',{...PX9,viewport:{width:PX9.viewport.height,height:PX9.viewport.width}},true],['phone-land',{...PX9,viewport:{width:PX9.viewport.height,height:PX9.viewport.width}},false]];
- for(const [nm,prof,fs] of cases){ const ctx=await b.newContext({...prof}); await ctx.addInitScript(fs=>{ try{ localStorage.setItem('rc_fsMap',JSON.stringify(fs)); }catch(e){} },fs);
+ for(const [nm,prof,fs] of cases){ const ctx=await b.newContext({...prof}); await ctx.addInitScript(fs=>{ try{ localStorage.setItem('rc_fsMap',JSON.stringify(fs)); localStorage.setItem('rc_cbar','{"on":false}'); }catch(e){} },fs);
   const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.goto('http://localhost:8811/index.html?sim=YMMB&alt=1500&trk=090&gs=80'); await p.waitForFunction(()=>typeof render==='function'); await p.waitForTimeout(1200);
   const info=await p.evaluate(()=>{ const el=$('sAreaBox'); const r=el.getBoundingClientRect(); return {body:document.body.className, vis:r.width>0, r:[r.left,r.top,r.width,r.height].map(Math.round)}; });
   await p.click('#sAreaBox',{force:true}); await p.waitForTimeout(300); if(nm==='tab-fs') await p.screenshot({path:'play/tzland.png',clip:{x:0,y:150,width:800,height:350}});

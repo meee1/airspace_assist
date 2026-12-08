@@ -1,4 +1,5 @@
 // Nav row: HDG, →HDG (wind-corrected), GS, TOT for the next point and the destination (18 Nov 2026).
+// floating tiles: the compact bar (on by default since 8 Dec 2026) is turned off here; play/cbar.js covers it
 // node play/navtiles.js   (app served on :8811)
 const {chromium}=require('playwright'); const {PX9,TAB}=require('./px9.js');
 (async()=>{ const b=await chromium.launch(), errs=[], fail=[]; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail.push(m); };
@@ -38,7 +39,7 @@ const {chromium}=require('playwright'); const {PX9,TAB}=require('./px9.js');
   await ctx.close();
   // full screen phone, narrow phone, tablet
   for(const [n,prof,w] of [['phone',PX9,null],['se',{...PX9,viewport:{width:375,height:667},screen:{width:375,height:667}},375],['tab',TAB,null]]){
-    const c=await b.newContext({...prof,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:'true'}]}]}}); await c.addInitScript(()=>localStorage.setItem('rc_hdgMode','"off"')); const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message));
+    const c=await b.newContext({...prof,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:'true'},{name:'rc_cbar',value:'{"on":false}'}]}]}}); await c.addInitScript(()=>localStorage.setItem('rc_hdgMode','"off"')); const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message));
     await q.goto('http://localhost:8811/index.html?sim=-38.10,144.60&alt=1500&trk=090&gs=90'); await q.waitForFunction(()=>typeof render==='function'&&st.pos);
     await q.setInputFiles('#fpFile',__dirname+'/fixtures/ybrs.gpx'); await q.waitForFunction(()=>FP&&FP.pts.length>5); await q.evaluate(()=>{ fpPick(FP.pts.findIndex(x=>x.c==='CARR')); render(); }); await q.waitForTimeout(500);
     const z=await q.evaluate(()=>({par:$('sNav').parentElement.id||$('sNav').parentElement.className, w:document.documentElement.scrollWidth, iw:innerWidth, cells:[...document.querySelectorAll('#sNav>.st')].map(e=>Math.round(e.getBoundingClientRect().width))}));

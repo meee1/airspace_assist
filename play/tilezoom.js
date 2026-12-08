@@ -1,11 +1,12 @@
 // Tap a tile to enlarge it: the first tap grows the tile (inside the screen) and does not run its action; a second tap
+// floating tiles: the compact bar (on by default since 8 Dec 2026) is turned off here; play/cbar.js covers it
 // while it's big runs the action (full screen: the whole top bar; FUEL: the fuel timer); it stays big (no timeout) until
 // you tap elsewhere; with the option off a tap acts at once. Phone full screen, phone classic and the tablet.
 const {chromium}=require('playwright'); const {PX9,TAB}=require('./px9.js');
 (async()=>{ const b=await chromium.launch(); const errs=[];
  for(const [nm,prof,fs] of [['phone full screen',PX9,true],['phone classic',PX9,false],['tablet',TAB,true]]){
   const ctx=await b.newContext({...prof,storageState:undefined}); const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(nm+': '+e.message));
-  await p.addInitScript(v=>{ try{ localStorage.setItem('rc_fsMap',v); }catch(e){} },String(fs));
+  await p.addInitScript(v=>{ try{ localStorage.setItem('rc_fsMap',v); localStorage.setItem('rc_cbar','{"on":false}'); }catch(e){} },String(fs));
   await p.goto('http://localhost:8811/index.html?sim=YBRS&alt=1500&trk=045&gs=90'); await p.waitForFunction(()=>typeof render==='function'); await p.waitForTimeout(700);
   await p.evaluate(()=>{ fuSet(200,100); render(); }); await p.waitForTimeout(200);
   const box=id=>p.evaluate(id=>{ const r=$(id).getBoundingClientRect(); return {w:Math.round(r.width),h:Math.round(r.height),l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom),big:$(id).hasAttribute('data-zb'),vw:innerWidth,vh:innerHeight}; },id);

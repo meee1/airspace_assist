@@ -1,8 +1,9 @@
 // Heading display (18 Nov 2026, Michael: A, C and D as options, A the default): A = tape under the tiles (top bar on the classic
+// floating tiles: the compact bar (on by default since 8 Dec 2026) is turned off here; play/cbar.js covers it
 // page and the tablet), C = arc round your aircraft, D = tape in the nav tiles; A+C, C+D, off. node play/hdgtape.js  (app on :8811)
 const {chromium}=require('playwright'); const {PX9,TAB}=require('./px9.js');
 (async()=>{ const b=await chromium.launch(), errs=[], fail=[]; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail.push(m); };
-  const mk=async(prof,fs,extra=[])=>{ const ctx=await b.newContext({...prof,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:String(fs)},{name:'rc_mapCharts',value:'false'},...extra]}]}});
+  const mk=async(prof,fs,extra=[])=>{ const ctx=await b.newContext({...prof,storageState:{cookies:[],origins:[{origin:'http://localhost:8811',localStorage:[{name:'rc_fsMap',value:String(fs)},{name:'rc_cbar',value:'{"on":false}'},{name:'rc_mapCharts',value:'false'},...extra]}]}});
     await ctx.addInitScript(()=>{ const D=Date, off=D.parse('2026-11-01T01:30:00Z')-D.now(); window.Date=class extends D{ constructor(...a){ super(...(a.length?a:[D.now()+off])); } static now(){ return D.now()+off; } }; });
     const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
     await p.goto('http://localhost:8811/index.html?sim=-38.16,144.98&alt=1500&trk=040&gs=95'); await p.waitForFunction(()=>typeof render==='function'&&st.pos);
