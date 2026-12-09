@@ -418,6 +418,8 @@ button.chgo{flex:none;padding:0;border:0;background:none;position:relative;curso
 .mapmenu .sua a{color:inherit}
 .mapmenu .mm-sub{color:var(--dim);margin-top:2px}.mapmenu .mm-ll{margin-top:4px;font-size:12px}
 .mapmenu .mm-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mapmenu .mm-btns .btn{font-size:12px;padding:8px 10px}
+.mapmenu .mm-btns.mm-pick{flex-direction:column;flex-wrap:nowrap} .mapmenu .mm-pick .btn{text-align:left;display:block;font-size:14px;padding:9px 12px;min-height:44px}
+.mapmenu .mm-pick .btn b{font-family:var(--f-mono)} .mapmenu .mm-pick .btn small{display:block;color:var(--dim);font-size:11.5px;margin-top:1px}
 .mapsec .mapwrap{border-top:0} .mapwrap{border-top:1px solid var(--rule);padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px}
 #map{width:100%;height:min(94vw,56vh,520px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block;border-radius:8px;background:var(--bg);border:1px solid var(--rule);touch-action:none;cursor:grab}
 .mapctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -582,6 +584,10 @@ body.fsm #mapRng{padding:5px 7px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0
 .icob svg .fl{fill:currentColor}
 body.fsm #mapSec .mapctl .icob,#layPop .icob{flex-direction:column;gap:2px;min-width:54px;padding:5px 4px 4px} body.fsm #mapSec .mapctl .icob svg,#layPop .icob svg{width:22px;height:22px}
 body.fsm #mapSec .mapctl .icob .il,#layPop .icob .il{font:700 8.5px/1 var(--f-label);letter-spacing:.3px;text-transform:uppercase;white-space:nowrap}
+/* narrower right-hand column (9 Dec 2026, Michael: "Make the right-hand buttons less width"): 52 px instead of 54-74, labels 7.5 px */
+body.fsm #mapSec .mapctl .btn,body.fsm #mapRng{width:52px;min-width:0;box-sizing:border-box}
+body.fsm #mapSec .mapctl .icob{min-width:0;padding:5px 2px 4px} body.fsm #mapSec .mapctl .icob .il{font-size:7.5px;letter-spacing:0;max-width:100%;overflow:hidden}
+body.fsm #mapRng{font-size:12px;text-align:center;padding:5px 2px;white-space:nowrap}
 #mapLayers{display:none} body.fsm #mapLayers{display:inline-flex}
 body.fsm #mapLayers[aria-expanded=true]{background:var(--freq)!important;border-color:var(--freq);color:#fff}
 .laypop{display:none} body.fsm .laypop:not([hidden]){display:grid;position:fixed;z-index:30;grid-template-columns:repeat(6,58px);gap:6px;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--rule);box-shadow:0 6px 22px rgba(0,0,0,.28)}
@@ -1230,7 +1236,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2164105, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=c504422df6';
+    const s=document.createElement('script'); s.src='app.js?v=e4c17dbbe7';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);

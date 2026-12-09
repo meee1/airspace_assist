@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796728897598;
+const APP_BUILT=1796801523364;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -3908,6 +3908,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
     g.fillStyle=C.bg; g.globalAlpha=.92; g.fillRect(W/2-tw/2-9,Hh-34,tw+18,24); g.globalAlpha=1; g.strokeStyle=C.acc; g.lineWidth=1.5; g.strokeRect(W/2-tw/2-9,Hh-34,tw+18,24); g.fillStyle=C.acc; g.textAlign='center'; g.fillText(t,W/2,Hh-17); g.restore(); }
   if(MAP.traffic&&MAP.trWarn) MAP.trWarn();
   if(MAP.traffic&&MAP.trBox) MAP.trBox();   // selected traffic details, on top
+  scaleBar(g,W,Hh,sc,C);
   // north pointer
   g.save(); g.translate(W-18,18); g.rotate(-rot*R); g.fillStyle=C.ink; g.font='700 11px "Barlow Condensed", sans-serif'; g.textAlign='center';
   g.beginPath(); g.moveTo(0,-11); g.lineTo(4,-3); g.lineTo(-4,-3); g.closePath(); g.fill(); g.fillText('N',0,8); g.restore();
@@ -3917,6 +3918,20 @@ function drawMap0(la,lo,h,pick,AS,altFt){
   if(zoomed) MAP.zoomT=performance.now();
   $('terLeg').hidden=!TER.ok;
 }
+
+/* scale bar, bottom left of the map (9 Dec 2026, Michael: "Add a scale bar down the bottom left of the map"): the longest of
+   SCALE_NM that fits in about a quarter of the map's width (40-130 px), in NM at the map centre's scale (the stereographic map is
+   true to scale there; 0.1% out at 380 NM). Above the line where the ADS-B / radar / coast notes go (Hh-8), so they don't clash. */
+const SCALE_NM=[0.1,0.2,0.25,0.5,1,2,5,10,20,25,50,100,200,500];
+function scaleBar(g,W,Hh,sc,C){ if(!(sc>0)) return; const maxPx=Math.max(40,Math.min(130,W*0.26));
+  let nm=SCALE_NM[0]; for(const v of SCALE_NM) if(v*sc<=maxPx) nm=v; const L=nm*sc; if(L<12) return;
+  const x0=10, y=Hh-24, lab=(nm<1? String(nm).replace(/^0/,'') : nm)+' NM';
+  g.save(); g.lineCap='butt';
+  const path=()=>{ g.beginPath(); g.moveTo(x0,y-6); g.lineTo(x0,y); g.lineTo(x0+L,y); g.lineTo(x0+L,y-6); g.moveTo(x0+L/2,y); g.lineTo(x0+L/2,y-4); };
+  path(); g.strokeStyle=C.bg; g.lineWidth=5; g.lineJoin='round'; g.stroke();
+  path(); g.strokeStyle=C.ink; g.lineWidth=1.8; g.lineJoin='miter'; g.stroke();
+  g.font='700 11px "IBM Plex Mono", monospace'; g.textAlign='left'; g.lineWidth=3; g.strokeStyle=C.bg; g.strokeText(lab,x0+3,y-8); g.fillStyle=C.ink; g.fillText(lab,x0+3,y-8);
+  g.restore(); MAP.scale={nm,px:L}; }
 
 /* ---------- aerodrome selection ---------- */
 function candidates(){
@@ -6868,16 +6883,45 @@ const MM_HOME=$('mapMenu').parentElement;
 function mmPlace(){ const m=$('mapMenu'), fs=document.body.classList.contains('fsm');
   if(fs&&m.parentElement!==document.body) document.body.appendChild(m); else if(!fs&&m.parentElement!==MM_HOME) MM_HOME.appendChild(m);
   m.classList.toggle('mm-fs',fs); }
+/* what's under the finger, by screen distance (9 Dec 2026, Michael: "Check press and hold on the map, while zoomed out, I often
+   don't get the correct airport. Might need a selection list"): the menu looked for an aerodrome within 2 NM of the press, which
+   at 40-80 NM range is a few pixels, so it named the wrong field or none. Now every aerodrome / waypoint / navaid / your ★ drawn
+   within MM_R px of the finger (MAP.hits) counts: one -> the menu is about it; several -> pick from a list first. */
+const MM_R=26;
+function mmUnder(px,py){ const seen=new Set();
+  return (MAP.hits||[]).map(h=>({h,q:Math.hypot(h.x-px,h.y-py)})).filter(o=>o.q<=MM_R).sort((a,b)=>a.q-b.q)
+    .filter(o=>{ const k=o.h.p.k+'|'+(o.h.p.c||o.h.p.n)+'|'+o.h.p.la.toFixed(4); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,8).map(o=>({...o.h.p,_q:o.q})); }
+const mmKind=p=> p.k==='AD'? (p.t==='H'||/\b(HLS|HOSPITAL|HELIPORT|HELIPAD)\b/i.test(p.n||'')? 'Helipad' : 'Aerodrome') : p.k==='VFR'? 'VFR waypoint' : p.k==='NAV'? (p.t||'Navaid') : p.uw? 'Your waypoint' : 'Point';
 function mapMenu(px,py){ if(document.body.classList.contains('fsm')&&FS.s!=='peek') fsSheet('peek'); mmPlace();
   if(!MAP.inv) return; const [la,lo]=MAP.inv(px,py); MAP.press=[la,lo];
+  const U=mmUnder(px,py);
+  // one place, or one clearly nearer the finger than the rest (within 12 px, and the next one more than twice as far and 10 px further): straight to it
+  if(U.length===1||(U.length>1&&U[0]._q<=12&&U[1]._q>Math.max(2*U[0]._q,U[0]._q+10))) return mmShow(U[0].la,U[0].lo,U[0]);
+  if(U.length>1) return mmPick(la,lo,U);
+  mmShow(la,lo,null); }
+function mmPick(la,lo,U){
+  $('mmName').textContent=`${U.length} places here`; $('mmSub').textContent='Which one? Zoom in to pick on the map instead.';
+  $('mmLL').textContent=''; $('mmFq').innerHTML=''; $('mmSua').innerHTML='';
+  const B=$('mmBtns'); B.innerHTML=''; B.classList.add('mm-pick');
+  for(const p of U){ const b=document.createElement('button'); b.className='btn';
+    let sub=mmKind(p); if(st.pos){ const [d,br]=distBrg(st.pos[0],st.pos[1],p.la,p.lo); sub+=` · ${d<10?d.toFixed(1):Math.round(d)} NM ${fmt3(br-variation(st.pos[0],st.pos[1]))}°M`; }
+    const nm= p.k==='AD'? titleCase(p.n||'') : p.k==='USR'? (p.n||'') : (p.n? titleCase(p.n) : '');
+    b.innerHTML=`<b>${esc(p.k==='USR'&&p.uw?'★ '+p.c:p.c||'')}</b> ${esc(nm)}<small>${esc(sub)}</small>`;
+    b.onclick=()=>{ MAP.press=[p.la,p.lo]; mmShow(p.la,p.lo,p); }; B.appendChild(b); }
+  const b=document.createElement('button'); b.className='btn'; b.innerHTML='<b>This map point</b><small>where you pressed</small>';
+  b.onclick=()=>{ MAP.press=[la,lo]; mmShow(la,lo,null,true); }; B.appendChild(b);   // the point itself: no aerodrome lookup
+  $('mapMenu').hidden=false; drawMap(...MAP.last); }
+function mmShow(la,lo,focus,bare){ $('mmBtns').classList.remove('mm-pick'); MAP.press=[la,lo];
   let town=null; for(const t of TOWNS){ if(Math.abs(t.la-la)>0.2||Math.abs(t.lo-lo)>0.25) continue; const d=distBrg(t.la,t.lo,la,lo); if(!town||d[0]<town.d) town={t,d:d[0],b:d[1]}; }
-  let near=null; for(const it of searchIdx()){ const q=it.p; if(!q||!/^(AD|VFR|NAV)$/.test(q.k)||Math.abs(q.la-la)>0.05||Math.abs(q.lo-lo)>0.07) continue; const d=distBrg(la,lo,q.la,q.lo)[0]; if(d<=2&&(!near||d<near.d)) near={p:q,d}; }
+  let near= focus&&/^(AD|VFR|NAV)$/.test(focus.k)? {p:searchIdx().find(it=>it.p&&it.p.k===focus.k&&it.p.c===focus.c&&Math.abs(it.p.la-focus.la)<1e-4)?.p||focus, d:0} : null;
+  if(!near&&!focus&&!bare) for(const it of searchIdx()){ const q=it.p; if(!q||!/^(AD|VFR|NAV)$/.test(q.k)||Math.abs(q.la-la)>0.05||Math.abs(q.lo-lo)>0.07) continue; const d=distBrg(la,lo,q.la,q.lo)[0]; if(d<=2&&(!near||d<near.d)) near={p:q,d}; }
   const place= town? (town.d<1.5? town.t.n : `${town.d.toFixed(1)} NM ${COMP[Math.round(town.d===0?0:town.b/45)%8]} of ${town.t.n}`) : 'Map point';
   const kind= town&&town.d<1.5? (town.t.t==='S'?'Suburb':town.t.t==='L'?'Locality':'Town')+(town.t.ste?', '+town.t.ste:'') : '';
   const ll=`${la.toFixed(5)}, ${lo.toFixed(5)}`, dm=`${ddm(la,'N','S',2)} ${ddm(lo,'E','W',3)}`;
   let sub=kind; if(st.pos){ const [d,b]=distBrg(st.pos[0],st.pos[1],la,lo); sub+=(sub?' · ':'')+`${d<10?d.toFixed(1):Math.round(d)} NM ${fmt3(b-variation(st.pos[0],st.pos[1]))}°M from you`; }
   const t=terrainFt(la,lo); if(t!=null) sub+=` · terrain ${Math.round(t/10)*10} ft`;
   $('mmName').textContent=place; $('mmSub').textContent=sub; $('mmLL').textContent=`${dm}  ·  ${ll}`;
+  if(near&&near.d===0){ const P_=near.p; $('mmName').textContent=`${P_.c} ${P_.k==='AD'?titleCase(P_.n||''):P_.n?titleCase(P_.n):''}`.trim(); $('mmSub').textContent=mmKind(P_)+(sub?' · '+sub:''); }
   $('mmFq').innerHTML=pointFreqs(la,lo);
   { const ob=ntObstacles().map(o=>({o,d:distBrg(la,lo,o.la,o.lo)[0]})).filter(q=>q.d<=1).sort((a,b)=>a.d-b.d), seen=new Set();
     const L=ob.filter(q=>!seen.has(q.o.n.id)&&seen.add(q.o.n.id)).slice(0,4);
@@ -6889,14 +6933,15 @@ function mapMenu(px,py){ if(document.body.classList.contains('fsm')&&FS.s!=='pee
   { const Z=sigAt(la,lo); if(Z.length){ const d=document.createElement('div'); d.className='mm-sig';
       d.innerHTML=Z.map(z=>`<details class="notams"><summary><b style="color:var(--as-q)">${esc(z.name)}</b> ${esc(sigLine(z))}</summary><div class="tx mono" style="white-space:pre-wrap">${esc(z.raw)}</div></details>`).join(''); $('mmSua').appendChild(d); } }
   { const L=ntAt(la,lo); const box=document.createElement('details'); box.className='notams'; $('mmSua').appendChild(box); ntBox(box,L,`NOTAMs here (${L.length})`,true); }
-  const mine=wpNear(la,lo,Math.max(0.3,22/(MAP.sc||1))), mp=mine&&wpPt(mine.w);   // one of your waypoints under the finger
+  const mine= focus? (focus.uw? {w:WPTS.find(w=>w.id===focus.uw),d:0} : null) : wpNear(la,lo,Math.max(0.3,22/(MAP.sc||1))), mp=mine&&mine.w&&wpPt(mine.w);   // one of your waypoints under the finger
   if(mine){ $('mmName').textContent='★ '+mine.w.n; $('mmSub').textContent=(mine.w.note? mine.w.note+' · ' : 'Your waypoint · ')+sub; }
   const goPt= mp || {k:'USR',c:town&&town.d<1.5? town.t.n : dm,n:`${town&&town.d<1.5?(kind||'Map point'):place} · ${dm}`,la,lo};
   const B=$('mmBtns'); B.innerHTML='';
   const btn=(txt,fn,primary)=>{ const b=document.createElement('button'); b.className='btn'+(primary?' primary':''); b.textContent=txt; b.onclick=fn; B.appendChild(b); };
-  btn(mine? 'Go to '+mine.w.n : 'Go to this point',()=>{ mapMenuClose(); setGo(goPt); },true);
+  if(!(near&&near.d===0)) btn(mine? 'Go to '+mine.w.n : 'Go to this point',()=>{ mapMenuClose(); setGo(goPt); },true);
   if(st.sim) btn('Move simulator here',()=>{ mapMenuClose(); $('simPos').value=la.toFixed(5)+', '+lo.toFixed(5); MAP.pan=null; simApply(); });   // keeps the sim's altitude, track and speed
-  if(near) btn(`Go to ${near.p.c} (${near.d.toFixed(1)} NM)`,()=>{ mapMenuClose(); if(near.p.k==='AD') st.pin=near.p.c; setGo(near.p); });
+  if(near) btn(near.d===0? `Go to ${near.p.c}` : `Go to ${near.p.c} (${near.d.toFixed(1)} NM)`,()=>{ mapMenuClose(); if(near.p.k==='AD') st.pin=near.p.c; setGo(near.p); },near.d===0);
+  if(near&&near.d===0&&near.p.k==='AD') btn('Show on Aerodrome card',()=>{ mapMenuClose(); st.pin=near.p.c; render(); });
   const fq= mp || (near&&near.d<=0.3? near.p : goPt), fqN=fq.c;   // on top of a waypoint/aerodrome: add that, not a bare position
   if(!FP) btn(`Start flight plan at ${fqN}`,()=>{ mapMenuClose(); fpAdd(fq); });
   else { const k=fpBestSlot(fpPt(fq)), P_=FP.pts;
