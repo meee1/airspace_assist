@@ -427,7 +427,7 @@ button.chgo{flex:none;padding:0;border:0;background:none;position:relative;curso
 .mapctl #mapOut,.mapctl #mapIn{padding:8px 10px} .mapctl #mapTraffic,.mapctl #mapUp{padding:8px 8px}
 .mapctl .btn{padding:8px 11px;font-size:14px}
 .mapctl #mapUp{font-size:12px}
-.mapctl .brk{flex-basis:100%;height:0} .mapctl #mapCtaf,.mapctl #mapTer,.mapctl #mapSat,.mapctl #mapChart,.mapctl #mapLead,.mapctl #mapLog,.mapctl #mapWire,.mapctl #mapCoast,.mapctl #mapFuel,.mapctl #mapRadar,.mapctl #mapMeas,.mapctl #mapRange,.mapctl #mapWx,.mapctl #mapSide{font-size:11px;flex:1 1 0;min-width:58px;padding:6px 3px 5px;flex-direction:column;gap:3px;justify-content:center}   /* the layer row: icon over label */
+.mapctl .brk{flex-basis:100%;height:0} .mapctl #mapCtaf,.mapctl #mapTer,.mapctl #mapElev,.mapctl #mapSat,.mapctl #mapChart,.mapctl #mapLead,.mapctl #mapLog,.mapctl #mapWire,.mapctl #mapCoast,.mapctl #mapFuel,.mapctl #mapRadar,.mapctl #mapMeas,.mapctl #mapRange,.mapctl #mapWx,.mapctl #mapSide{font-size:11px;flex:1 1 0;min-width:58px;padding:6px 3px 5px;flex-direction:column;gap:3px;justify-content:center}   /* the layer row: icon over label */
 .ctafleg{font:600 11px var(--f-mono);color:var(--ink)}
 .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;opacity:.85}
 .mapctl #mapRng{min-width:52px;text-align:center}
@@ -748,6 +748,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <button class="btn sosb" id="sosBtn" title="Emergency: MAYDAY / PAN PAN call with your position, the frequency, squawk 7700, and the nearest places to land">SOS</button>
         <span class="brk"></span>
         <button class="btn" id="mapCtaf" aria-pressed="false" title="Show CTAF frequencies: 10 NM around each aerodrome (a tower aerodrome: its whole control zone, which cuts the CTAF areas round it; a tower aerodrome with no CTAF shows its zone on the tower frequency), merged by frequency">CTAF</button>
+        <button class="btn" id="mapElev" aria-pressed="false" title="Elevation: terrain coloured by height with hill shading, whatever your altitude">Elev</button>
         <button class="btn" id="mapTer" aria-pressed="true" title="SRTM terrain: red at or above your altitude, amber within 500 ft below, grey relief otherwise">Terrain</button>
         <button class="btn" id="mapSat" aria-pressed="false" title="Esri satellite imagery under the map (online only; needs your Esri API key in Options)">Sat</button>
         <button class="btn" id="mapChart" aria-pressed="false" title="VTC/VNC chart underlay (import the Airservices PDFs once below)">Charts</button>
@@ -1236,7 +1237,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2164105, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=e4c17dbbe7';
+    const s=document.createElement('script'); s.src='app.js?v=2f20dc2abc';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);

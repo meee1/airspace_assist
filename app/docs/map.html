@@ -74,6 +74,7 @@
 <tr><th>Button</th><th>What it shows</th><th>Default</th></tr>
 <tr><td>CTAF</td><td>Each aerodrome's 10 NM CTAF area and the DAH broadcast areas, coloured by frequency. Details below.</td><td>Off</td></tr>
 <tr><td>Terrain</td><td>Terrain shading and warnings. Details below.</td><td>On</td></tr>
+<tr><td>Elev</td><td>Elevation only: the ground coloured by height with hill shading, whatever your altitude. Details below.</td><td>Off</td></tr>
 <tr><td>Sat</td><td>Esri satellite imagery under the airspace. Needs a proxy or an Esri key (Options → Satellite imagery).</td><td>Off</td></tr>
 <tr><td>Charts</td><td>The VTC/VNC/WAC chart underlay. Details below.</td><td>On</td></tr>
 <tr><td>Lead</td><td>An orange dashed line 10 NM ahead along your track (or compass heading when slow), a cross line every NM and every second one numbered.</td><td>On</td></tr>
@@ -96,13 +97,16 @@
   <li>Up to eight frequencies in view get different colours. There's no red, orange or magenta: those are for restricted and danger areas.</li>
   <li><b>Split overlapping CTAF areas</b> (Options, on): where two aerodromes with different CTAFs are under 20 NM apart, their circles are cut halfway between them. The CTAF tile changes at the same line. <b>Split 126.7 areas too</b> (off) includes the grey 126.7 circles in the split.</li>
 </ul>
+<h3 id="elev">Elevation (Elev)</h3>
+<p>The <b>Elev</b> layer colours the ground by its height alone, using the same colours as rainbow terrain (teal at sea level through green, yellow and orange to purple at about 7,300 ft), with hill shading lit from the north-west so ridges and valleys stand out. Your altitude makes no difference to it. Over a chart or satellite imagery it's fainter. With <b>Terrain</b> on as well, Terrain adds only its warnings on top: red cross-hatch at or above your altitude, orange hatch within 500 ft below. The height colour bar shows in the legend.</p>
+
 <h3 id="terrain">Terrain</h3>
 <ul>
   <li>Terrain at or above your altitude is red; within 500 ft below you, amber (cross-hatched red and hatched orange in rainbow mode).</li>
   <li><b>Rainbow topographic terrain</b> (Options, on by default): ground coloured by height from teal at sea level through green, yellow, orange and red to purple on the highest ranges (about 7,000 ft). Untick it for grey relief.</li>
   <li>Over a chart or satellite imagery only the warnings are drawn.</li>
 </ul>
-<div class="warn"><p>Terrain is for awareness only. Each 30″ cell (about 900 m) holds the highest SRTM point in it; buildings, masts and wires aren't included.</p></div>
+<div class="warn"><p>Terrain is for awareness only. Each 15″ cell (about 460 m) holds the highest SRTM point in it; buildings, masts and wires aren't included.</p></div>
 <h3 id="charts">Chart underlay and the chart picker</h3>
 <ul>
   <li><b>Charts</b> turns the underlay on and off. <b>Chart underlay</b> (in the Legend tab, or under the map on the classic page) opens a pop-up with the opacity slider, import, <b>Turn on every chart in this view</b> and <b>Choose charts…</b>.</li>

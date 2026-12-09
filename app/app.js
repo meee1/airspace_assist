@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796801523364;
+const APP_BUILT=1796808572407;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -1805,7 +1805,7 @@ function drawAdMap(a,pick,h){
 // number) switched the circle on, and turning it off put the map back to 10 NM (Michael: "As I zoom out range turns
 // itself back on"). The circle is rc_rangeRing now; a true/false left in rc_mapRange moves there.
 { const v=ls.get('mapRange',10); if(typeof v==='boolean'){ ls.set('rangeRing',v); ls.set('mapRange',10); } }
-const MAP={hide:new Set(ls.get('mapHide',[])), vor:ls.get('mapVor',false), range:(v=>typeof v==='number'&&v>0? v : 10)(ls.get('mapRange',10)), up:ls.get('mapUp','trk'), rotF:ls.get('mapRotF',0), cyF:ls.get('mapCyF',0.5), hold:null, rotNow:0, ctaf:ls.get('mapCtaf',false), ter:ls.get('mapTer',true), lead:ls.get('mapLead',true), log:ls.get('mapLog',false)};
+const MAP={elev:ls.get('mapElev',false), hide:new Set(ls.get('mapHide',[])), vor:ls.get('mapVor',false), range:(v=>typeof v==='number'&&v>0? v : 10)(ls.get('mapRange',10)), up:ls.get('mapUp','trk'), rotF:ls.get('mapRotF',0), cyF:ls.get('mapCyF',0.5), hold:null, rotNow:0, ctaf:ls.get('mapCtaf',false), ter:ls.get('mapTer',true), lead:ls.get('mapLead',true), log:ls.get('mapLog',false)};
 const CTAF_NM=10;           // AIP: CTAF calls are made within 10 NM of the aerodrome
 // CTAF frequency colours: no reds, oranges or magenta (0, 30, 345, then 320 were taken out, 11 Nov 2026, Michael: "Ctaf frequency colours red and
 // orange need to be removed, they clash with danger and restricted zones"): R areas are red, D/Q orange (--as-r, --as-q)
@@ -2192,7 +2192,7 @@ let FS_TAB=fsTab();   // tablet landscape (a 10" Android tab can be ~850 CSS px 
 function fsMove(el,to){ if(!el) return; if(!FS.marks.has(el)){ const m=document.createComment('fs'); el.before(m); FS.marks.set(el,m); } if(el.parentNode!==to) to.append(el); }
 function fsBack(el){ if(!el) return; const m=FS.marks.get(el); if(m){ m.replaceWith(el); FS.marks.delete(el); } }
 const FS_HUD_R=['gpsTile','sAltBox','sHdgBox','sGsBox','sClsBox'], FS_HUD_L=['sCtafBox','sAreaBox','gCtafBox','gAreaBox','sNav'], FS_HUD_A=['sTraffic','sWires','sClrReq','sInbound','sClr','sInSua','sNxCls','sAhead','sLastRow','sFuel','sSar','sChk','sStt'], FS_HUD_T=['sTapeA'], FS_HUD=FS_HUD_L.concat(FS_HUD_R,FS_HUD_A,FS_HUD_T);
-const FS_LAY=['mapCtaf','mapTer','mapSat','mapChart','mapWire','mapCoast','mapFuel','mapRadar','mapLead','mapRange','mapMeas','mapLog','mapWx','mapSide'];
+const FS_LAY=['mapCtaf','mapTer','mapElev','mapSat','mapChart','mapWire','mapCoast','mapFuel','mapRadar','mapLead','mapRange','mapMeas','mapLog','mapWx','mapSide'];
 const FS_TABS=[['Aerodrome','adCard'],['Radio calls','calls'],['Flight plan','fpBox'],['Go to','goBox'],['Legend','fsLayers'],['NOTAMs','ntSet'],['Nearby','fsNear'],['More','moreCtl']];
 const FS_NEAR=document.querySelector('.wrap>.sec-h'); if(FS_NEAR) FS_NEAR.id='fsNear';
 function fsSecs(){ return [$('effBanner'),$('adCard'),$('colA'),$('ntSet'),FS_NEAR,$('list'),$('moreCtl'),$('foot')].filter(Boolean); }
@@ -3403,27 +3403,28 @@ function drawTrail(g,P,C,W,Hh){ // flight log on the map: fixes joined where the
    and drawn rotated/shifted onto the map each frame (like the chart underlay). The heights of the cells are kept, so a change of
    altitude (20 ft steps) only repaints; moving more than the margin, zooming, new terrain tiles or the theme rebuild it. */
 const TRC={cv:null, gkey:'', key:'', la0:0, lo0:0, cosl0:1, sc0:0, S:0, dc:1, hts:null, nx:0, ny:0, n:0, np:0};
-function drawTerrain(g0,W,Hh,inv,P,sc,altFt,chartsShown,dpr){
-  const step=6, S=Math.ceil(Math.hypot(W,Hh)*1.25), rb=ls.get('terRainbow',true), alt=st.alt!=null? Math.round(altFt/20)*20 : null;
-  let [tF,tI]=projMake(TRC.la0,TRC.lo0);   // the cache canvas: the map's projection about its own centre (north up)
-  const toC=(la,lo)=>{ const [x,y]=tF(la,lo); return [TRC.S/2+x*TRC.sc0, TRC.S/2-y*TRC.sc0]; };
-  const invC=(u,v)=>tI((u-TRC.S/2)/TRC.sc0,(TRC.S/2-v)/TRC.sc0);
+function drawTerrain(g0,W,Hh,inv,P,sc,altFt,chartsShown,dpr,T=TRC,elev=false){
+  const step=6, S=Math.ceil(Math.hypot(W,Hh)*1.25), rb=ls.get('terRainbow',true), alt=elev? null : st.alt!=null? Math.round(altFt/20)*20 : null;
+  let [tF,tI]=projMake(T.la0,T.lo0);   // the cache canvas: the map's projection about its own centre (north up)
+  const toC=(la,lo)=>{ const [x,y]=tF(la,lo); return [T.S/2+x*T.sc0, T.S/2-y*T.sc0]; };
+  const invC=(u,v)=>tI((u-T.S/2)/T.sc0,(T.S/2-v)/T.sc0);
   const gkey=[sc.toFixed(6),S,TER.ver||0,TER.sea.size].join('|');
-  let ok= TRC.hts && TRC.gkey===gkey;
-  if(!ok&&MAP.zooming&&TRC.hts&&TRC.gkey.split('|').slice(1).join('|')===gkey.split('|').slice(1).join('|')) ok='zoom';   // zooming: only the scale changed, keep it (stretched)
-  if(ok===true){ for(const [px,py] of [[0,0],[W,0],[0,Hh],[W,Hh]]){ const [u,v]=toC(...inv(px,py)); if(u<0||v<0||u>TRC.S||v>TRC.S){ ok=false; break; } } }
-  if(!ok){ const [la0,lo0]=inv(W/2,Hh/2); Object.assign(TRC,{gkey,la0,lo0,cosl0:Math.cos(la0*R),sc0:sc,S,key:''}); TRC.n++; [tF,tI]=projMake(la0,lo0);
+  let ok= T.hts && T.gkey===gkey;
+  if(!ok&&MAP.zooming&&T.hts&&T.gkey.split('|').slice(1).join('|')===gkey.split('|').slice(1).join('|')) ok='zoom';   // zooming: only the scale changed, keep it (stretched)
+  if(ok===true){ for(const [px,py] of [[0,0],[W,0],[0,Hh],[W,Hh]]){ const [u,v]=toC(...inv(px,py)); if(u<0||v<0||u>T.S||v>T.S){ ok=false; break; } } }
+  if(!ok){ const [la0,lo0]=inv(W/2,Hh/2); Object.assign(T,{gkey,la0,lo0,cosl0:Math.cos(la0*R),sc0:sc,S,key:''}); T.n++; [tF,tI]=projMake(la0,lo0);
     const nx=Math.ceil(S/step), ny=nx, hts=new Float32Array(nx*ny);
     for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const [qa,qo]=invC(i*step+step/2,j*step+step/2), t=terrainFt(qa,qo); hts[j*nx+i]= t==null? NaN : t; }
-    Object.assign(TRC,{hts,nx,ny}); }
-  const key=[TRC.gkey,TRC.la0,TRC.lo0,alt,rb,!!chartsShown,themeKey()].join('|');
-  if(TRC.key!==key){ TRC.key=key; TRC.np++;
-    const dc=Math.min(dpr,1.5,4096/TRC.S), cw=Math.ceil(TRC.S*dc);
-    if(!TRC.cv) TRC.cv=document.createElement('canvas');
-    if(TRC.cv.width!==cw){ TRC.cv.width=cw; TRC.cv.height=cw; } TRC.dc=dc;
-    const g=TRC.cv.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cw,cw); g.setTransform(dc,0,0,dc,0,0);
-    const red=cssv('--warn'), amb=cssv('--accent'), rel=cssv('--ink'), {hts,nx,ny}=TRC;
-    const hz=[], hw=[];   // rainbow mode: cells at/above you (and within 500 ft) get a hatch over the colour
+    Object.assign(T,{hts,nx,ny}); }
+  const key=[T.gkey,T.la0,T.lo0,alt,rb,!!chartsShown,themeKey(),elev].join('|');
+  if(T.key!==key){ T.key=key; T.np++;
+    const dc=Math.min(dpr,1.5,4096/T.S), cw=Math.ceil(T.S*dc);
+    if(!T.cv) T.cv=document.createElement('canvas');
+    if(T.cv.width!==cw){ T.cv.width=cw; T.cv.height=cw; } T.dc=dc;
+    const g=T.cv.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cw,cw); g.setTransform(dc,0,0,dc,0,0);
+    const red=cssv('--warn'), amb=cssv('--accent'), rel=cssv('--ink'), {hts,nx,ny}=T;
+    if(elev){ elevPaint(g,T,step,chartsShown); g.globalAlpha=1; }
+    else { const hz=[], hw=[];   // rainbow mode: cells at/above you (and within 500 ft) get a hatch over the colour
     for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
       const t=hts[j*nx+i]; if(!(t>0)) continue; const px=i*step, py=j*step;
       const hi=alt!=null&&t>=alt-100, near=!hi&&alt!=null&&t>=alt-500;
@@ -3436,9 +3437,22 @@ function drawTerrain(g0,W,Hh,inv,P,sc,altFt,chartsShown,dpr){
     if(rb){ g.lineWidth=1.6; for(const [arr,col,a] of [[hz,red,.9],[hw,amb,.8]]){ if(!arr.length) continue; g.strokeStyle=col; g.globalAlpha=a; g.beginPath();
       for(let k=0;k<arr.length;k+=2){ const x=arr[k], y=arr[k+1]; g.moveTo(x,y+step); g.lineTo(x+step,y); if(arr===hz){ g.moveTo(x,y); g.lineTo(x+step,y+step); } }   // red: cross-hatch; orange: single hatch
       g.stroke(); } }
-    g.globalAlpha=1; }
-  drawCache(g0,TRC.cv,TRC.S,TRC.cv.width/TRC.S,(u,v)=>P(...invC(u,v)),(x,y)=>toC(...inv(x,y)),W,Hh,dpr);
+    g.globalAlpha=1; } }
+  drawCache(g0,T.cv,T.S,T.cv.width/T.S,(u,v)=>P(...invC(u,v)),(x,y)=>toC(...inv(x,y)),W,Hh,dpr);
 }
+/* elevation layer (map button Elev, ls mapElev; 9 Dec 2026, Michael: "Add a terrain mode that just shows elevation, no altitude
+   filtering, as a map layer"): the terrain colour ramp (TER_RB) by height alone, with a hill shade (light from the north-west,
+   heights x3) so ridges and valleys read; your altitude plays no part. Over a chart or imagery it's fainter. With Terrain on as
+   well, Terrain draws only its warnings (red at or above you, orange within 500 ft) on top. Its own cache, ELC. */
+const ELC={cv:null, gkey:'', key:'', la0:0, lo0:0, cosl0:1, sc0:0, S:0, dc:1, hts:null, nx:0, ny:0, n:0, np:0};
+function elevPaint(g,T,step,over){ const {hts,nx,ny}=T, cell=step/T.sc0*6076.1, ex=3, L=[-0.5,0.5,0.7071], flat=0.7071;
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const t=hts[j*nx+i]; if(!(t>0)) continue; const px=i*step, py=j*step;
+    g.fillStyle=terRainbow(t); g.globalAlpha=over?.4:.62; g.fillRect(px,py,step,step);
+    const h=(a,b)=>{ const v=hts[Math.min(ny-1,Math.max(0,b))*nx+Math.min(nx-1,Math.max(0,a))]; return v>0? v : 0; };
+    const dzx=(h(i+1,j)-h(i-1,j))/(2*cell)*ex, dzy=(h(i,j-1)-h(i,j+1))/(2*cell)*ex;   // east, north slopes
+    const n=Math.hypot(dzx,dzy,1), il=(-dzx*L[0]-dzy*L[1]+L[2])/n, d=il-flat;
+    if(d<-0.02){ g.fillStyle='#000'; g.globalAlpha=Math.min(.3,-d*0.8); g.fillRect(px,py,step,step); }
+    else if(d>0.02){ g.fillStyle='#fff'; g.globalAlpha=Math.min(.2,d*0.7); g.fillRect(px,py,step,step); } } }
 /* ---------- map projection ----------
    Stereographic (conformal, exact at the centre) centred on the middle of the map: NM east (x) / north (y) of the centre
    on the same sphere as distBrg (R = 3440 NM). Scale error ≈ (d/2R)²: 0.01% at 80 NM, 0.2% at 320 NM (the old local
@@ -3542,7 +3556,8 @@ function drawMap0(la,lo,h,pick,AS,altFt){
   const satShown=drawSat(g,W,Hh,P,invPx,la,cosl,sc); pfMark('satellite');
   const chartsShown=drawCharts(g,W,Hh,invPx,P)||satShown; pfMark('charts');   // over imagery, terrain draws only its warnings, as over a chart
   // terrain relative to you (SRTM): red at or above you, amber within 500 ft below, grey relief otherwise (not over a chart)
-  if(TER.ok && MAP.ter) drawTerrain(g,W,Hh,invPx,P,sc,altFt,chartsShown,dpr);
+  if(TER.ok && MAP.elev){ drawTerrain(g,W,Hh,invPx,P,sc,altFt,chartsShown,dpr,ELC,true); pfMark('elevation'); }
+  if(TER.ok && MAP.ter) drawTerrain(g,W,Hh,invPx,P,sc,altFt,chartsShown||MAP.elev,dpr);
   pfMark('terrain');
   drawRadar(g,W,Hh,P,invPx,cosl,sc); pfMark('radar');
   drawWires(g,P,C,W,Hh,la,lo,reach,cosl,sc); pfMark('power lines');
@@ -6217,9 +6232,11 @@ $('mapOut').onclick=()=>{ MAP.range=RANGES.find(r=>r>MAP.range+0.01)||RANGES[RAN
 const rngTxt=r=>(r<10? (Math.round(r*10)/10) : Math.round(r))+' NM';
 $('mapCtaf').onclick=()=>{ MAP.ctaf=!MAP.ctaf; ls.set('mapCtaf',MAP.ctaf); $('mapCtaf').setAttribute('aria-pressed',MAP.ctaf); render(); };
 $('mapCtaf').setAttribute('aria-pressed',MAP.ctaf);
+$('mapElev').onclick=()=>{ MAP.elev=!MAP.elev; ls.set('mapElev',MAP.elev); $('mapElev').setAttribute('aria-pressed',MAP.elev); legUI(); render(); };
+$('mapElev').setAttribute('aria-pressed',MAP.elev);
 $('mapTer').onclick=()=>{ MAP.ter=!MAP.ter; ls.set('mapTer',MAP.ter); $('mapTer').setAttribute('aria-pressed',MAP.ter); legUI(); render(); };
 // legend: tap an item to show / hide that layer (terrain is the same switch as the Terrain button)
-function legUI(){ if($('terRbLeg')) $('terRbLeg').hidden=!ls.get('terRainbow',true); for(const el of document.querySelectorAll('#mapLeg [data-leg]')){ const k=el.dataset.leg, on= k==='TER'? MAP.ter : k==='VOR'? MAP.vor : !MAP.hide.has(k);
+function legUI(){ if($('terRbLeg')) $('terRbLeg').hidden=!(ls.get('terRainbow',true)||MAP.elev); for(const el of document.querySelectorAll('#mapLeg [data-leg]')){ const k=el.dataset.leg, on= k==='TER'? MAP.ter : k==='VOR'? MAP.vor : !MAP.hide.has(k);
   el.classList.toggle('off',!on); el.setAttribute('role','button'); el.tabIndex=0; el.setAttribute('aria-pressed',on); } }
 const legTap=e=>{ const el=e.target.closest('[data-leg]'); if(!el) return; const k=el.dataset.leg;
   if(k==='TER'){ $('mapTer').click(); return; }
@@ -6346,6 +6363,7 @@ setInterval(()=>{ $('trStat').textContent= !MAP.traffic? 'Traffic is off (map bu
 const ICO={
   ctaf:'<path d="M12 9v13M8 22l4-13 4 13M9.5 17h5"/><circle cx="12" cy="7" r="1.6"/><path d="M8.6 3.6a5 5 0 0 0 0 6.8M15.4 3.6a5 5 0 0 1 0 6.8M6.2 1.6a8 8 0 0 0 0 10.8M17.8 1.6a8 8 0 0 1 0 10.8"/>',
   ter:'<path d="M2 20 9 7l4.5 7.5L16 10.5 22 20Z"/><path d="M7.2 10.3 9 11.6l1.8-1.3"/>',
+  elev:'<path d="M2 20 9 8l4 6 3-4 6 10Z"/><path d="M5 15h4M7 12h3M14 15h4" stroke-dasharray="1.5 1.5"/>',
   sat:'<g transform="rotate(-40 12 12)"><rect x="9.5" y="8.5" width="5" height="7" rx="1"/><rect x="1.5" y="9.5" width="6" height="5"/><rect x="16.5" y="9.5" width="6" height="5"/><path d="M7.5 12h2M14.5 12h2M12 15.5v3"/></g><path d="M4 18.5a4.5 4.5 0 0 0 4.5 3"/>',
   chart:'<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/>',
   lead:'<path d="M12 21V4M7.5 8.5 12 3.5l4.5 5"/><path d="M8.5 17h7M9.5 13h5"/>',
@@ -6367,7 +6385,7 @@ const ICO={
 };
 function icoBtn(id,k,label){ const b=$(id); if(!b) return; b.classList.add('icob'); b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="il"></span>`; b.querySelector('.il').textContent=label; }
 function icoLbl(id,t){ const s=$(id)&&$(id).querySelector('.il'); if(s){ if(s.textContent!==t) s.textContent=t; } else if($(id)) $(id).textContent=t; }
-for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],['mapFuel','fuel','Fuel'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapTimers','timer','Timers'],['mapCl','clist','Checklists'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
+for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapElev','elev','Elev'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],['mapFuel','fuel','Fuel'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapTimers','timer','Timers'],['mapCl','clist','Checklists'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
 // full-screen map: the ten layer buttons are in a grid over the map, opened by Layers (next to the other map buttons);
 // it stays open while you switch layers and closes on a tap anywhere else
 // the grid lives at page level (fixed, above the floating tiles: inside #mapSec, z-index 5, it went under them on a narrow phone)
