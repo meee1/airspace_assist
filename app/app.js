@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1796808572407;
+const APP_BUILT=1796818721290;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -2010,6 +2010,20 @@ function optsRender(){
 $('bOpts').onclick=()=>{ optsRender(); sttModelUI(); try{ srwUI(); }catch(e){} logsRender(); tilesOpts(); satUI(); gdPrep(); gdUI(); const d=$('optsDlg'); if(d.showModal) d.showModal(); else d.setAttribute('open',''); chThumbs(); chOvDraw();
   ls.set('chartKnown',CH.site.map(s=>s.sheet)); };   // seen: no longer new
 $('optsClose').onclick=()=>$('optsDlg').close();
+const OPT_ICO={map:'<path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',tiles:'<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="18" height="7" rx="1"/>',
+  trf:'<path d="M12 3l2 7 7 3-7 2-2 6-2-6-7-2 7-3z"/>',say:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 010 6"/>',radio:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2" y="14" width="5" height="6" rx="1"/><rect x="17" y="14" width="5" height="6" rx="1"/>',
+  chart:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',log:'<path d="M5 3h12a2 2 0 012 2v16H7a2 2 0 01-2-2z"/><path d="M9 8h6M9 12h6"/>',drive:'<path d="M8 4h8l6 10-4 6H6l-4-6z"/><path d="M2 14h20"/>',
+  file:'<path d="M6 3h9l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/>'};
+{ const nav=$('optsNav'), body=$('optsBody'), S=[...body.querySelectorAll('.osec')];
+  nav.innerHTML=S.map(x=>`<button type="button" data-os="${x.id}" title="${x.dataset.nav}"><svg viewBox="0 0 24 24" aria-hidden="true">${OPT_ICO[x.dataset.ico]||''}</svg><span>${x.dataset.nav}</span></button>`).join('');
+  // the section whose heading has passed the top of the list; at the bottom of the list (the last few sections are short and can't
+  // reach the top) the one tapped in the rail, else the first heading in view
+  let pick=null, pickTop=-1;
+  const spy=()=>{ const bt=body.getBoundingClientRect().top, top=bt+24; let cur=S[0]; for(const x of S) if(x.getBoundingClientRect().top<=top) cur=x;
+    if(body.scrollTop+body.clientHeight>=body.scrollHeight-2){ if(pick&&Math.abs(body.scrollTop-pickTop)<2) cur=pick; else { const v=S.find(x=>x.getBoundingClientRect().top>=bt-2); if(v) cur=v; } }
+    for(const b of nav.children) b.classList.toggle('on',b.dataset.os===cur.id); };
+  nav.addEventListener('click',e=>{ const b=e.target.closest('[data-os]'); if(!b) return; const x=$(b.dataset.os); body.scrollTop+=x.getBoundingClientRect().top-body.getBoundingClientRect().top; pick=x; pickTop=body.scrollTop; spy(); });
+  body.addEventListener('scroll',()=>requestAnimationFrame(spy),{passive:true}); $('optsDlg').addEventListener('toggle',()=>requestAnimationFrame(spy)); window.optsSpy=spy; }
 // More → Logbook: Options opened at the logbook (totals, legs, CSV export)
 $('bLog').onclick=async()=>{ $('bOpts').onclick(); await logsRender(); const l=$('optsLogsLbl'); l.scrollIntoView({block:'start'}); l.classList.add('fqflash'); setTimeout(()=>l.classList.remove('fqflash'),1600); };
 // flights stored in IndexedDB: fixes split where there's a gap of more than 30 min, newest first, each downloadable as GPX

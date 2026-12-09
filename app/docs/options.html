@@ -32,43 +32,8 @@
 <tr><td>Install app</td><td>Shown on Android Chrome until installed.</td><td></td></tr>
 </table></div>
 
-<h2 id="charts">Chart downloads (VNC / VTC / WAC)</h2>
-<p>Which chart sheets download and stay on the device: the map of Australia, Tick charts in this map view, Only charts in this view, Tick charts along the flight plan, tabs and search. Default: Melbourne VNC and VTC. New sheets appear unticked, marked NEW. See <a href="map.html#charts">Chart underlay</a>.</p>
-
-<h2 id="logs">Logbook and flight logs (kept 90 days)</h2>
-<p>Flights with GPX, CSV and ▶ replay; leg edits; totals; Logbook CSV. See <a href="logbook-drive.html">Logbook</a>.</p>
-
-<h2 id="drive">Google Drive</h2>
-<p><b>Connect Google Drive</b>, <b>Save now</b>, <b>Restore settings</b>, <b>Disconnect</b>, and <b>Save after each flight</b> (default on). See <a href="logbook-drive.html#drive">Google Drive</a>.</p>
-
-<h2 id="traffic">ADS-B traffic</h2>
-<ul>
-  <li><b>Traffic distance:</b> 10–100 NM (default 25).</li>
-  <li><b>Traffic symbol size:</b> Small to Largest (default Normal).</li>
-</ul>
-
-<h2 id="spoken">Spoken alerts</h2>
-<p>Controlled or restricted airspace ahead (on), SIGMET / AIRMET ahead (on), New CTAF or area frequency (off), SARTIME (on), Checklist for the phase of flight (on), and <b>Test the voice</b>. See <a href="alerts-sartime.html#spoken">Spoken alerts</a>.</p>
-
-<h2 id="audio">Radio audio and transcription</h2>
-<ul>
-  <li>Audio input test: <b>List inputs</b>, <b>Listen</b>, <b>Raw audio</b> (on), <b>Record 30 s</b>, <b>Play back</b>, <b>Save recording</b>.</li>
-  <li><b>Engine:</b> Whisper (default) or Browser speech recognition; <b>Install offline pack</b>; model and <b>Download model</b> / <b>Delete model</b>.</li>
-  <li><b>Transcribe the input</b> (off), <b>Alert when my callsign is heard</b> (on), <b>Check my read-back</b> (on), <b>Sensitivity</b> (Low / Normal / High).</li>
-  <li><b>Transcribe the recording</b>, <b>Copy</b>, <b>Clear</b>, and the log.</li>
-</ul>
-<p>See <a href="transcription.html">Radio audio and transcription</a>.</p>
-
-<h2 id="file">Settings file</h2>
-<p><b>Export settings</b> / <b>Import settings</b>. See <a href="logbook-drive.html#file">Settings file</a>.</p>
-
-<h2 id="tiles">Top bar tiles</h2>
-<ul>
-  <li><b>Flash CTAF and AREA when they change:</b> number of pulses (default 5; 0 = off).</li>
-  <li>Every tile and alert row, with an example and two ticks (phone / tablet landscape). All on by default.</li>
-  <li><b>Tap a tile to enlarge it</b> (on).</li>
-</ul>
-<p>See <a href="top-bar.html#onoff">Top bar</a>.</p>
+<h2 id="window">The Options window</h2>
+<p>Options fills the screen. A column of icons down the left jumps to each section, and the section you're reading is highlighted as you scroll: <b>Map</b> (with satellite imagery), <b>Top bar</b> (tiles and the compact bar), <b>Traffic</b>, <b>Voice</b>, <b>Radio</b>, <b>Charts</b>, <b>Logbook</b>, <b>Drive</b>, <b>Backup</b>. The sections below are in the same order.</p>
 
 <h2 id="map">Map</h2>
 <div class="tw"><table>
@@ -86,13 +51,51 @@
 <tr><td>Rainbow topographic terrain</td><td>Colour terrain by height; off for grey relief.</td><td>On</td></tr>
 </table></div>
 
-<h2 id="sat">Satellite imagery (Esri)</h2>
+<h3 id="sat">Satellite imagery (Esri)</h3>
 <ul>
   <li>Tiles come through your traffic proxy when it holds an Esri key (best). Otherwise paste an <b>Esri API key (only without a proxy)</b>, restricted to the app's site since it's visible in the page.</li>
   <li><b>Source:</b> World Imagery (imagery only) or Imagery with labels.</li>
   <li><b>Opacity</b> slider. <b>Check key</b> tests both sources.</li>
   <li>Through the proxy, tiles you view are kept on the device (up to 6,000) and show again offline.</li>
 </ul>
+
+<h2 id="tiles">Top bar</h2>
+<ul>
+  <li><b>Flash CTAF and AREA when they change:</b> number of pulses (default 5; 0 = off).</li>
+  <li>Every tile and alert row, with an example and two ticks (phone / tablet landscape). All on by default.</li>
+  <li><b>Tap a tile to enlarge it</b> (on).</li>
+</ul>
+<p>See <a href="top-bar.html#onoff">Top bar</a>.</p>
+
+<h2 id="traffic">ADS-B traffic</h2>
+<ul>
+  <li><b>Traffic distance:</b> 10–100 NM (default 25).</li>
+  <li><b>Traffic symbol size:</b> Small to Largest (default Normal).</li>
+</ul>
+
+<h2 id="spoken">Voice (spoken alerts)</h2>
+<p>Controlled or restricted airspace ahead (on), SIGMET / AIRMET ahead (on), New CTAF or area frequency (off), SARTIME (on), Checklist for the phase of flight (on), and <b>Test the voice</b>. See <a href="alerts-sartime.html#spoken">Spoken alerts</a>.</p>
+
+<h2 id="audio">Radio (audio and transcription)</h2>
+<ul>
+  <li>Audio input test: <b>List inputs</b>, <b>Listen</b>, <b>Raw audio</b> (on), <b>Record 30 s</b>, <b>Play back</b>, <b>Save recording</b>.</li>
+  <li><b>Engine:</b> Whisper (default) or Browser speech recognition; <b>Install offline pack</b>; model and <b>Download model</b> / <b>Delete model</b>.</li>
+  <li><b>Transcribe the input</b> (off), <b>Alert when my callsign is heard</b> (on), <b>Check my read-back</b> (on), <b>Sensitivity</b> (Low / Normal / High).</li>
+  <li><b>Transcribe the recording</b>, <b>Copy</b>, <b>Clear</b>, and the log.</li>
+</ul>
+<p>See <a href="transcription.html">Radio audio and transcription</a>.</p>
+
+<h2 id="charts">Chart downloads (VNC / VTC / WAC)</h2>
+<p>Which chart sheets download and stay on the device: the map of Australia, Tick charts in this map view, Only charts in this view, Tick charts along the flight plan, tabs and search. Default: Melbourne VNC and VTC. New sheets appear unticked, marked NEW. See <a href="map.html#charts">Chart underlay</a>.</p>
+
+<h2 id="logs">Logbook (flight logs kept 90 days)</h2>
+<p>Flights with GPX, CSV and ▶ replay; leg edits; totals; Logbook CSV. See <a href="logbook-drive.html">Logbook</a>.</p>
+
+<h2 id="drive">Google Drive</h2>
+<p><b>Connect Google Drive</b>, <b>Save now</b>, <b>Restore settings</b>, <b>Disconnect</b>, and <b>Save after each flight</b> (default on). See <a href="logbook-drive.html#drive">Google Drive</a>.</p>
+
+<h2 id="file">Backup (settings file)</h2>
+<p><b>Export settings</b> / <b>Import settings</b>. See <a href="logbook-drive.html#file">Settings file</a>.</p>
 
 <h2 id="notams">NOTAMs (NAIPS) and traffic</h2>
 <p>Not in the Options window but in its own section (the NOTAMs tab on the full-screen map):</p>

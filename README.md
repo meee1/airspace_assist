@@ -25,6 +25,10 @@ On by default (Options → Map → **Full-screen map**, or the ⤢ / ⤡ button 
 - **The sheet at the bottom** holds everything else, in tabs: Aerodrome (the aerodrome card), Radio calls, Flight plan, Go to, Legend (the map legend and the chart underlay; the layer buttons are in the Layers grid on the map), NOTAMs (and traffic settings), Nearby and More (theme, simulator, Options …). Tap a tab to open the sheet to half height at that section; tap it again to close. Drag the tab bar up or down: it settles at closed, half or nearly full. Zoom, Traffic, Track up and ⤡ float on the map's right edge. A press and hold on the map closes the sheet so the menu has room.
 - **⤡** goes back to the classic page (map in the page, everything below it); ⤢ returns to full screen.
 
+## Options
+
+**Options** fills the screen, with a column of icons down the left that jumps to each section; the section you're reading is highlighted as you scroll. In order: **Map** (your aircraft symbol, heading display, full-screen map, power line warning, 3D view, render timing, area highlight, CTAF split, rainbow terrain, and satellite imagery), **Top bar** (frequency flash, tiles on/off, the compact bar, tap to enlarge), **Traffic**, **Voice** (spoken alerts), **Radio** (audio input and transcription), **Charts**, **Logbook**, **Drive**, **Backup** (settings file).
+
 ## Top bar
 Always visible at the top of the screen, in this order: GPS, TRK, GS, PLAN, ALT, CLASS, CAP. On a very narrow phone (360 px or less) it wraps to two rows: GPS, TRK, GS and PLAN, then ALT, CLASS and CAP. **Options → Top bar tiles** turns each tile on or off, separately for the phone (and a tablet held upright) and the tablet in landscape (two ticks per tile, the column in use now highlighted; the tablet's start as a copy of the phone's), with a small example of each tile beside its tick box (GPS, TRK, GS, PLAN, ALT, CLASS, CAP/LL, CTAF, AREA, the Go to tiles, the controlled aerodrome row, and the IN, NEXT CLASS, LAST LIGHT and TRAFFIC alert rows); the remaining tiles widen to fill the row, and the choice is kept on the phone. All are on by default.
 
