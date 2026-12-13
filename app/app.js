@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1797073501764;
+const APP_BUILT=1797160068978;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -6592,12 +6592,30 @@ const CLV={v:'list', id:null};   // the dialog's view: list | run | edit
    [start engine timer], [stop engine timer], [start flight timer], [stop flight timer] (case doesn't matter). The tag is the
    pilot's own addition in Edit; the built-in lists carry none. */
 const CL_TM=/\s*\[\s*(start|stop)\s+(engine|flight)\s+timer\s*\]\s*$/i;
-const clItems=c=>c.items.map(t=>{ const h=/^\s*#\s*(.*)$/.exec(t); if(h) return {h:h[1]};
-  let tm=null; const g=CL_TM.exec(t); if(g){ tm={on:g[1].toLowerCase()==='start', k:g[2].toLowerCase()==='engine'?'e':'f'}; t=t.slice(0,g.index); }
-  const m=/^(.*?)\s*(?:\.{2,}|…+|\s:\s)\s*(.+)$/.exec(t); const x= m&&m[1]? {c:m[1],r:m[2]} : {c:t}; if(tm) x.tm=tm; return x; });
+/* [show engine timer] / [show flight timer] (13 Dec 2026, Michael: show the timer at "# One Minute After Starter Release"): on a
+   heading or an item, that timer's time live; with a target, [show engine timer 1:00], it counts to it, turns green when
+   reached and buzzes once (while the checklist is open). */
+const CL_TS=/\s*\[\s*show\s+(engine|flight)\s+timer(?:\s+(\d{1,3}):([0-5]\d))?\s*\]\s*$/i;
+function clTags(t){ let tm=null, tv=null;
+  for(let i=0;i<2;i++){ let g=CL_TM.exec(t); if(g&&!tm){ tm={on:g[1].toLowerCase()==='start', k:g[2].toLowerCase()==='engine'?'e':'f'}; t=t.slice(0,g.index); continue; }
+    g=CL_TS.exec(t); if(g&&!tv){ tv={k:g[1].toLowerCase()==='engine'?'e':'f', tg:g[2]!=null? (+g[2])*60+(+g[3]) : null}; t=t.slice(0,g.index); continue; } break; }
+  return {t, tm, tv}; }
+const clItems=c=>c.items.map(t0=>{ const {t, tm, tv}=clTags(t0); const h=/^\s*#\s*(.*)$/.exec(t); if(h){ const x={h:h[1]}; if(tv) x.tv=tv; return x; }
+  const m=/^(.*?)\s*(?:\.{2,}|…+|\s:\s)\s*(.+)$/.exec(t); const x= m&&m[1]? {c:m[1],r:m[2]} : {c:t}; if(tm) x.tm=tm; if(tv) x.tv=tv; return x; });
+const clMS=ms=>{ const s=Math.floor(ms/1000); return s>=3600? timTxt(ms) : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
+const clTvHtml=(tv,key)=>`<span class="cl-tv" data-tv="${tv.k}"${tv.tg!=null?` data-tg="${tv.tg}"`:''} data-key="${esc(key)}"></span>`;
+const CLTV=new Set();   // targets already buzzed for (checklist id|line|timer start)
 const clTmTxt=tm=>`⏱ ${tm.on?'starts':'stops'} the ${tm.k==='e'?'engine':'flight'} timer`;
 function clTimHtml(){ return `<div class="cl-tim">${[['e','Engine'],['f','Flight']].map(([k,n])=>`<button type="button" class="btn${TIM[k].t0?' run':''}" data-tk="${k}" aria-pressed="${!!TIM[k].t0}"><span>⏱ ${n}</span><b class="mono">${timTxt(timMs(k))}</b><small>${TIM[k].t0?'Stop':timMs(k)?'Resume':'Start'}</small></button>`).join('')}</div>`; }
-function clTimUI(){ for(const b of document.querySelectorAll('#clBody .cl-tim [data-tk]')){ const k=b.dataset.tk, run=!!TIM[k].t0, t=timTxt(timMs(k)), a=run?'Stop':timMs(k)?'Resume':'Start';
+function clTvUI(){ for(const e of document.querySelectorAll('#clBody .cl-tv')){ const k=e.dataset.tv, T=TIM[k], ms=timMs(k), tg=e.dataset.tg!=null? +e.dataset.tg*1000 : null, n=k==='e'?'Engine':'Flight';
+    let txt, cls='';
+    if(!T.t0&&!ms){ txt=`⏱ ${n} timer not started`; cls='off'; }
+    else if(tg==null){ txt=`⏱ ${n} ${clMS(ms)}${T.t0?'':' (stopped)'}`; }
+    else if(ms<tg){ txt=`⏱ ${n} ${clMS(ms)} of ${clMS(tg)} · ${clMS(tg-ms+999)} to go`; cls='wait'; }
+    else { txt=`⏱ ${n} ${clMS(ms)} · ${clMS(tg)} reached ✓`; cls='due';
+      const key=e.dataset.key+'|'+(T.s||0); if(T.t0&&!CLTV.has(key)){ CLTV.add(key); if(ms-tg<5000&&navigator.vibrate) try{ navigator.vibrate([200,100,200]); }catch(_){} } }
+    if(e.textContent!==txt) e.textContent=txt; if(e.dataset.c!==cls){ e.dataset.c=cls; e.className='cl-tv'+(cls?' '+cls:''); } } }
+function clTimUI(){ clTvUI(); for(const b of document.querySelectorAll('#clBody .cl-tim [data-tk]')){ const k=b.dataset.tk, run=!!TIM[k].t0, t=timTxt(timMs(k)), a=run?'Stop':timMs(k)?'Resume':'Start';
   b.classList.toggle('run',run); b.setAttribute('aria-pressed',run); if(b.children[1].textContent!==t) b.children[1].textContent=t; if(b.children[2].textContent!==a) b.children[2].textContent=a; } }
 const clTicks=c=>{ const n=c.items.length; let s=CLT[c.id]||''; if(s.length!==n) s='0'.repeat(n); return s; };
 const clCount=c=>{ const it=clItems(c), s=clTicks(c); let n=0, d=0; it.forEach((x,k)=>{ if(x.h!=null) return; n++; if(s[k]==='1') d++; }); return [d,n]; };
@@ -6611,16 +6629,16 @@ function clRender(){ const B=$('clBody'), cur=typeof wbCur==='function'&&wbCur()
     B.innerHTML=`<div class="cl-bar"><button class="btn" data-a="back">◀ Lists</button><b>${esc(clAcName(c.ac))}</b><span class="mono">${d}/${n}</span><button class="btn" data-a="reset">Reset</button></div>`+clTimHtml()+
       (n&&d<n? `<div class="cl-bar"><button class="btn${hfOn?' on':''}" data-a="hf" aria-pressed="${hfOn}">${hfOn?'■ Stop hands-free':'🎙 Hands-free'}</button>${c.ph==='brief'?'<button class="btn" data-a="bfs">Full screen</button>':''}</div><div class="vnote" id="hfSt">${esc(HF.on&&HF.id===c.id?HF.msg||'':'')}</div>` : '')+
       (n&&d===n? `<div class="cl-done">${esc(c.name)} complete</div>` : '')+
-      `<ul class="cl-run">${it.map((x,k)=> x.h!=null? `<li class="h">${esc(x.h)}</li>` : `<li class="i${s[k]==='1'?' on':''}${k===next?' next':''}" data-k="${k}" role="checkbox" aria-checked="${s[k]==='1'}" tabindex="0"><span class="c">${esc(x.c)}${x.tm?`<small class="tm">${clTmTxt(x.tm)}</small>`:''}</span>${x.r?`<span class="r">${esc(x.r)}</span>`:''}</li>`).join('')}</ul>`+
+      `<ul class="cl-run">${it.map((x,k)=> x.h!=null? `<li class="h"><span>${esc(x.h)}</span>${x.tv?clTvHtml(x.tv,c.id+'|'+k):''}</li>` : `<li class="i${s[k]==='1'?' on':''}${k===next?' next':''}" data-k="${k}" role="checkbox" aria-checked="${s[k]==='1'}" tabindex="0"><span class="c">${esc(x.c)}${x.tm?`<small class="tm">${clTmTxt(x.tm)}</small>`:''}${x.tv?clTvHtml(x.tv,c.id+'|'+k):''}</span>${x.r?`<span class="r">${esc(x.r)}</span>`:''}</li>`).join('')}</ul>`+
       (n? '' : '<div class="vnote">This checklist has no items yet: Edit it from the list.</div>');
-    return; }
+    clTvUI(); return; }
   if(CLV.v==='edit'){ const c=CL.find(x=>x.id===CLV.id), profs=typeof WB!=='undefined'? WB.profiles : [];
     $('clTitle').textContent=c?'Edit checklist':'New checklist';
     B.innerHTML=`<div class="cl-ed"><label>Name <input id="clName" maxlength="40" autocomplete="off" value="${esc(c?c.name:'')}" placeholder="Before start"></label>`+
       `<label>Aircraft <select id="clAc"><option value="">Every aircraft</option>${profs.map(p=>`<option value="${esc(p.id)}"${(c?c.ac:(cur&&cur.id))===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>`+
       `<label>Offer it <select id="clPh">${[['','Only when I open it'],['move','Before take-off: when you start moving after a stop'],['inb','Pre-landing: at the 10 NM inbound call'],['land','After landing: stopped 30 s after flying'],['brief','Passenger briefing: More → Passenger brief, full screen']].map(([v,t])=>`<option value="${v}"${(c&&c.ph||'')===v?' selected':''}>${t}</option>`).join('')}</select></label>`+
       `<label>Items, one per line <textarea id="clText" spellcheck="false" autocapitalize="sentences" placeholder="# Cabin&#10;Seat belts .... fastened&#10;Doors .... closed and latched">${esc(c?c.items.join('\n'):'')}</textarea></label></div>`+
-      `<div class="vnote">Type or paste it from the aircraft's flight manual: the app has no checklists of its own. A line starting with # is a heading. "Item .... response" puts the response on the right. To work a timer when you tick an item, end its line with <b>[start engine timer]</b>, <b>[stop engine timer]</b>, <b>[start flight timer]</b> or <b>[stop flight timer]</b>, e.g. "Starter Button .... Press [start engine timer]".</div>`+
+      `<div class="vnote">Type or paste it from the aircraft's flight manual: the app has no checklists of its own. A line starting with # is a heading. "Item .... response" puts the response on the right. To work a timer when you tick an item, end its line with <b>[start engine timer]</b>, <b>[stop engine timer]</b>, <b>[start flight timer]</b> or <b>[stop flight timer]</b>, e.g. "Starter Button .... Press [start engine timer]". <b>[show engine timer]</b> (or flight) on a heading or an item shows that timer there; with a time, e.g. "# One Minute After Starter Release [show engine timer 1:00]", it counts to it and turns green when it's reached.</div>`+
       `<div class="vnote w" id="clStat"></div><div class="ctl"><button class="btn primary" data-a="save">Save</button><button class="btn" data-a="cancel">Cancel</button>${c?'<button class="btn" data-a="del">Delete checklist</button>':''}</div>`;
     return; }
   $('clTitle').textContent='Checklists';

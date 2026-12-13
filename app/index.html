@@ -228,6 +228,8 @@ body.fsm.fsm-tab .measbox{left:calc(var(--tabW,300px) + 10px);width:min(calc(100
 .cl-run li.i::before{content:'';flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--dim);box-sizing:border-box} .cl-run li.i.on::before{background:var(--ok);border-color:var(--ok);content:'✓';color:var(--bg);font:700 15px/18px var(--f-body);text-align:center}
 .cl-tim{display:flex;gap:8px;margin:2px 0 6px} .cl-tim .btn{flex:1;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 10px;min-height:44px}
 .cl-tim .btn b{font-size:16px} .cl-tim .btn small{font:700 11px var(--f-label);text-transform:uppercase;color:var(--dim)} .cl-tim .btn.run,.cl-tim .btn[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--ink)} .cl-tim .btn.run small{color:var(--accent)}
+.cl-run li.h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px} .cl-tv{display:inline-block;font:700 13px var(--f-mono);letter-spacing:0;text-transform:none;color:var(--accent);padding:2px 8px;border-radius:6px;border:1px solid currentColor}
+.cl-run li.i .c .cl-tv{display:inline-block;margin-top:4px} .cl-tv.off{color:var(--dim);border-style:dashed} .cl-tv.due{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
 .cl-run li.i .c small.tm{display:block;font:600 11.5px var(--f-label);letter-spacing:.2px;color:var(--accent);margin-top:2px}
 .cl-run li.i .c{flex:1;min-width:0} .cl-run li.i .r{font:600 15px var(--f-mono);text-align:right;max-width:55%} .cl-run li.i.on{color:var(--dim)} .cl-run li.i.on .c{text-decoration:line-through} .cl-run li.i.next{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:8px}
 .cl-bar{display:flex;align-items:center;gap:8px;margin:6px 0;position:sticky;top:0;background:var(--panel);padding:6px 0;z-index:1} .cl-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cl-bar .mono{font-weight:700} .cl-done{margin:8px 0;padding:10px;border-radius:8px;background:color-mix(in srgb,var(--ok) 16%,transparent);font-weight:700;text-align:center}
@@ -1280,7 +1282,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2164105, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=56175c7ec1';
+    const s=document.createElement('script'); s.src='app.js?v=4e665eb38f';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);
