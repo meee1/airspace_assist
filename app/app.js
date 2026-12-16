@@ -102,7 +102,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1797246280162;
+const APP_BUILT=1797324523416;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -4957,8 +4957,20 @@ function clsNext(dd){   // alert row: controlled (A/C/D) or restricted airspace 
   box.innerHTML=`<small>NEXT CLASS</small><b style="color:${R_?'var(--as-r)':clsCol(n.k)}">${esc(tgt)}</b><span>${lim} in <b style="font:inherit;font-weight:700">${dd(n.d)} NM</b>${R_?(()=>{ const s_=suaStatus(n.prd.n.split(' ')[0]); return s_&&s_.s==='act'? ' · ACTIVE'+(s_.until?' →'+hhmmZ(s_.until):'')+' · clearance' : ' · restricted, check status'; })():(who?' · '+esc(who):'')+(f?' '+f:'')+atis+' · clearance'}</span>`;
   if(SAY.cls){ const nm=Math.max(1,Math.round(n.d));
     say('cls|'+(R_?n.prd.n:n.key), `${R_?'Restricted area '+sayCode(tgt):'Class '+n.k} ahead, ${nm} mile${nm>1?'s':''}${!R_&&f?', '+sayUnit(who)+', '+sayFreq(f):''}`, 10*60e3); } }
+/* next frequencies for a control zone ahead, as the tiles will show it on arrival (15 Dec 2026, Michael: heading north for the
+   Avalon zone, "Why is next ctaf not Avalon approach?"): a towered aerodrome counts only while its tower is open at your ETA, and
+   only from inside its zone (below the zone's top), as the CTAF tile does; strips inside an open tower's zone (YAVE) don't count.
+   Inside the zone: its tower if you land there (or are within 3 NM of the field), else its approach (by sector when it has several;
+   the tower when it has none). nxOpen(a,eta), nxZone(a,la,lo,alt) -> the CTR or null, nxUnit(a,la,lo,alt) -> ERSA entry [svc, unit, f]. */
+let TWRADS_=null; const TWRADSg=()=>TWRADS_||(TWRADS_=DATA.ap.filter(a=>(a.x||[]).some(x=>x[0]==='TWR')));
+const nxOpen=(a,eta)=>{ if(!(a.x||[]).some(x=>x[0]==='TWR')) return false; const ts=twrStatus(a,new Date(eta)); return ts? ts.on : true; };
+function nxZone(a,la,lo,alt){ const t=terrainFt(la,lo); return aspNear(la,lo).find(z=>z.k==='CTR'&&inAsp(z,la,lo)&&inAsp(z,a.la,a.lo)&&alt<limFt(z.hi,z.hik,t!=null?t:0,0))||null; }
+function nxUnit(a,la,lo,alt,viaRp){ const tw=(a.x||[]).filter(x=>x[0]==='TWR'), apps=(a.x||[]).filter(x=>x[0]==='APP');
+  const land=adStop(a)||adPlanned(a)||distBrg(la,lo,a.la,a.lo)[0]<3;
+  if(!land&&apps.length){ if(apps.length>1){ const fs=sectorsAt(la,lo,alt).map(x=>x.f); const m=apps.find(x=>fs.includes(x[2])); if(m) return m; } return apps[0]; }
+  if(tw.some(t=>t[4])){ const t=twrSideAt(a,la,lo,viaRp); if(t) return t; } return tw[0]||null; }
 function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
-  const key=[NTN?NTN.t:0,Math.floor(Date.now()/300e3),la.toFixed(2),lo.toFixed(2),Math.round(altFt/100),FP?FP.i+':'+FP.pts.length+':'+FP.name+':'+FP.pts[FP.pts.length-1].la+':'+(FP.rev||0):'-',TER.tiles.size,FP&&FP.dct&&GO?GO.la+','+GO.lo:'',FP&&!nxAway(la,lo,nxTgt())?'':(st.gs>5? Math.round((st.trk||0)/5)+'m' : 'h'+(heading()? Math.round(heading().deg/5) : '-')),ctafNow,adNow.i,cur&&cur.f,clsNow,st.heli,st.all].join('|');
+  const key=[NTN?NTN.t:0,Math.floor(Date.now()/300e3),la.toFixed(2),lo.toFixed(2),Math.round(altFt/100),FP?FP.i+':'+FP.pts.length+':'+FP.name+':'+FP.pts[FP.pts.length-1].la+':'+(FP.rev||0):'-',TER.tiles.size,FP&&FP.dct&&GO?GO.la+','+GO.lo:'',GO?'g'+GO.c+GO.la:'',FP&&!nxAway(la,lo,nxTgt())?'':(st.gs>5? Math.round((st.trk||0)/5)+'m' : 'h'+(heading()? Math.round(heading().deg/5) : '-')),ctafNow,adNow.i,cur&&cur.f,clsNow,st.heli,st.all].join('|');
   if(key!==NX.key){ NX.key=key; NX.ctaf=null; NX.ctaf2=null; NX.area=null; NX.cls=null;
     const path=nxPath(la,lo); NX.has=path.length>0;
     // the NEXT CLASS alert (and its spoken warning) only on a plan / direct-to or moving: stopped, the path is just your heading,
@@ -4973,8 +4985,16 @@ function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
       let viaRp=null;
       for(const [pa,po,D] of path){
         for(const q of RPS) if(!viaRp&&Math.abs(q.la-pa)<0.05&&distBrg(pa,po,q.la,q.lo)[0]<2) viaRp=q.c;
-        if(!NX.ctaf||(!NX.ctaf.a&&!NX.ctaf2)){ let best=null; for(const a of ads){ if(Math.abs(a.la-pa)>0.17) continue; const d=distBrg(pa,po,a.la,a.lo)[0]; if(d<=10&&(!best||d<best.d)) best={a,d}; }
-          if(best&&(best.a!==adNow||NX.ctaf)){ let f=ctafInfo(best.a).f; const tw=(best.a.x||[]).filter(x=>x[0]==='TWR'); if(tw.some(t=>t[4])&&tw.some(t=>t[2]===f)){ const t=twrSideAt(best.a,pa,po,viaRp); if(t) f=t[2]; } if(NX.ctaf){ if(f&&f!==NX.ctaf.f) NX.ctaf2={f,a:best.a,d:D}; } else if(f&&f!==ctafNow) NX.ctaf={f,a:best.a,d:D}; }
+        if(!NX.ctaf||(!NX.ctaf.a&&!NX.ctaf2)){ let best=null; const eta=Date.now()+(st.gs>20? D/st.gs*3600e3 : 0), zoneHere=new Map();
+          const zone=a=>{ if(!zoneHere.has(a)) zoneHere.set(a,nxZone(a,pa,po,altFt)); return zoneHere.get(a); };
+          for(const a of ads){ if(Math.abs(a.la-pa)>0.17) continue; const d=distBrg(pa,po,a.la,a.lo)[0]; if(d>10) continue;
+            if(nxOpen(a,eta)){ if(!zone(a)) continue; if(!best||!best.z||d<best.d) best={a,d,z:1}; continue; }   // an open tower counts only from inside its zone (the tile ignores it outside), and there it wins, as on the tile
+            else if(TWRADSg().some(t=>t!==a&&Math.abs(t.la-a.la)<0.25&&nxOpen(t,eta)&&aspNear(a.la,a.lo).some(z=>z.k==='CTR'&&inAsp(z,a.la,a.lo)&&inAsp(z,t.la,t.lo)))) continue;   // a strip inside an open tower's zone
+            if(!best||(!best.z&&d<best.d)) best={a,d}; }
+          if(best&&(best.a!==adNow||NX.ctaf)){ let f=ctafInfo(best.a).f, lab='', u='';
+            if(nxOpen(best.a,eta)){ const e=nxUnit(best.a,pa,po,altFt,viaRp); if(e){ f=e[2]; lab=e[0]==='APP'?'APP':'TWR'; u=e[1]||''; } }
+            else { const tw=(best.a.x||[]).filter(x=>x[0]==='TWR'); if(tw.some(t=>t[4])&&tw.some(t=>t[2]===f)){ const t=twrSideAt(best.a,pa,po,viaRp); if(t) f=t[2]; } }
+            if(NX.ctaf){ if(f&&f!==NX.ctaf.f) NX.ctaf2={f,a:best.a,d:D,lab}; } else if(f&&f!==ctafNow) NX.ctaf={f,a:best.a,d:D,lab,u}; }
           // after a stretch with no aerodrome (NX.ctaf far), the next aerodrome's CTAF is shown as well: "then 128.0 YTYA"
           // no aerodrome within 10 NM there: the tile will read the broadcast area, else the area frequency at your level (as
           // ctafTile's far case), so that's the next value (8 Dec 2026, Michael: leaving Modewarre southbound said "no change ahead")
@@ -4984,7 +5004,9 @@ function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
               f=b&&b.f; lab= b&&!(b.k==='G'||b.k==='E')? 'ATC' : 'AREA'; u=b&&b.unit? unitShort(b.unit) : 'area'; }
             if(f&&f!==ctafNow) NX.ctaf={f,a:null,lab,u,d:D}; } }
         if(!NX.area||!NX.cls){ const t=terrainFt(pa,po), AS=airStack(pa,po,t!=null?t:0), b=AS.bands.find(b=>altFt>=b.L-50&&altFt<b.H)||AS.bands[AS.bands.length-1];
-          if(!NX.area && b&&b.f&&b.f!==(cur&&cur.f)){ const sp=splitTwr(b.f,pa,po,pa,po,viaRp); NX.area={f:sp?sp[2]:b.f,k:b.k==='CTR'?b.ctrCls:b.k,unit:sp?(sp[1]||b.unit)+' '+sp[4]:b.unit,d:D}; }
+          if(!NX.area && b&&b.f){ let f=b.f, unit=b.unit; const sp=splitTwr(b.f,pa,po,pa,po,viaRp); if(sp){ f=sp[2]; unit=(sp[1]||b.unit)+' '+sp[4]; }
+            if(b.k==='CTR'){ const za=TWRADSg().find(x=>b.n.toUpperCase().startsWith(callName(x.n,x.i).toUpperCase())); if(za&&nxOpen(za,Date.now()+(st.gs>20? D/st.gs*3600e3 : 0))){ const e=nxUnit(za,pa,po,altFt,viaRp); if(e){ f=e[2]; unit=e[1]||unit; } } }
+            if(f!==(cur&&cur.f)) NX.area={f,k:b.k==='CTR'?b.ctrCls:b.k,unit,d:D}; }
           const bx=AS.bands.find(q=>altFt>=q.L-50&&altFt<q.H);   // no fallback band here: a gap in the data is not a class change
           const eta=Date.now()+(st.gs>20? D/st.gs*3600e3 : 0);   // an R area counts if it's on when you'd get there
           if(!NX.cls && clsOk && D<=10 && bx){ const ck=clsKey(bx,AS.prd.find(q=>altFt>=q.L-50&&altFt<q.H&&q.k==='R'&&suaOn(q.n.split(' ')[0],eta))); if(ck.key!==clsNow && (ck.prd||/^(A|C|D)$/.test(ck.k))) NX.cls={...ck,b:bx,d:D}; } }
@@ -4993,7 +5015,7 @@ function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
   clsNext(dd);
   // distance before the name, so a narrow tile cuts the name, not the distance
   // a path but nothing changes on it (out to 80 NM): say so, so a blank line isn't taken for "not working" (7 Dec 2026)
-  $('sCtafNx').innerHTML= NX.ctaf? (NX.ctaf.a? `next <b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.a.i)}` : `next ${NX.ctaf.lab==='CTAF'?'':NX.ctaf.lab+' '}<b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.u)}`+(NX.ctaf2? ` · then <b>${NX.ctaf2.f}</b> ${esc(NX.ctaf2.a.i)} in ${dd(NX.ctaf2.d)}` : '')) : NX.has? 'no change ahead' : '';
+  $('sCtafNx').innerHTML= NX.ctaf? (NX.ctaf.a? `next ${NX.ctaf.lab?NX.ctaf.lab+' ':''}<b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.u? unitShort(NX.ctaf.u) : NX.ctaf.a.i)}` : `next ${NX.ctaf.lab==='CTAF'?'':NX.ctaf.lab+' '}<b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.u)}`+(NX.ctaf2? ` · then ${NX.ctaf2.lab?NX.ctaf2.lab+' ':''}<b>${NX.ctaf2.f}</b> ${esc(NX.ctaf2.a.i)} in ${dd(NX.ctaf2.d)}` : '')) : NX.has? 'no change ahead' : '';
   $('sAreaNx').innerHTML= NX.area? `next ${NX.area.k&&NX.area.k!=='G'&&NX.area.k!=='E'?'ATC ':''}<b>${NX.area.f}</b> in ${dd(NX.area.d)} NM · ${esc(unitShort(NX.area.unit))}` : NX.has? 'no change ahead' : '';
 }
 function heading(){ // returns {deg(true), src}
