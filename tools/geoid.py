@@ -29,4 +29,6 @@ def main(src, out):
     print(rows, 'x', cols, 'nodes,', len(b), 'bytes; min/max m', min(vals) / 100, max(vals) / 100)
 
 if __name__ == '__main__':
+    # optional third argument: another area as N,S,W,E, e.g. New Zealand:  geoid.py <egm96 js> egm96_nz.json -33,-49,164,180
+    if len(sys.argv) > 3: LA_N, LA_S, LO_W, LO_E = (float(v) for v in sys.argv[3].split(','))
     main(*sys.argv[1:3])

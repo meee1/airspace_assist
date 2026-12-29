@@ -393,7 +393,7 @@ button.chgo{flex:none;padding:0;border:0;background:none;position:relative;curso
 .taft tr.tmp td{vertical-align:top}
 
 .st.nxcls.clr{cursor:pointer;border-color:var(--as-c);background:color-mix(in srgb,var(--as-c) 10%,var(--panel))} .st.nxcls.clr b{color:var(--as-c);font-family:var(--f-mono)} #hud .st.nxcls.clr span{-webkit-line-clamp:unset;display:block}
-#sNxCls{cursor:pointer}
+#sNxCls,#sMbz{cursor:pointer} .st.nxcls.mbz .stt{font:inherit;font-weight:800;color:inherit} .st.nxcls.mbz{flex-wrap:wrap;border-color:var(--freq)} .st.nxcls.mbz>b{color:var(--freq);font-family:var(--f-mono)} .st.nxcls.mbz span,#sOut span{white-space:normal;flex-basis:100%;overflow:visible} #hud .st.nxcls.mbz span,#hud #sOut span{display:block;-webkit-line-clamp:unset} #sOut{flex-wrap:wrap} #sOut .btn{display:inline-block;min-height:0;padding:5px 10px;margin-top:4px;text-decoration:none}
 .atis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;margin:4px 0 10px} .atis-grid .btn{padding:8px 0;justify-content:center;font:700 15px var(--f-mono)} .atis-grid .btn.on{background:var(--freq);color:#fff;border-color:var(--freq)}
 .clrdlg input{font:600 16px var(--f-mono)} .clrdlg .pc-in input{width:150px}
 .rbpad{position:relative;margin:4px 0 8px} .rbpad canvas{display:block;width:100%;height:min(42vh,320px);touch-action:none;background:var(--bg);border:1px solid var(--rule);border-radius:8px;cursor:crosshair}
@@ -674,7 +674,7 @@ body.fsm.fsm-tab .wrap>.status{grid-template-columns:repeat(6,minmax(0,1fr))!imp
 body.fsm.fsm-tab .wrap>.status>.st{grid-column:span 3!important}
 body.fsm.fsm-tab .wrap>.status>.gps{grid-column:span 1!important;padding:4px 0} body.fsm.fsm-tab .wrap>.status>#sHdgBox,body.fsm.fsm-tab .wrap>.status>#sClsBox{grid-column:span 2!important} body.fsm.fsm-tab .wrap>.status>#sLimBox{grid-column:span 4!important}
 body.fsm.fsm-tab .wrap>.status>.st.fq,body.fsm.fsm-tab .wrap>.status>.st.ctl,body.fsm.fsm-tab .wrap>.status>.st.nxcls,body.fsm.fsm-tab .wrap>.status>.st.traffic,body.fsm.fsm-tab .wrap>.status>.fsbar-x,body.fsm.fsm-tab .wrap>.status>.st.tapea{grid-column:1/-1!important}
-body.fsm.fsm-tab .wrap>.status>.st.traffic,body.fsm.fsm-tab .wrap>.status>#sInbound,body.fsm.fsm-tab .wrap>.status>#sClrReq,body.fsm.fsm-tab .wrap>.status>#sClr,body.fsm.fsm-tab .wrap>.status>#sInSua,body.fsm.fsm-tab .wrap>.status>#sNxCls,body.fsm.fsm-tab .wrap>.status>#sLastRow,body.fsm.fsm-tab .wrap>.status>#sSar,body.fsm.fsm-tab .wrap>.status>#sChk,body.fsm.fsm-tab .wrap>.status>#sStt{order:-1}   /* alerts at the top of the column, never scrolled out of sight */
+body.fsm.fsm-tab .wrap>.status>.st.traffic,body.fsm.fsm-tab .wrap>.status>#sOut,body.fsm.fsm-tab .wrap>.status>#sMbz,body.fsm.fsm-tab .wrap>.status>#sInbound,body.fsm.fsm-tab .wrap>.status>#sClrReq,body.fsm.fsm-tab .wrap>.status>#sClr,body.fsm.fsm-tab .wrap>.status>#sInSua,body.fsm.fsm-tab .wrap>.status>#sNxCls,body.fsm.fsm-tab .wrap>.status>#sLastRow,body.fsm.fsm-tab .wrap>.status>#sSar,body.fsm.fsm-tab .wrap>.status>#sChk,body.fsm.fsm-tab .wrap>.status>#sStt{order:-1}   /* alerts at the top of the column, never scrolled out of sight */
 body.fsm.fsm-tab .wrap>.status>.st.nxcls{flex-wrap:wrap} body.fsm.fsm-tab .wrap>.status>.st.nxcls span{white-space:normal;flex-basis:100%}
 body.fsm.fsm-tab #mapSec{left:var(--tabW,300px)}
 body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
@@ -729,6 +729,8 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
     <button class="st fsbar-x" id="fsBarX">▲ Back to the map</button>
     <div class="st nxcls amber inbound" id="sClrReq" hidden title="Clearance call reminder: controlled airspace within 5 NM ahead at your level. Tap to dismiss (the call is also first in Radio calls)"></div>
     <div class="st nxcls amber inbound" id="sInbound" hidden title="Inbound call reminder: 10 NM from your Go to / flight plan aerodrome. Tap to dismiss; tap the CTAF or → CTAF tile to bring it back"></div>
+    <div class="st nxcls warn" id="sOut" hidden role="alert"></div>
+    <div class="st nxcls mbz" id="sMbz" hidden title="Mandatory broadcast zone: tap when you've made a call, to time the next one"></div>
     <div class="st nxcls clr" id="sClr" hidden title="Your clearance notes: tap to edit"></div>
     <div class="st nxcls warn" id="sNxCls" hidden title="Controlled (class A, C, D) or restricted airspace ahead within 10 NM at your current altitude, along the flight plan or your track"></div>
   </div>
@@ -809,7 +811,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         </div>
       </details>
     <div class="fuelleg" id="fuelLeg" hidden><b class="fj">J</b> Jet A1 <b class="fa">A</b> AVGAS <b class="fm">M</b> MOGAS · <span id="fuelLegSrc"></span> <button type="button" class="btn" id="fuelJetOnly" aria-pressed="false">Jet A1 only</button></div>
-      <div class="legend" id="mapLeg" title="Tap an item to show or hide it on the map"><span id="wxLeg" hidden title="Weather from your NAIPS briefing: METAR now, TAF at your ETA for plan aerodromes"><i class="wxr" style="border-color:#2e9d4a"></i>VFR <i class="wxr" style="border-color:#2f6fd0"></i>MVFR <i class="wxr" style="border-color:#c8202f"></i>IFR <i class="wxr" style="border-color:#9b2fb8"></i>LIFR <span id="wxLegT"></span></span><span id="logLeg" hidden title="Log track colour by altitude"><i class="rbramp" style="background:linear-gradient(90deg,hsl(230,85%,45%),hsl(172,85%,45%),hsl(115,85%,42%),hsl(57,85%,42%),hsl(0,85%,42%))"></i>Log SFC→6000 ft</span><span data-leg="C"><i class="sw c-C"></i>C</span><span data-leg="D"><i class="sw c-D dash"></i>D / CTR</span><span data-leg="E"><i class="sw c-E"></i>E</span><span data-leg="R"><i class="sw c-R"></i>R</span><span data-leg="Q"><i class="sw c-Q dash"></i>Danger</span><span data-leg="FIA"><i class="sw c-FIA dot"></i>Area freq boundary</span><span data-leg="VFR"><i class="dotc" style="background:var(--wp);border-radius:1px;transform:rotate(45deg);width:8px;height:8px"></i>VFR waypoint · tap for options</span><span data-leg="VOR" title="Navaids: NDB, VOR, DME, VOR/DME and TACAN beacons (hidden unless turned on here)"><svg width="30" height="12" viewBox="-7 -6 30 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="-6" y="-5.2" width="12" height="10.4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="16" cy="0" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="1.5 2"/><circle cx="16" cy="0" r="1.5" fill="currentColor"/></svg>Navaids</span><span id="terLeg" data-leg="TER" hidden><i class="sw" style="border-color:var(--warn);border-top-width:6px"></i>Terrain at/above you <i class="sw" style="border-color:var(--accent);border-top-width:6px"></i>within 500 ft<span id="terRbLeg" hidden style="white-space:nowrap"> · <i class="rbramp"></i>SFC→7000 ft</span></span></div>
+      <div class="legend" id="mapLeg" title="Tap an item to show or hide it on the map"><span id="wxLeg" hidden title="Weather from your NAIPS briefing: METAR now, TAF at your ETA for plan aerodromes"><i class="wxr" style="border-color:#2e9d4a"></i>VFR <i class="wxr" style="border-color:#2f6fd0"></i>MVFR <i class="wxr" style="border-color:#c8202f"></i>IFR <i class="wxr" style="border-color:#9b2fb8"></i>LIFR <span id="wxLegT"></span></span><span id="logLeg" hidden title="Log track colour by altitude"><i class="rbramp" style="background:linear-gradient(90deg,hsl(230,85%,45%),hsl(172,85%,45%),hsl(115,85%,42%),hsl(57,85%,42%),hsl(0,85%,42%))"></i>Log SFC→6000 ft</span><span data-leg="C"><i class="sw c-C"></i>C</span><span data-leg="D"><i class="sw c-D dash"></i>D / CTR</span><span data-leg="E"><i class="sw c-E"></i>E</span><span data-leg="R"><i class="sw c-R"></i>R</span><span data-leg="Q"><i class="sw c-Q dash"></i>Danger</span><span data-leg="FIA"><i class="sw c-FIA dot"></i>Area freq boundary</span><!--NZLEG--><span data-leg="VFR"><i class="dotc" style="background:var(--wp);border-radius:1px;transform:rotate(45deg);width:8px;height:8px"></i>VFR waypoint · tap for options</span><span data-leg="VOR" title="Navaids: NDB, VOR, DME, VOR/DME and TACAN beacons (hidden unless turned on here)"><svg width="30" height="12" viewBox="-7 -6 30 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="-6" y="-5.2" width="12" height="10.4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="16" cy="0" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="1.5 2"/><circle cx="16" cy="0" r="1.5" fill="currentColor"/></svg>Navaids</span><span id="terLeg" data-leg="TER" hidden><i class="sw" style="border-color:var(--warn);border-top-width:6px"></i>Terrain at/above you <i class="sw" style="border-color:var(--accent);border-top-width:6px"></i>within 500 ft<span id="terRbLeg" hidden style="white-space:nowrap"> · <i class="rbramp"></i>SFC→7000 ft</span></span></div>
     </div>
   </section>
 
@@ -1033,6 +1035,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
           <label><input type="checkbox" data-say="fq"><span><b>New CTAF or area frequency</b><br><small>When the CTAF or AREA tile changes and stays changed for 3 seconds: "Riddell traffic, one two six decimal seven".</small></span></label>
           <label><input type="checkbox" data-say="sar"><span><b>SARTIME</b><br><small>15 minutes to go while flying, "landed, cancel your SARTIME", and every 5 minutes once it has passed.</small></span></label>
           <label><input type="checkbox" data-say="chk"><span><b>Checklist for the phase of flight</b><br><small>Says the checklist's name when it's offered (before take-off, pre-landing, after landing).</small></span></label>
+          <label id="mbzMinBox" hidden><span><b>MBZ position report reminder</b><br><small>While you're in an MBZ, a reminder this long after the last call you marked. The interval you need is on the chart.</small></span> <select id="mbzMin"><option value="0">off</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
           <div class="vnote" id="saySt"></div><div style="display:flex;gap:6px"><button type="button" class="btn" id="sayTest">Test the voice</button></div></div>
       </section>
       <section class="osec" id="os-radio" data-nav="Radio" data-ico="radio">
@@ -1245,6 +1248,9 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
 </div>
 
 <script>
+// New Zealand build (29 Dec 2026, Michael: "I need to add support but as a side app"): the same template with NZ data and rules,
+// built by `assemble.py --nz` into nz/. Everything that differs asks NZ; NZ wording of plain text is in tools/nz_text.py
+const NZ = /*__NZ__*/false;
 const DATA = /*__DATA__*/null;
 const $ = id => document.getElementById(id);
 // Skip DOM writes that change nothing. render() rewrites ~60 texts, hidden flags and HTML blocks every update; even an identical
@@ -1265,7 +1271,7 @@ const ls = {get(k,d){try{const v=localStorage.getItem('rc_'+k);return v===null?d
             set(k,v){try{localStorage.setItem('rc_'+k,JSON.stringify(v))}catch(e){}}};
 
 const st = {pos:null, acc:null, alt:null, gs:null, trk:null, compass:null, compassMag:true,
-  ahead:ls.get('ahead',false), heli:ls.get('heli',false), all:ls.get('all',true), theme:ls.get('theme','auto'),
+  ahead:ls.get('ahead',false), heli:ls.get('heli',false), all:NZ||ls.get('all',true), theme:ls.get('theme','auto'),
   pin:null, wake:null};
 
 /* ---------- geometry ---------- */
@@ -1347,7 +1353,7 @@ function aspNear(la,lo){ const i=Math.floor(la*4), j=Math.floor(lo*4), k=i*10000
   return c; }
 function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
-function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=11000? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
+function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=(NZ?15000:11000)? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
 const APP_BUILT=/*__BUILT__*/0;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
@@ -1360,10 +1366,54 @@ function geoidN(la,lo){ const G=GEO; if(!G) return null; const y=(G.la0-la)/G.st
   return ((v(0,0)*(1-fx)+v(0,1)*fx)*(1-fy)+(v(1,0)*(1-fx)+v(1,1)*fx)*fy)/100; }
 const GPS_ELLIPSOID=!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   // ms, set by assemble.py
 const META=DATA.meta||{}, ASRC=META.airspace==='DAH'?'DAH':'XC';
-const SRC={E:'ERSA',X:'XC Aus',V:'VATPAC',O:'OurAirports'};
-function chip(src){ if(!src) return ''; const off=['ERSA','DAH','AIP','VTC','VNC','VTC/VNC'].includes(src); return `<span class="src ${off?'off':'unv'}">${src}</span>`; }
+const SRC={Z:'CAA NZ',E:'ERSA',X:'XC Aus',V:'VATPAC',O:'OurAirports'};
+function chip(src){ if(!src) return ''; const off=['ERSA','DAH','AIP','CAA NZ','VTC','VNC','VTC/VNC'].includes(src); return `<span class="src ${off?'off':'unv'}">${src}</span>`; }
 function baAt(la,lo){ return aspNear(la,lo).find(x=>x.k==='BA'&&inAsp(x,la,lo)); }
+/* ---------- New Zealand (NZ build only) ----------
+   There is no national default CTAF. The frequency for where you are is, in order: the tower of the control zone you're in; ATC
+   in a CTA (the files give no frequency: on the chart); the MBZ or CFZ at your position and level (CAA NZ data); an unattended
+   aerodrome within 10 NM and below 3,000 ft above it (OurAirports, unofficial, else 119.1); else none: FISCOM, on the chart.
+   nzAt(la,lo,alt) -> {lab TWR|ATC|MBZ|CFZ|CTAF|FIS, f, who (short), cn (spoken name / note), src, z, ad, b, key} */
+const nzZones=(la,lo,alt)=>{ const t=terrainFt(la,lo)||0; return aspNear(la,lo).filter(z=>z.k==='BA'&&inAsp(z,la,lo)&&(alt==null||(alt>=limFt(z.lo,z.lok,t,0)-50&&alt<limFt(z.hi,z.hik,t,0)))).sort((a,b)=>(a.x.z==='MBZ'?0:1)-(b.x.z==='MBZ'?0:1)); };
+const nzZN=z=>titleCase(z.n)+' '+z.x.z;
+const nzLim=z=>`${limTxt(z.lo||0)}–${z.x.uh?'top on the chart':limTxt(z.hi)}`;
+// tower off watch: the hours aren't in this data, so a tower counts as open until you say otherwise (12 h, on the aerodrome card)
+const NZOFF=ls.get('twrOff',{}), nzTwOff=a=>!!(NZOFF[a.i]&&Date.now()-NZOFF[a.i]<12*3600e3);
+const nzOffBtn=a=>`<button type="button" class="btn" data-twoff="${a.i}" style="padding:4px 8px;font-size:11px;min-height:32px">${nzTwOff(a)?'Tower is back on watch':'Tower is off watch'}</button>`;
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-twoff]'); if(!b) return; const i=b.dataset.twoff; if(NZOFF[i]&&Date.now()-NZOFF[i]<12*3600e3) delete NZOFF[i]; else NZOFF[i]=Date.now(); ls.set('twrOff',NZOFF); NX.key=''; render(); });
+function nzAt(la,lo,alt,AS){ const t=terrainFt(la,lo)||0; alt=alt==null?t:alt; AS=AS||airStack(la,lo,t);
+  const b=AS.bands.find(q=>alt>=q.L-50&&alt<q.H), k=b&&(b.k==='CTR'?b.ctrCls:b.k);
+  if(b&&b.k==='CTR'){ const ad=ctrApp(b).ad; return {lab:'TWR',f:b.f||null,who:ad?ad.i:'',cn:(ad?callName(ad.n,ad.i):titleCase(b.n))+' Tower',src:'OurAirports',ad,b,key:'T'+(b.f||'')+(ad?ad.i:b.n)}; }
+  if(b&&/^[ACD]$/.test(k)) return {lab:'ATC',f:null,who:'class '+k,cn:titleCase(b.n)+' · frequency on the chart',src:null,b,key:'A'+b.n};
+  const z=nzZones(la,lo,alt)[0]; if(z) return {lab:z.x.z,f:z.f,who:titleCase(z.n)+(z.x.tm?' · TM':''),cn:titleCase(z.n)+' traffic',src:'CAA NZ',z,b,key:'Z'+z.f+z.n};
+  let ad=null,d=0; for(const a of DATA.ap){ if(Math.abs(a.la-la)>0.17||Math.abs(a.lo-lo)>0.25||a.t==='H'||alt>(a.e||0)+3000) continue;
+    const q=distBrg(la,lo,a.la,a.lo)[0]; if(q>10||(ad&&q>=d)) continue; if((a.x||[]).some(x=>x[0]==='TWR')&&!nzTwOff(a)) continue; ad=a; d=q; }
+  if(ad){ const CI=ctafInfo(ad); if(CI.f) return {lab:CI.lab||'CTAF',f:CI.f,who:ad.i,cn:callName(ad.n,ad.i)+' traffic',src:CI.src,ad,b,key:'C'+CI.f+ad.i}; }
+  return {lab:'FIS',f:null,who:'on the chart',cn:'No MBZ, CFZ or aerodrome here: FISCOM frequency on the chart',src:null,b,key:'F'}; }
+function nzCtafInfo(a){ const z=nzZones(a.la,a.lo,(a.e||0)+1000)[0]||nzZones(a.la,a.lo,(a.e||0)+100)[0], oa=a.c? {f:a.c,src:'OurAirports'} : null, tw=(a.x||[]).some(x=>x[0]==='TWR');
+  if(z) return {f:z.f, src:'CAA NZ', lab:z.x.z, z, note:nzZN(z)+' '+nzLim(z)+(z.x.tm?' · transponder mandatory':''), other:oa&&oa.f!==z.f?oa:null};
+  if(oa) return {f:oa.f, src:oa.src, note:'Unofficial: check the AIP NZ Vol 4 page or the chart'+(tw?' (tower off watch)':'')};
+  if(tw) return {f:null, src:'OurAirports', note:'Tower aerodrome: the off-watch frequency is in AIP NZ Vol 4'};
+  return {f:'119.1', src:'AIP', note:'Unattended aerodrome default, only where AIP NZ Vol 4 lists no other frequency: this app doesn\'t have Vol 4, so check it'}; }
+/* MBZ row (#sMbz): an MBZ within 5 NM ahead or the one you're in: frequency, transponder, the call, and the time since you last
+   called (a tap marks a call as made). The interval between calls is on the chart: it isn't in the data, so it isn't given here. */
+const MBZ={n:null,t:0,call:0,min:ls.get('mbzMin',0),said:0};
+function nzMbzUI(){ const box=$('sMbz'); if(!NZ||!st.pos){ if(!box.hidden) box.hidden=true; return; }
+  const alt=st.alt!=null?st.alt:0, now=Date.now(), q=st.nzNow, inz=q&&q.z&&q.z.x.z==='MBZ'? q.z : null, nx=NX.mbz&&NX.mbz.d<=5? NX.mbz : null;
+  if(inz){ if(MBZ.n!==inz.n+inz.f){ MBZ.n=inz.n+inz.f; MBZ.t=now; if(!(now-MBZ.call<120e3&&MBZ.cn===MBZ.n)) MBZ.call=0; } } else MBZ.n=null;
+  const z=inz||(nx&&nx.z); if(!z||st.out){ box.hidden=true; return; }
+  const cs=sayCallsign($('cSign').value)||'[callsign]', ty=$('cType').value.trim()||'[type]', nm=titleCase(z.n), p=nzPosTxt(st.pos[0],st.pos[1]);
+  const call=`${nm} traffic, ${ty} ${cs}, ${p}, ${sayLevel(st.alt).replace(/<[^>]+>/g,'')}, ${inz?'':'entering the MBZ, '}[intentions], ${nm}.`;
+  const since=t=>{ const m=Math.floor((now-t)/60e3); return m<1?'under a minute':m+' min'; };
+  const due=inz&&MBZ.min>0&&now-(MBZ.call||MBZ.t)>=MBZ.min*60e3;
+  box.className='st nxcls mbz'+(due||!inz||!MBZ.call?' amber':''); box.hidden=false; box.dataset.z=z.n+z.f;
+  box.innerHTML=`<small>${inz?'IN MBZ':'MBZ AHEAD'}</small><b>${esc(z.f)}</b><small class="x">called ✓</small><span>${esc(nm)} ${inz?'':(nx.d<10?nx.d.toFixed(1):Math.round(nx.d))+' NM · '}${esc(nzLim(z))}${z.x.tm?' · <b class="stt">transponder mandatory</b>':''} · ${inz? (MBZ.call? 'last call '+since(MBZ.call)+' ago' : 'no call marked · in '+since(MBZ.t)) : 'call before you enter'}${due?' · <b class="stt">call again</b>':''}<br>${esc(call)}</span>`;
+  if(SAY.cls){ if(!inz) say('mbz|'+z.n, `M B Z ahead, ${Math.max(1,Math.round(nx.d))} mile${Math.round(nx.d)>1?'s':''}, ${nm}, ${sayFreq(z.f)}${z.x.tm?', transponder mandatory':''}`, 10*60e3);
+    else if(due) say('mbzr|'+z.n, `Position report, ${nm}, ${sayFreq(z.f)}`, 60e3); } }
+// "5 miles north-east of Taupo": from the nearest aerodrome within 25 NM, else the nearest town
+function nzPosTxt(la,lo){ return sosPlace(la,lo)||'[position]'; }
 function ctafInfo(a){
+  if(NZ) return nzCtafInfo(a);
   const other = a.c && a.cS!=='E' ? {f:a.c, src:SRC[a.cS]||a.cS} : null;
   if(a.cS==='E') return {f:a.c, src:'ERSA', note:a.ct?'When tower not active':'Common traffic advisory', afru:a.afru};
   if(a.s==='E' && a.x && a.x.some(x=>x[0]==='TWR')) return {f:null, src:'ERSA', note:'No CTAF published: tower aerodrome'};
@@ -1391,8 +1441,11 @@ const REV=DATA.ap.filter(a=>a.x&&a.x.some(x=>x[0]==='TWR')).map(a=>{
   return m? {a, w:callName(a.n).split(' ')[0].toUpperCase()+' ', ev:m[0]} : null; }).filter(Boolean);
 // owner's choice (1 Nov 2026): Avalon's zone is treated as Class G outside tower hours too (its ERSA reversion has conditions)
 for(const c of ['YMAV']){ const a=DATA.ap.find(x=>x.i===c); if(a&&!REV.some(r=>r.a===a)) REV.push({a, w:callName(a.n).split(' ')[0].toUpperCase()+' ', ev:'Outside tower hours the Avalon CTR is not active: Class G below the Avalon CTA E1 (700 ft AGL), Class E above (app setting; check ERSA and the ATIS)'}); }
-function revAd(x){ if(x.k!=='CTR'&&x.k!=='D') return null; const r=REV.find(r=>x.n.startsWith(r.w)); if(!r) return null;
+function revAd(x){ if(x.k!=='CTR'&&x.k!=='D') return null;
+  if(NZ){ const ad=x.k==='CTR'&&Object.keys(NZOFF).length? ctrApp(x).ad : null; return ad&&nzTwOff(ad)? {a:ad,ev:'Tower off watch (set by you): see AIP NZ for what the zone becomes'} : null; }
+  const r=REV.find(r=>x.n.startsWith(r.w)); if(!r) return null;
   const ts=twrStatus(r.a); return ts&&!ts.on? r : null; }
+const nzCovers=(la,lo)=>la<-33.5&&la>-48.2&&lo>165.5&&lo<180;
 function airStack(la,lo,gnd){
   const hit=aspAt(la,lo), rev=[];
   const ctl=hit.filter(x=>'A C D E CTR'.split(' ').includes(x.k)).filter(x=>{ const r=revAd(x); if(r){ rev.push({x,...r}); return false; } return true; });
@@ -1409,14 +1462,16 @@ function airStack(la,lo,gnd){
       let u=x.x.u[0];
       if(x.x.u.length>1){ const vs=sectorsAt(la,lo,mid).map(s=>s.f); u=x.x.u.find(e=>vs.includes(e[1]))||u;
         b.alt=x.x.u.filter(e=>e!==u).map(e=>e[0]+' '+e[1]); }
-      b.f=u[1]; b.unit=u[0]; b.us='ERSA'; }
+      b.f=u[1]; b.unit=u[0]; b.us=NZ?'OurAirports':'ERSA'; }
     if(!b.f){ const u=unitFor(x.k==='CTR'?'CTR':x.k,x.n,mid,la,lo); b.f=u.f; b.unit=u.unit; b.us=u.f?'VATPAC':null; }
     bands.push(b);
   }
   if(bcta>0){
     const fias=hit.filter(x=>x.k==='FIA');
     for(const f of fias){ const fl=L(f), fh=Math.min(H(f),bcta); if(fh>fl) bands.push({k:'G',n:ucfirst(f.n),L:fl,H:fh,f:f.f,unit:ucfirst(f.n),us:ASRC}); }
-    if(!fias.length) bands.push({k:'G',n:'Class G',L:0,H:bcta,f:null,unit:null});
+    /* no FIA and no controlled airspace here: Australia's data doesn't reach this point (New Zealand, Norfolk Island), so not class G
+       but "no data" (29 Dec 2026: at Wellington the app said class G) */
+    if(!fias.length) bands.push({k:'G',n:'Class G',L:0,H:bcta,f:null,unit:null,out:NZ? !nzCovers(la,lo) : !ctl.length});
   }
   const ba=hit.filter(x=>x.k==='BA').map(x=>({...x,L:L(x),H:H(x)}));
   // R/D areas with 'NOTAM' limits (activated by NOTAM, extent set by NOTAM): keep them, from SFC and to UNL as a worst case, flagged
@@ -2216,7 +2271,8 @@ function ntSrcTxt(){ const a=[]; if(NTN) a.push(`NAIPS ${esc(NTN.title.replace(/
 const TR={t:0, ac:[], err:null, busy:false, said:new Map(), sel:null};   // sel: hex of the target tapped on the map
 const TRS={k:+ls.get('trSize',1)||1};   // traffic symbol size (Options → ADS-B traffic)
 const trVoiceOn=()=>ls.get('trVoice',true);
-function trOwnId(){ const v=(typeof decodeSpoken==='function'? decodeSpoken($('cSign').value||'') : $('cSign').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''); return v.replace(/^VH/,''); }
+const REGPFX=NZ?/^ZK/:/^VH/;
+function trOwnId(){ const v=(typeof decodeSpoken==='function'? decodeSpoken($('cSign').value||'') : $('cSign').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''); return v.replace(REGPFX,''); }
 // ADS-B fetch radius (Options → ADS-B traffic; rc_trNm, default 25 NM; the proxy allows up to 100, older proxies 40)
 const TR_NM=[10,15,25,40,60,100], trNm=()=>{ const v=+ls.get('trNm',25); return TR_NM.includes(v)? v : 25; };
 $('optTrSize').value=String(TRS.k); $('optTrSize').addEventListener('change',()=>{ TRS.k=+$('optTrSize').value; ls.set('trSize',TRS.k); render(); });
@@ -2261,7 +2317,7 @@ const txLogRead=(from,to)=>logStoreRead('tx',TXLOG,from,to);
 // or on the ground within 0.1 NM while you're slow. A hex that matches (3) on two polls in a row is learnt as yours.
 const TROWN={hex:ls.get('trOwnHex',null), cand:null, n:0, pollT:0};
 function trIsMe(a,d,dA,own){
-  if(own&&own.length>=2&&((a.reg||'').replace(/[^A-Z0-9]/g,'').replace(/^VH/,'')===own||(a.flt||'').replace(/[^A-Z0-9]/g,'').replace(/^VH/,'')===own)) return true;
+  if(own&&own.length>=2&&((a.reg||'').replace(/[^A-Z0-9]/g,'').replace(REGPFX,'')===own||(a.flt||'').replace(/[^A-Z0-9]/g,'').replace(REGPFX,'')===own)) return true;
   if(a.hex&&TROWN.hex&&TROWN.hex.h===a.hex&&(!own||!TROWN.hex.cs||TROWN.hex.cs===own)) return true;
   if(d<0.15&&(dA==null||Math.abs(dA)<300)) return true;
   if(a.gnd&&d<0.1&&!(st.gs>30)) return true;
@@ -2430,9 +2486,10 @@ const RING8=[[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[.707,-.707],[-.707,.707],[-.
 // airspace. Below 3,000 ft AMSL the table applies "whenever practicable" (ENR 1.7 3.1.4, CASR 91.275), so a non-table
 // altitude is offered there when no table level fits. Control zones of the aerodromes at either end of the leg are left out
 // (you'll be in contact with the tower), and so is the minimum height within 2 NM of the plan's first and last aerodrome.
+const VFR_ODD=NZ?[1500,3500,5500,7500,9500,11500]:[1500,3500,5500,7500,9500], VFR_EVEN=NZ?[2500,4500,6500,8500,10500,12500]:[2500,4500,6500,8500];
 function legPlan(pr,k){
   const P_=FP.pts, a=P_[k-1], b=P_[k], ss=pr.S.filter(q=>q.leg===k); if(!ss.length) return null;
-  const mid=[(a.la+b.la)/2,(a.lo+b.lo)/2], trk=norm(distBrg(a.la,a.lo,b.la,b.lo)[1]-variation(mid[0],mid[1])), east=trk<180;
+  const mid=[(a.la+b.la)/2,(a.lo+b.lo)/2], trk=norm(distBrg(a.la,a.lo,b.la,b.lo)[1]-variation(mid[0],mid[1])), east=NZ? (trk>=270||trk<90) : trk<180;   /* NZ rule 91.313: northbound (270-089°M) odd + 500, southbound (090-269°M) even + 500 */
   const ends=[fpAd(a),fpAd(b)].filter(Boolean), endW=ends.map(x=>callName(x.n).split(' ')[0].toUpperCase()+' ');
   // the zone of the aerodrome at either end (you'll be talking to its tower): matched by name, or by the zone containing the aerodrome
   const endZN=new Set(ASP.filter(x=>(x.k==='D'||x.k==='C'||x.k==='CTR') && ends.some(e=>inAsp(x,e.la,e.lo))).map(x=>x.n));
@@ -2449,7 +2506,7 @@ function legPlan(pr,k){
       if(z.k==='E'){ if(eBase==null||z.L<eBase) eBase=z.L; continue; }          // class E: VFR needs no clearance
       if(base==null||z.L<base){ base=z.L; baseQ=q; } } }
   const minA=need==null?null:Math.ceil(need/100)*100, maxA=base==null?null:base-CTA_BUF;
-  const table=east?[1500,3500,5500,7500,9500]:[2500,4500,6500,8500];
+  const table=east?VFR_ODD:VFR_EVEN;
   let alt=null, kind;
   const fits=v=>(minA==null||v>=minA)&&(maxA==null||v<=maxA);
   const lvl=table.find(fits);
@@ -2469,13 +2526,13 @@ function legSet(lp,p,k){ if(!p||p.alt==null) return lp; const alt=p.alt;
   const f=v=>Math.round(v).toLocaleString('en-AU')+' ft', warn=[];
   if(lp.minA!=null&&alt<lp.minA) warn.push(`below the minimum height ${f(lp.minA)}`);
   if(lp.maxA!=null&&alt>lp.maxA) warn.push(`above ${f(lp.maxA)}: into the ${limTxt(lp.base)} class C/D/A base (clearance needed)`);
-  const table=lp.east?[1500,3500,5500,7500,9500]:[2500,4500,6500,8500];
-  if(alt>=3000&&!table.includes(alt)) warn.push(`not a VFR table level for ${lp.east?'east':'west'}bound (${table.filter(v=>v>=3000).slice(0,3).map(v=>v.toLocaleString('en-AU')).join(' / ')}…)`);
+  const table=lp.east?VFR_ODD:VFR_EVEN;
+  if(alt>=3000&&!table.includes(alt)) warn.push(`not a VFR table level for ${NZ?(lp.east?'north':'south'):(lp.east?'east':'west')}bound (${table.filter(v=>v>=3000).slice(0,3).map(v=>v.toLocaleString('en-AU')).join(' / ')}…)`);
   return {...lp, sug:lp.alt, sugKind:lp.kind, alt, kind:'set', set:true, warn, inE:lp.eBase!=null&&alt>=lp.eBase?lp.eBase:null, belowE:lp.eBase!=null&&alt>=lp.eBase?lp.belowE:null}; }
 function legAltTxt(lp){ if(!lp) return ''; if(lp.set) return lp.alt.toLocaleString('en-AU')+(lp.warn.length?' !':''); return lp.alt!=null? lp.alt.toLocaleString('en-AU') : lp.kind==='conflict'||lp.kind==='nolevel'? '!' : lp.kind==='split'? 'split' : '—'; }
 function legAltNote(lp){
   if(!lp) return ''; const f=v=>Math.round(v).toLocaleString('en-AU')+' ft';
-  const hemi=`track ${fmt3(lp.trk)}°M, ${lp.east?'east: 1,500 / 3,500 / 5,500…':'west: 2,500 / 4,500 / 6,500…'}`;
+  const hemi=`track ${fmt3(lp.trk)}°M, ${lp.east?(NZ?'270–089':'east')+': 1,500 / 3,500 / 5,500…':(NZ?'090–269':'west')+': 2,500 / 4,500 / 6,500…'}`;
   const why=lp.needQ? `min ${f(lp.minA)} (terrain ${f(lp.needQ.tr)} + ${lp.needQ.u?'1,000 over '+esc(titleCase(lp.needQ.u)):'500'})` : 'min height unknown (no terrain)';
   const cap=(lp.base!=null&&lp.base>=18000? `no class C/D below ${limTxt(lp.base)}` : lp.base!=null? `below the ${limTxt(lp.base)} C/D/A base with ${CTA_BUF} ft buffer (max ${f(lp.maxA)})` : 'no C/D/A airspace above')+(lp.inE!=null?` · in class E above ${limTxt(lp.inE)} (no clearance needed; transponder on)${lp.belowE!=null?`, or ${f(lp.belowE)} to stay below the E (not a table level; allowed below 3,000 ft)`:''}`:'');
   let head;
@@ -2739,8 +2796,13 @@ function ctafTile(a,pk,P,when){ // one CTAF/TWR tile (ids P+'Ctaf', P+'CtafLbl',
   // for your position and altitude, not the CTAF of a field below (1 Dec 2026, Michael: "When in a class C, D, E airspace, the now
   // frequency should show the relevant frequency vs CTAF, i.e. Avalon, over Geelong at 2700 ft"). In class E within 5 NM of the
   // aerodrome and below 1,500 ft above it (its circuit area) the CTAF stays: CTAF procedures apply there
+  if(NZ&&P==='s'&&st.pos){ const q=st.nzNow; if(q&&q.lab!=='TWR'){   /* New Zealand: the zone, aerodrome or nothing (nzAt) */
+      L.textContent=q.lab; F.textContent=q.f||'—'; W.textContent=q.who; const N=$('sCtafCn');
+      let t=q.cn; if(q.ad&&pk&&pk.a===q.ad) t+=pk.d<0.5? ' · overhead' : ` · ${pk.d<10?pk.d.toFixed(1):Math.round(pk.d)} NM ${COMP[Math.round((((pk.b+180)%360+360)%360)/45)%8]}`;
+      if(q.src&&q.src!=='CAA NZ') t+=q.src==='AIP'? ' · default, check Vol 4' : ' · unofficial'; if(N) N.textContent=t;
+      return {tp:null,ts:null,open:false,CI:{f:q.f,src:q.src,far:!q.ad}}; } }
   let inCtl=null;
-  if(P==='s'&&st.pos&&st.alt!=null){ const t=terrainFt(st.pos[0],st.pos[1]), AS=airStack(st.pos[0],st.pos[1],t!=null?t:0), b=AS.bands.find(q=>st.alt>=q.L-50&&st.alt<q.H);
+  if(!NZ&&P==='s'&&st.pos&&st.alt!=null){ const t=terrainFt(st.pos[0],st.pos[1]), AS=airStack(st.pos[0],st.pos[1],t!=null?t:0), b=AS.bands.find(q=>st.alt>=q.L-50&&st.alt<q.H);
     if(b&&b.f&&/^[ACDE]$/.test(b.k)&&!(b.k==='E'&&pk&&pk.d<5&&st.alt<(a.e||0)+1500)) inCtl=b; }
   if(inCtl){ const b=inCtl, f=b.f, unit=sosUnit(f,b.unit,st.pos[0],st.pos[1]);
     L.textContent='ATC'; F.textContent=f; W.textContent=unitShort(b.unit||unit||'')+' · class '+b.k;
@@ -2748,7 +2810,7 @@ function ctafTile(a,pk,P,when){ // one CTAF/TWR tile (ids P+'Ctaf', P+'CtafLbl',
     return {tp:null,ts:null,open:false,CI:{f,src:b.us||'DAH',far:true,ctl:b.k}}; }
   // top tile with no aerodrome within 10 NM of you (and not inside the control zone of an open tower): the broadcast area's
   // frequency where there is one, else 126.7, as the map menu does; the closest aerodrome stays on the card and the ATC row
-  if(P==='s'&&pk&&pk.d>10&&st.pos&&!(open&&aspNear(st.pos[0],st.pos[1]).some(z=>z.k==='CTR'&&inAsp(z,st.pos[0],st.pos[1])&&inAsp(z,a.la,a.lo)))){
+  if(!NZ&&P==='s'&&pk&&pk.d>10&&st.pos&&!(open&&aspNear(st.pos[0],st.pos[1]).some(z=>z.k==='CTR'&&inAsp(z,st.pos[0],st.pos[1])&&inAsp(z,a.la,a.lo)))){
     // no broadcast area either: the area frequency for your position and altitude (owner, 1 Nov 2026)
     const ba=baAt(st.pos[0],st.pos[1]); let f, lab='CTAF', who, cn;
     if(ba&&ba.f){ f=ba.f; who='broadcast area'; cn=titleCase(ba.n)+' broadcast area'; }
@@ -2760,11 +2822,12 @@ function ctafTile(a,pk,P,when){ // one CTAF/TWR tile (ids P+'Ctaf', P+'CtafLbl',
   if(open&&tp.ground&&P==='s'){ L.textContent='GND'; F.textContent=tp.ground[2]; W.textContent=a.i+' · on the ground'; }
   else if(open&&P==='s'&&(ap=towerApp(a))){ L.textContent='APP'; F.textContent=ap[2]; W.textContent=a.i+' · '+unitShort(ap[1]||'')+' · not in plan'; }   // just passing a towered field: its approach unit
   else if(open){ const t=tp.tw; L.textContent=pre+(tp.split&&t[4]&&tp.side? 'TWR '+t[4][0] : 'TWR'); F.textContent=t[2]; W.textContent=a.i+(tp.via?' · via '+tp.via.rp+(tp.via.rwys.length?' (RWY '+tp.via.rwys.join('/')+')':''):tp.split&&!tp.side?' · see ATIS':''); }
-  else { L.textContent=pre+'CTAF'; F.textContent=CI.f||'—'; W.textContent=a.i; }
+  else { L.textContent=pre+(CI.lab||'CTAF'); F.textContent=CI.f||'—'; W.textContent=a.i; }
   { const cn=callName(a.n,a.i), N=$(P+'CtafCn');   // the name you say on the radio, on its own line: "Barwon Heads traffic", "Moorabbin Tower"
     let t= ap? titleCase(ap[1]||a.i+' approach').replace(/\bApp\b/,'Approach') : open&&tp.ground&&P==='s'? cn+' Ground' : open? cn+' Tower' : cn+' traffic';
     // where you are from the aerodrome, as you'd say it in a call: "Riddell traffic · 4.2 NM NW" (the bearing reversed: from the field to you)
     if(P==='s'&&pk&&pk.d!=null&&!(open&&tp.ground)){ const r=((pk.b+180)%360+360)%360; t+= pk.d<0.5? ' · overhead' : ` · ${pk.d<10?pk.d.toFixed(1):Math.round(pk.d)} NM ${COMP[Math.round(r/45)%8]}`; }
+    if(NZ){ if(open) t+=' · unofficial, hours not known'; else if(CI.src==='OurAirports') t+=' · unofficial'; }
     if(N) N.textContent=t; }   // written once (a write then += was two layouts)
   { const n=ntCountTxt(a.i); if(n) W.textContent=W.textContent+n; }
   return {tp,ts,open,CI};
@@ -2783,7 +2846,7 @@ function goLandsAt(a){ if(!GO||!a) return false; if(GO.adc) return GO.adc===a.i;
   return rp.includes(c)||twrRules(a).some(r=>r.rp===c); }
 const TWRFAR={};   // when you were last 3 NM+ from each towered aerodrome (towerApp: transit vs circuit / departing)
 function towerApp(a){
-  const apps=(a.x||[]).filter(x=>x[0]==='APP'); if(!apps.length||!st.pos||adPlanned(a)) return null;
+  const apps=(a.x||[]).filter(x=>x[0]==='APP'); if(NZ||!apps.length||!st.pos||adPlanned(a)) return null;   /* NZ: a VFR transit of a zone talks to its tower */
   const alt=st.alt!=null?st.alt:0, t=terrainFt(st.pos[0],st.pos[1]);
   const dA=distBrg(st.pos[0],st.pos[1],a.la,a.lo)[0], now=Date.now(); if(dA>=3) TWRFAR[a.i]=now;
   // within 3 NM of the field in its zone: the tower when you're in the circuit or departing, i.e. you haven't come in from 3 NM+
@@ -2955,6 +3018,7 @@ function renderGoTiles(here,curF,altFt){
     $('gCtafNx').textContent=(g.ad.i!==GO.c? `${GO.c} ${dd} NM · ${g.ad.i} ${g.dA.toFixed(1)} NM from it` : `${dd} NM`+(ete?' · '+ete:''))+(r.ts&&eta&&r.tp&&twrStatus(g.ad).on!==r.ts.on?(r.ts.on?' · TWR open at ETA':' · TWR closed at ETA'):'');   // tower hours at your ETA
     $('gCtafBox').hidden=false;
     if(g.ad!==here){ renderCtl(g.ad,r.tp,r.open,r.ts,'gCtl'); $('gCtl').dataset.ad=g.ad.i; const s0=$('gCtl').querySelector('small'); if(s0&&!s0.textContent.startsWith('→')) s0.textContent='→ '+s0.textContent; } else renderCtl(null,0,0,0,'gCtl'); }
+  else if(NZ){ const q=nzAt(GO.la,GO.lo,altFt); $('gCtafLbl').textContent='→ '+q.lab; $('gCtaf').textContent=q.f||'—'; $('gCtafAd').textContent=q.who; $('gCtafNx').textContent=`${GO.c} ${dd} NM`; $('gCtafBox').hidden=false; renderCtl(null,0,0,0,'gCtl'); }
   else { $('gCtafLbl').textContent='→ CTAF'; $('gCtaf').textContent='—'; $('gCtafAd').textContent=''; $('gCtafNx').textContent=`${GO.c} ${dd} NM · no aerodrome within 10 NM`; $('gCtafBox').hidden=false; renderCtl(null,0,0,0,'gCtl'); }
   { const dup=$('gCtaf').textContent!=='—'&&$('gCtaf').textContent===$('gArea').textContent; if(dup) $('gAreaBox').hidden=true; $('gCtafBox').classList.toggle('solo',dup); }   // → TWR and → ATC on one frequency (Moorabbin's zone): one tile
 }
@@ -2989,7 +3053,7 @@ function renderRunways(a,pick,h){
   $('rwList').innerHTML=a.rw.map(r=>{
     const rh=[end(r[0]),end(r[1])].filter(Boolean).join(' ');
     return `<div class="rw" title="${r[8]?r[8]+' m wide':''}"><b>${r[0]}/${r[1]}</b><span>${r[6]?r[6].toLocaleString('en-AU')+' m':''}${r[7]?' '+SURF[r[7]]:''}</span>${rh}</div>`;
-  }).join('') + `<div class="rwnote">${chip(a.rw.every(r=>r[9]==='DAH')?'DAH':a.rw.some(r=>r[9]==='DAH')?'DAH':'ERSA')} ${a.rw.some(r=>r[9]==='DAH')?'Thresholds from DAH. ':''}${sch?(appx?'Drawn from the ERSA designator heading and length (schematic, position approximate). ':'Drawn from the ERSA bearing and length (schematic). '):''}${a.rw.some(r=>!r[6])?'ERSA gives no length for '+a.rw.filter(r=>!r[6]).map(r=>r[0]+'/'+r[1]).join(', ')+' (drawn 600 m). ':'Lengths and surface from ERSA. '}${Object.keys(cc).length?'RH = right-hand circuit per ERSA (tap for conditions); other circuits left-hand unless ERSA says otherwise.':'Circuits left-hand unless ERSA says otherwise.'}</div>`; }
+  }).join('') + `<div class="rwnote">${NZ? chip('OurAirports')+' Runways are unofficial: check AIP NZ Vol 4 for lengths, surface and circuit direction. '+(sch?'Drawn from the designator heading (schematic). ':'')+'</div>' : `${chip(a.rw.every(r=>r[9]==='DAH')?'DAH':a.rw.some(r=>r[9]==='DAH')?'DAH':'ERSA')} ${a.rw.some(r=>r[9]==='DAH')?'Thresholds from DAH. ':''}${sch?(appx?'Drawn from the ERSA designator heading and length (schematic, position approximate). ':'Drawn from the ERSA bearing and length (schematic). '):''}${a.rw.some(r=>!r[6])?'ERSA gives no length for '+a.rw.filter(r=>!r[6]).map(r=>r[0]+'/'+r[1]).join(', ')+' (drawn 600 m). ':'Lengths and surface from ERSA. '}${Object.keys(cc).length?'RH = right-hand circuit per ERSA (tap for conditions); other circuits left-hand unless ERSA says otherwise.':'Circuits left-hand unless ERSA says otherwise.'}</div>`}`; }
   drawAdMap(a,pick,h);
 }
 // drawAdMap redraws only when what it shows changes (aerodrome, size, theme, track-up turn, where you are to the pixel, your heading,
@@ -3083,6 +3147,7 @@ function ctafPaint(g,W,Hh,P,la,lo,reach,cosl,sc,od){
   const rr=reach+CTAF_NM/60;
   const claim=new Map();
   const CTRS=ASP.filter(z=>z.k==='CTR'&&!(z.bb[1]<la-rr||z.bb[0]>la+rr||z.bb[3]<lo-rr/cosl||z.bb[2]>lo+rr/cosl));
+  if(NZ) for(const z of ASP){ if(z.k!=='BA'||!z.f||!bbHit(z.bb)) continue; claim.set(z,{f:z.f,onlyTwr:false,zs:[z]}); }   /* NZ: the MBZ and CFZ areas themselves; no 10 NM circles */
   for(const ad of DATA.ap){
     if(ad.t==='H'&&!st.heli) continue; if(!st.all && ad.s!=='E' && ad.t!=='H') continue;
     if(Math.abs(ad.la-la)>rr||Math.abs(ad.lo-lo)>rr/cosl) continue;
@@ -3096,7 +3161,7 @@ function ctafPaint(g,W,Hh,P,la,lo,reach,cosl,sc,od){
       // two tower aerodromes in one zone (Essendon in Melbourne's): the zone goes to the one nearer its middle
       const d=Math.hypot(ad.la-(own.bb[0]+own.bb[1])/2,(ad.lo-(own.bb[2]+own.bb[3])/2)*cosl), c0=claim.get(own.n);
       if(!c0||d<c0.d) claim.set(own.n,{d,f,onlyTwr,zs:ctr.filter(z=>z.n===own.n)}); }
-    else add(f,{c:[x,y],f,inCtr:ctr.length>0});   // a strip inside a control zone (YAVE in Avalon's) doesn't cut its neighbours' circles
+    else if(!NZ) add(f,{c:[x,y],f,inCtr:ctr.length>0});   // a strip inside a control zone (YAVE in Avalon's) doesn't cut its neighbours' circles
   }
   for(const {f,onlyTwr,zs} of claim.values()) for(const z of zs){ const pp=z.p.map(q=>P(q[0],q[1])); let A=0;
     for(let k=0;k<pp.length;k++){ const q=pp[k], r=pp[(k+1)%pp.length]; A+=q[0]*r[1]-r[0]*q[1]; }
@@ -3337,7 +3402,7 @@ function logEdit(f,li,row){ const l=f.legs[li], k=l.key, e=LOGED[k]||{}, idxRaw=
 // frequency rows' spans are recomputed so the remaining tiles fill the width; at 370 px or less the CSS layout flows as is
 const TILES=[['gps','GPS',['gpsTile']],['trk','TRK / HDG',['sHdgBox']],['gs','GS (and last light)',['sGsBox']],['plan','PLAN',['sPlanBox']],['alt','ALT / AGL',['sAltBox']],
   ['cls','CLASS',['sClsBox']],['lims','CAP / LL',['sLimBox']],['ctaf','CTAF / TWR',['sCtafBox']],['area','AREA / ATC',['sAreaBox']],['go','Go to tiles (→)',['gCtafBox','gAreaBox','gCtl']],
-  ['ctl','Controlled aerodrome row',['sCtl']],['insua','IN alert (R/D area)',['sInSua']],['nxcls','NEXT CLASS alert',['sNxCls']],['clr','Clearance notes row',['sClr']],['inbound','Inbound call reminder',['sInbound']],['clrreq','Clearance call reminder',['sClrReq']],['wires','WIRES alert',['sWires']],['ahead','LSALT ahead row',['sAhead']],['last','LAST LIGHT row',['sLastRow']],['fuel','FUEL timer row',['sFuel']],['sar','SARTIME row',['sSar']],['chk','Checklist reminder',['sChk']],['stt','Radio transcript row',['sStt']],['traffic','TRAFFIC alert',['sTraffic']],
+  ['ctl','Controlled aerodrome row',['sCtl']],['insua','IN alert (R/D area)',['sInSua']],['nxcls','NEXT CLASS alert',['sNxCls']],['clr','Clearance notes row',['sClr']],['inbound','Inbound call reminder',['sInbound']],['clrreq','Clearance call reminder',['sClrReq']],...(NZ?[['mbz','MBZ row',['sMbz']]]:[]),['wires','WIRES alert',['sWires']],['ahead','LSALT ahead row',['sAhead']],['last','LAST LIGHT row',['sLastRow']],['fuel','FUEL timer row',['sFuel']],['sar','SARTIME row',['sSar']],['chk','Checklist reminder',['sChk']],['stt','Radio transcript row',['sStt']],['traffic','TRAFFIC alert',['sTraffic']],
   ['nhdg','HDG: compass heading',['nHdg']],['nto','→HDG: heading to steer to the next point',['nTo']],['ntot','TOT: time over target',['nTot']],['tapea','Heading tape (A, Options → Map)',['sTapeA']]];
 // two sets (Michael: "2 tick boxes ... one for phone mode one for tablet mode"): rc_tilesOff for the phone (and a tablet held
 // upright), rc_tilesOffTab for the tablet in landscape (FS_TAB); the tablet's starts as a copy of the phone's
@@ -3452,7 +3517,7 @@ const fsTab=()=>{ const sw=screen.width, sh=screen.height; return innerWidth>=80
 let FS_TAB=fsTab();   // tablet landscape (a 10" Android tab can be ~850 CSS px wide); a phone on its side is under 460 px tall
 function fsMove(el,to){ if(!el) return; if(!FS.marks.has(el)){ const m=document.createComment('fs'); el.before(m); FS.marks.set(el,m); } if(el.parentNode!==to) to.append(el); }
 function fsBack(el){ if(!el) return; const m=FS.marks.get(el); if(m){ m.replaceWith(el); FS.marks.delete(el); } }
-const FS_HUD_R=['gpsTile','sAltBox','sHdgBox','sGsBox','sClsBox'], FS_HUD_L=['sCtafBox','sAreaBox','gCtafBox','gAreaBox','sNav'], FS_HUD_A=['sTraffic','sWires','sClrReq','sInbound','sClr','sInSua','sNxCls','sAhead','sLastRow','sFuel','sSar','sChk','sStt'], FS_HUD_T=['sTapeA'], FS_HUD=FS_HUD_L.concat(FS_HUD_R,FS_HUD_A,FS_HUD_T);
+const FS_HUD_R=['gpsTile','sAltBox','sHdgBox','sGsBox','sClsBox'], FS_HUD_L=['sCtafBox','sAreaBox','gCtafBox','gAreaBox','sNav'], FS_HUD_A=['sOut','sTraffic','sWires','sMbz','sClrReq','sInbound','sClr','sInSua','sNxCls','sAhead','sLastRow','sFuel','sSar','sChk','sStt'], FS_HUD_T=['sTapeA'], FS_HUD=FS_HUD_L.concat(FS_HUD_R,FS_HUD_A,FS_HUD_T);
 const FS_LAY=['mapCtaf','mapTer','mapElev','mapSat','mapChart','mapWire','mapCoast','mapFuel','mapRadar','mapLead','mapRange','mapMeas','mapLog','mapWx','mapSide'];
 const FS_TABS=[['Aerodrome','adCard'],['Radio calls','calls'],['Flight plan','fpBox'],['Go to','goBox'],['Legend','fsLayers'],['NOTAMs','ntSet'],['Nearby','fsNear'],['More','moreCtl']];
 const FS_NEAR=document.querySelector('.wrap>.sec-h'); if(FS_NEAR) FS_NEAR.id='fsNear';
@@ -3536,6 +3601,7 @@ const INB={armed:{}, on:null, t:0, lastD:{}, kind:'inb', far:{}};   // far: when
 // instruction ("shall SQUAWK code 0100", Essendon), else AIP ENR 1.6 7.1.4 a: civil flights in class A, C and D airspace 3000
 // (Moorabbin's class D zone). After leaving it, VFR in class E or G: 1200 (7.1.4 c).
 function sqkOf(a){ if(!a||!(a.x||[]).some(x=>x[0]==='TWR')) return null;
+  if(NZ&&!(CLR.sq&&CLR.sq.length===4)) return null;   /* NZ codes aren't in this data: only one ATC gave you */
   if(CLR.sq&&CLR.sq.length===4) return {code:CLR.sq, src:'assigned by ATC, from your clearance notes'};
   const m=/SQUAWK\s+code\s+(\d{4})/i.exec(JSON.stringify([a.cnotes||'',a.proc||''])); if(m) return {code:m[1], src:'ERSA '+a.i};
   return {code:'3000', src:'AIP ENR 1.6 7.1.4: class C/D, unless ATC assigns one'}; }
@@ -3551,14 +3617,14 @@ function adStop(a){ if(!a) return false;
 function transitCall(ad,d,b){ const cn=callName(ad.n,ad.i), csR=sayCallsign($('cSign').value), typ=$('cType').value.trim(), cs=csR||'[callsign]', ty=typ||'[type]';
   const from=norm(b+180-variation(st.pos[0],st.pos[1])), nm=Math.max(1,Math.round(d)), nv=nearestVFR(st.pos[0],st.pos[1],1.5), pos=(nv?`over ${titleCase(nv.p.n)}, `:'')+`${nm} mile${nm===1?'':'s'} ${PTS[Math.round(from/45)%8]}`, lvl=sayLevel(st.alt).replace(/<[^>]+>/g,'');
   const trk=st.trk!=null? st.trk : norm(b), to=PTS[Math.round(norm(trk)/45)%8], fr=PTS[Math.round(norm(trk+180)/45)%8];
-  return {f:ctafInfo(ad).f||'126.7', txt:`${cn} traffic, ${ty} ${cs}, ${pos}, ${lvl}, transiting ${fr} to ${to}, ${cn}.`}; }
+  return {f:ctafInfo(ad).f||(NZ?'—':'126.7'), txt:`${cn} traffic, ${ty} ${cs}, ${pos}, ${lvl}, transiting ${fr} to ${to}, ${cn}.`}; }
 function inboundCall(ad,d,b){ const cn=callName(ad.n,ad.i), csR=sayCallsign($('cSign').value), typ=$('cType').value.trim(), cs=csR||'[callsign]', ty=typ||'[type]';
   const from=norm(b+180-variation(st.pos[0],st.pos[1])), nm=Math.max(1,Math.round(d)), nv=nearestVFR(st.pos[0],st.pos[1],1.5), pos=(nv?`over ${titleCase(nv.p.n)}, `:'')+`${nm} mile${nm===1?'':'s'} ${PTS[Math.round(from/45)%8]}`, lvl=sayLevel(st.alt).replace(/<[^>]+>/g,'');
   const pe=planEtaTo(ad), eta= pe? pe.t : Date.now()+(st.gs>20? d/st.gs*3600e3 : 0), mm=String(new Date(eta).getUTCMinutes()).padStart(2,'0');   // along the plan when it's in it (coast route, waypoints), else straight
   const tw=(ad.x||[]).filter(x=>x[0]==='TWR'), ts=tw.length?twrStatus(ad,new Date(eta)):null, open=tw.length&&(ts?ts.on:true);
   if(open){ let w=tw[0]; const tp=twrPick(ad,{a:ad,d,b}); if(tp&&tp.tw) w=tp.tw; else if(tw.some(x=>x[4])) w=twrSideAt(ad,st.pos[0],st.pos[1])||w;   // the tile's rules: side, and ERSA reporting-point rules (CARR -> 123.0)
     return {f:w[2], sq:sqkOf(ad), html:mycRow(ad,'twr',{station:cn+' Tower',type:ty,callsign:cs,position:pos,level:lvl,atis:atisWord(ad.i)||'[ATIS '+ad.i+']',runway:'runway [XX]',place:cn}), txt:`${cn} Tower, ${ty} ${cs}, ${pos}, ${lvl}${ad.a?', received '+(atisWord(ad.i)||'[ATIS '+ad.i+']'):''}, inbound.`}; }
-  const f=ctafInfo(ad).f||'126.7';
+  const f=ctafInfo(ad).f||(NZ?'—':'126.7');
   return {f, html:mycRow(ad,'ctaf',{station:cn+' traffic',type:ty,callsign:cs,position:pos,level:lvl,atis:'[ATIS]',runway:'runway [XX]',place:cn}), txt:`${cn} traffic, ${ty} ${cs}, ${pos}, ${lvl}, inbound, estimate circuit at time ${mm}, [joining intentions], ${cn}.`}; }
 // the 10 NM inbound row in your own wording, when you've set one for the Inbound call (values are plain text here)
 function mycRow(ad,mode,v){ const m=mycGet(ad.i,mode,'Inbound'); if(!m) return null; const e={}; for(const k in v) e[k]=esc(v[k]); return mycRender(m.t,e); }
@@ -3569,6 +3635,7 @@ function inboundUI(){ const box=$('sInbound'); if(!st.pos){ box.hidden=true; INB
   const inCtl= st.curBand&&/^(A|C|D|CTR)$/.test(st.curBand.k)&&!(st.curBand.k==='CTR'&&/^(G|E)$/.test(st.curBand.ctrCls||''));   // in controlled airspace: you're talking to ATC, no CTAF transit calls
   const openZone=a=>aspNear(a.la,a.lo).some(z=>z.k==='CTR'&&inAsp(z,a.la,a.lo)&&DATA.ap.some(t=>t!==a&&Math.abs(t.la-a.la)<0.3&&Math.abs(t.lo-a.lo)<0.4&&twrOpen(t)&&inAsp(z,t.la,t.lo)));   // a strip under an open tower's zone (YAVE, YVPC)
   const C=DATA.ap.filter(a=>Math.abs(a.la-la)<0.25&&Math.abs(a.lo-lo)<0.32&&(a===tgt||(!inCtl&&(st.all||a.s==='E')&&(a.t!=='H'||st.heli)&&!twrOpen(a)&&!openZone(a))));
+  if(NZ) for(let i=C.length-1;i>=0;i--) if(C[i]!==tgt||!adStop(C[i])) C.splice(i,1);   // NZ: only where you're landing; the MBZ row has the zone calls
   // within 15 NM of the aerodrome you're landing at (Go to / plan stop, towered or not), you're on its frequency for the
   // approach and circuit: no transit calls for other fields (Tyabb → CARR → Moorabbin gave a Caribbean Park call at 3.5 NM)
   const landNear=DATA.ap.some(a=>Math.abs(a.la-la)<0.3&&Math.abs(a.lo-lo)<0.38&&distBrg(la,lo,a.la,a.lo)[0]<=15&&adStop(a));   // 15 NM (Michael: Caribbean Park's transit call came up 12 NM from Moorabbin)
@@ -3590,13 +3657,15 @@ function inboundUI(){ const box=$('sInbound'); if(!st.pos){ box.hidden=true; INB
   if((INB.man? d>15 : d<4&&INB.kind==='inb'||d>10.5&&INB.kind==='trn')||Date.now()-INB.t>240e3){ INB.on=null; INB.man=false; box.hidden=true; return; }   // brought back by a tap (INB.man): till you're 15 NM away or 4 min   // inbound: till 4 NM; transit: while inside 10 NM; 4 min at most
   const c= INB.kind==='inb'? inboundCall(ad,d,b) : transitCall(ad,d,b); box.hidden=false;
   box.innerHTML=`<small>${INB.kind==='inb'?'INBOUND CALL':'TRANSIT CALL'}</small><b>${c.f}</b>${c.sq?`<small class="sq">SQUAWK ${c.sq.code}</small>`:''}<small class="x">✕</small><span>${c.html||esc(c.txt)}</span>${INB.kind==='inb'?`<button type="button" class="arrb" data-arr="${ad.i}">Arrival card</button>`:''}`; }
+$('mbzMinBox').hidden=!NZ; $('mbzMin').value=String(MBZ.min); $('mbzMin').addEventListener('change',()=>{ MBZ.min=+$('mbzMin').value; ls.set('mbzMin',MBZ.min); nzMbzUI(); });
+$('sMbz').addEventListener('click',()=>{ MBZ.call=Date.now(); MBZ.cn=$('sMbz').dataset.z; nzMbzUI(); });
 $('sInbound').addEventListener('click',e=>{ const b=e.target.closest('[data-arr]'); if(b){ e.stopPropagation(); const a=DATA.ap.find(x=>x.i===b.dataset.arr); if(a) arrOpen(a); return; } INB.on=null; INB.man=false; $('sInbound').hidden=true; });
 // bring the inbound (or transit) call back: a tap on the → CTAF tile (the Go to / plan aerodrome) or the CTAF tile (its aerodrome),
 // within 15 NM, while no call row is showing. Worked out afresh for where you are now. A towered field with its tower open that
 // you're only passing gets no CTAF call (as at 10 NM). Otherwise the tap does what it did before (the whole top bar over the map).
 function inbRecall(a){ if(!a||!st.pos||INB.on) return false; const [d]=distBrg(st.pos[0],st.pos[1],a.la,a.lo); if(d>15) return false;
   const stop=adStop(a), tw=(a.x||[]).filter(x=>x[0]==='TWR'), ts=tw.length?twrStatus(a):null, open=tw.length&&(ts?ts.on:true);
-  if(!stop&&open) return false;
+  if(!stop&&(open||NZ)) return false;
   INB.on=a.i; INB.kind=stop?'inb':'trn'; INB.t=Date.now(); INB.man=true; INB.armed[a.i]=false; inboundUI(); return !$('sInbound').hidden; }
 for(const [id,ad] of [['gCtafBox',()=>{ const g=goTarget(); return g&&g.ad; }],['sCtafBox',()=>st.ctafTileAd]])
   $(id).addEventListener('click',e=>{ if(inbRecall(ad())){ e.stopPropagation(); if(FS.bar){ FS.bar=false; fsApply(); } } });
@@ -4080,7 +4149,7 @@ function drawWires(g,P,C,W,Hh,la,lo,reach,cosl,sc){
       if(best&&best[4]>60){ let an=Math.atan2(best[3],best[2]); if(an>Math.PI/2) an-=Math.PI; if(an<-Math.PI/2) an+=Math.PI;
         g.save(); g.translate(best[0],best[1]); g.rotate(an); g.lineWidth=3; g.strokeStyle=bg; g.strokeText(l.kv+' kV',0,-8); g.fillStyle=ink; g.fillText(l.kv+' kV',0,-8); g.restore(); } }
     g.restore(); g.textBaseline='alphabetic'; g.textAlign='left';
-    g.font='500 9px "IBM Plex Sans", sans-serif'; g.textAlign='right'; const tx='Power lines: Geoscience Australia (CC BY 4.0)', yy=Hh-(SAT.on&&satVia()?16:4);
+    g.font='500 9px "IBM Plex Sans", sans-serif'; g.textAlign='right'; const tx=NZ? 'Power lines: Transpower NZ (CC BY 4.0)' : 'Power lines: Geoscience Australia (CC BY 4.0)', yy=Hh-(SAT.on&&satVia()?16:4);
     g.lineWidth=3; g.strokeStyle='rgba(255,255,255,.85)'; g.strokeText(tx,W-4,yy); g.fillStyle='#222'; g.fillText(tx,W-4,yy); g.textAlign='left'; }
   if(hit){ const [x,y]=P(hit.la,hit.lo), red='#e3161b';   // where your track meets the line
     g.save(); g.lineWidth=5; g.strokeStyle=C.bg; g.beginPath(); g.arc(x,y,9,0,2*Math.PI); g.stroke(); g.strokeStyle=red; g.lineWidth=2.5; g.beginPath(); g.arc(x,y,9,0,2*Math.PI); g.moveTo(x-5,y-5); g.lineTo(x+5,y+5); g.moveTo(x+5,y-5); g.lineTo(x-5,y+5); g.stroke(); g.restore(); } }
@@ -4155,7 +4224,8 @@ function tzOn(el){ tzOff(); const r=el.getBoundingClientRect(), vw=innerWidth, v
     ph.style.cssText=`grid-column:${cs.gridColumn};height:${r.height}px;order:${cs.order};margin:${cs.margin}`; ph.setAttribute('aria-hidden','true'); el.after(ph); TZ.ph=ph;
     Object.assign(el.style,{position:'fixed', left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px', margin:'0', transformOrigin:'50% 50%'}); }
   el.setAttribute('data-zb',''); el.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${s.toFixed(3)})`; TZ.el=el; return true; }   // big till a tap outside it (or on it: its own action)
-document.addEventListener('click',e=>{ if(!TZ.on||!e.target.closest) return; const el=e.target.closest('.st');
+document.addEventListener('click',e=>{ if(!TZ.on||!e.target.closest||e.target.closest('#sMbz,#sOut')) return;   /* one tap: MBZ call made, the other app's link */
+  const el=e.target.closest('.st');
   if(!el||!el.id||el.id==='fsBarX'||el.closest('#optsTiles')){ tzOff(); return; }   // a tap anywhere else puts it back
   if(TZ.el===el){ tzOff(); return; }   // big already: the tile's own action goes ahead
   if(tzOn(el)){ e.stopPropagation(); e.preventDefault(); } },true);
@@ -4830,8 +4900,9 @@ function drawMap0(la,lo,h,pick,AS,altFt){
   $('ctafLeg').hidden=!MAP.ctaf; pfMark('CTAF layer');
   const ceil=Math.max(12500, altFt+5000);
   const LEGK={C:'C',A:'C',D:'D',CTR:'D',E:'E',R:'R',P:'R',Q:'Q',FIA:'FIA'};   // legend item that hides each class
+  if(NZ){ C.BA=C.fr; C.I=C.dim; LEGK.BA='BA'; LEGK.I='I'; }
   const vis=ASP.filter(x=>bbHit(x.bb) && !MAP.hide.has(LEGK[x.k]) && x.k!=='EF' && x.k!=='A' && (x.k==='FIA' || (x.lok==='AGL'?x.lo:(x.lo||0))<ceil) && !((x.k==='R'||x.k==='Q') && (x.lo||0)>=10000));
-  const order={FIA:0,E:1,C:2,A:2,D:3,CTR:4,Q:5,R:6};
+  const order={FIA:0,E:1,C:2,A:2,D:3,CTR:4,Q:5,R:6}; if(NZ){ order.I=0; order.BA=1; }
   vis.sort((a,b)=>order[a.k]-order[b.k]);
   const labels=[[ox-16,oy-16,32,32],[W-34,2,32,32]], drawL=[];
   // aerodrome labels take their room first, then the airspace labels look for space round them (7 Dec 2026, Michael: "Use
@@ -4882,7 +4953,8 @@ function drawMap0(la,lo,h,pick,AS,altFt){
     const sp=SPX.get(x).sp;
     g.beginPath(); sp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.closePath();
     const col=C[x.k]||C.dim;
-    if(x.k==='FIA'){ g.setLineDash([2,4]); g.lineWidth=1.2; g.strokeStyle=col; g.stroke(); g.setLineDash([]); }
+    if(NZ&&(x.k==='BA'||x.k==='I')){ g.setLineDash(x.k==='I'?[1,4]:x.x.z==='MBZ'?[8,3]:[3,4]); g.lineWidth=x.k==='I'?1:x.x.z==='MBZ'?1.8:1.3; g.strokeStyle=col; g.stroke(); g.setLineDash([]); }
+    else if(x.k==='FIA'){ g.setLineDash([2,4]); g.lineWidth=1.2; g.strokeStyle=col; g.stroke(); g.setLineDash([]); }
     else{
       const here=curSet.has(x.n), ss=(x.k==='R'||x.k==='Q'||x.k==='P')? suaStatus(x.n.split(' ')[0]) : null;   // briefing status: ACT strong, OFF grey
       if(ss&&ss.s==='off'){ g.setLineDash([5,4]); g.lineWidth=1.2; g.strokeStyle=C.dim; g.globalAlpha=.7; g.stroke(); g.globalAlpha=1; g.setLineDash([]); }
@@ -4898,9 +4970,10 @@ function drawMap0(la,lo,h,pick,AS,altFt){
     let lines;
     if(x.k==='FIA'){ if(!x.f) continue; const stacked=(x.lo||0)>0||(x.hik==='AMSL'&&x.hi!=null);   // another area frequency above or below: say where this one starts
       lines=[x.f+(stacked?' '+((x.lo||0)<=0?'SFC':limTxt(x.lo)):'')]; }
+    else if(NZ&&(x.k==='BA'||x.k==='I')) lines=[(x.k==='BA'?x.x.z:x.x.z==='T'?'TRANSIT':'GAA')+(x.f?' '+x.f:'')+(x.x.tm?' TM':''), x.x.uh?'top: chart':limTxt(x.hi), limTxt(x.lo||0)];
     else{
       const gnd=0, top=x.hik==='NOTAM'?'NOTAM':x.hik==='BCTA'?'BCTA':limTxt(limFt(x.hi,x.hik,gnd,0)), bot=x.lok==='AGL'?x.lo+' AGL':x.lok==='NOTAM'?'NOTAM':limTxt(limFt(x.lo,x.lok,gnd,0));
-      const cls=x.k==='CTR'?((x.n.match(/\(([A-Z])\)/)||[])[1]||'D'):x.k==='Q'?'D':x.k;
+      const cls=x.k==='CTR'?(NZ&&x.x.cc||(x.n.match(/\(([A-Z])\)/)||[])[1]||'D'):x.k==='Q'?'D':x.k;
       lines=[(x.k==='R'||x.k==='Q'?x.n.split(' ')[0]+' ':'')+cls, top, bot];
       if(x.k==='R'||x.k==='Q'||x.k==='P'){ const ss=suaStatus(x.n.split(' ')[0]);   // short status line under the name: "ACT →0600Z" / "OFF"
         if(ss&&ss.s==='off') lines=[x.n.split(' ')[0]+' '+cls,'OFF'];
@@ -5121,7 +5194,9 @@ function drawMap0(la,lo,h,pick,AS,altFt){
       for(let k=0;k<pp.length;k++){ const A=pp[k], B=pp[(k+1)%pp.length], vx=B[0]-A[0], vy=B[1]-A[1], L2=vx*vx+vy*vy||1, u=Math.max(0,Math.min(1,((ox-A[0])*vx+(oy-A[1])*vy)/L2));
         edge.push([A[0]+vx*u, A[1]+vy*u, col]); }
       drew=true; break; }
-    const a=!drew&&st.ctafTileAd;
+    if(NZ&&!drew&&st.nzNow&&st.nzNow.z){ const pp=st.nzNow.z.p.map(q=>P(q[0],q[1])); drew=true; g.beginPath(); pp.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.closePath(); g.globalAlpha=.22; g.lineWidth=9; g.strokeStyle=C.fr; g.stroke(); g.globalAlpha=1; g.lineWidth=2.6; g.stroke();
+      for(let k=0;k<pp.length;k++){ const A=pp[k], B=pp[(k+1)%pp.length], vx=B[0]-A[0], vy=B[1]-A[1], L2=vx*vx+vy*vy||1, u=Math.max(0,Math.min(1,((ox-A[0])*vx+(oy-A[1])*vy)/L2)); edge.push([A[0]+vx*u, A[1]+vy*u, C.fr]); } }
+    const a=!NZ&&!drew&&st.ctafTileAd;
     if(a){ const [ax,ay]=P(a.la,a.lo), R0=CTAF_NM*sc, col=cssv('--freq'), cuts=[];
       for(const b of DATA.ap){ if(b===a||Math.abs(b.la-a.la)>0.34||Math.abs(b.lo-a.lo)>0.45) continue; if(b.t==='H'&&!st.heli) continue; if(!st.all&&b.s!=='E'&&b.t!=='H') continue;
         if(!(b.x&&b.x.some(y=>y[0]==='TWR'))&&ctafSplitPair(a,b)){ const [bx,by]=P(b.la,b.lo); cuts.push([(ax+bx)/2,(ay+by)/2,ax-bx,ay-by]); } }   // tower fields: their zone (not a halfway line) bounds the CTAF areas
@@ -5318,17 +5393,19 @@ function planCheck(alt0,gs,dep,tAt){ let alt=alt0, smpWp=null; const pcMem={};  
     // CTAF / TWR of the nearest aerodrome within 10 NM
     let ad=null, dA=0; for(const x of ads){ if(Math.abs(x.la-la)>0.17||Math.abs(x.lo-lo)>0.25) continue; const d=distBrg(la,lo,x.la,x.lo)[0]; if(d<=10&&(!ad||d<dA)){ ad=x; dA=d; } }
     let c=null;
-    if(ad){ const tw=(ad.x||[]).filter(x=>x[0]==='TWR'), ts=tw.length?twrStatus(ad,new Date(t)):null, open=tw.length&&(ts?ts.on:true), cn=callName(ad.n,ad.i);
+    if(NZ){ const q=nzAt(la,lo,alt); c= q.lab==='FIS'||q.lab==='ATC'? {key:q.key,quiet:true} : {key:q.key,lab:q.lab,f:q.f||'—',who:(q.z? nzZN(q.z)+' '+nzLim(q.z)+(q.z.x.tm?', transponder mandatory':'') : q.cn)+(q.src==='CAA NZ'?'':q.src==='AIP'?' (default: check Vol 4)':' (OurAirports, unofficial)'),ad:q.ad}; }
+    else if(ad){ const tw=(ad.x||[]).filter(x=>x[0]==='TWR'), ts=tw.length?twrStatus(ad,new Date(t)):null, open=tw.length&&(ts?ts.on:true), cn=callName(ad.n,ad.i);
       if(open){ let w=tw[0]; if(tw.some(x=>x[4])) w=twrSideAt(ad,la,lo,smpWp,pcMem)||w;
         c={key:'T'+w[2]+ad.i, lab:'TWR'+(w[4]?' '+w[4][0]:''), f:w[2], who:cn+' Tower', ad}; }
       else { const CI=ctafInfo(ad); c={key:'C'+(CI.f||'')+ad.i, lab:'CTAF', f:CI.f||'—', who:cn+' traffic'+(CI.src!=='ERSA'?' ('+CI.src+')':''), ad}; } }
     else { const ba=baAt(la,lo); c= ba&&ba.f? {key:'B'+ba.f, lab:'CTAF', f:ba.f, who:titleCase(ba.n)+' broadcast area'} : {key:'-',quiet:true}; }   // no aerodrome within 10 NM: no row
     // squawk for a towered aerodrome you land at (ENR 1.6 / ERSA): on its first tower row, once
-    if(c.quiet) prevC=c; else if(!prevC||prevC.key!==c.key){ const sq= c.lab.startsWith('TWR')&&adStop(c.ad)&&!sqSeen.has(c.ad.i)? sqkOf(c.ad) : null; if(sq) sqSeen.add(c.ad.i);
+    if(c.quiet) prevC=c; else if(!prevC||prevC.key!==c.key){ const sq= c.lab.startsWith('TWR')&&c.ad&&adStop(c.ad)&&!sqSeen.has(c.ad.i)? sqkOf(c.ad) : null; if(sq) sqSeen.add(c.ad.i);
       add(D,c.lab,`<b class="f">${c.f}</b> ${esc(c.who)}${c.ad?` <small>${c.ad.i}</small>`:''}${sq?` · <b>squawk ${sq.code}</b>`:''}`,`${c.lab} ${c.f} ${c.who}${c.ad?' '+c.ad.i:''}${sq?' squawk '+sq.code:''}`); prevC=c; }
     // area / ATC band at the planned altitude
     const tr=terrainFt(la,lo), AS=airStack(la,lo,tr!=null?tr:0), b=AS.bands.find(q=>alt>=q.L-50&&alt<q.H);
-    if(b){ const kk=b.k==='CTR'?b.ctrCls:b.k, g=kk==='G'||kk==='E'; let f=b.f||'—', who=b.unit?unitShort(b.unit):'';
+    if(b&&b.out){ if(!prevA||prevA.key!=='out'){ prevA={key:'out'}; add(D,'NO DATA','<b>outside this app\'s airspace data</b>','outside this app\'s airspace data','w'); } }
+    else if(b){ const kk=b.k==='CTR'?b.ctrCls:b.k, g=kk==='G'||kk==='E'; let f=b.f||'—', who=b.unit?unitShort(b.unit):'';
       const sp=!g&&b.f? splitTwr(b.f,la,lo,la,lo,smpWp,pcMem) : null; if(sp){ f=sp[2]; who=unitShort(sp[1]||b.unit)+' '+sp[4][0]; }
       const key=kk+'|'+f+'|'+who;
       if(!prevA||prevA.key!==key){ const lim=`${b.L<=0?'SFC':limTxt(b.L)}–${limTxt(b.H)}`;
@@ -5908,7 +5985,7 @@ function wbBurnScale(P,vals,frac){ return vals.map((v,k)=>P.st[k].k==='fuel'? (+
 // Plan check's Reserve min (ls pcRes) overrides it when set
 function reserveFuel(dep,arr,t0,t1){ const heli=$('cCat').value==='H', own=ls.get('pcRes',null);
   const dark=(p,t)=>{ try{ return !!(p&&lastLight(p.la,p.lo,t).night); }catch(e){ return false; } }, night=dark(dep,t0)||dark(arr,t1);
-  const casa= heli? (night?30:20) : (night?45:30), what=`${heli?'helicopter':'aeroplane'}, VFR ${night?'night':'day'}`;
+  const casa= heli? (night&&!NZ?30:20) : (night?45:30), what=`${heli?'helicopter':'aeroplane'}, VFR ${night?'night':'day'}`;
   if(own!=null&&own>=0) return {min:+own, heli, night, own:true, casa, txt:`${+own} min (your setting${+own<casa?`; below the CASA ${casa} min for ${what}`:''})`};
   return {min:casa, heli, night, casa, txt:`${casa} min (${what}, CASA Part 91 MOS 19.02)`}; }
 // Plan check's departure time (local HH:MM, today or tomorrow if more than an hour past), else now. Without an argument:
@@ -6111,7 +6188,7 @@ addEventListener('resize',()=>{ if($('wbDlg').open) wbRenderSoon(); });
 const SOS={kind:'MAYDAY', t:null};
 function sosPlace(la,lo){ // "5 miles north-east of Geelong" from the nearest aerodrome (with a CTAF/ATC) or VFR waypoint within 25 NM
   let best=null; const cand=[];
-  for(const a of DATA.ap){ if(Math.abs(a.la-la)>0.45||Math.abs(a.lo-lo)>0.55) continue; if(a.s!=='E'&&a.t!=='H') continue; cand.push({n:callName(a.n,a.i),la:a.la,lo:a.lo}); }
+  for(const a of DATA.ap){ if(Math.abs(a.la-la)>0.45||Math.abs(a.lo-lo)>0.55) continue; if(NZ? a.t==='H' : a.s!=='E'&&a.t!=='H') continue; cand.push({n:callName(a.n,a.i),la:a.la,lo:a.lo}); }
   const nv=nearestVFR(la,lo,25); if(nv) cand.push({n:titleCase(nv.p.n),la:nv.p.la,lo:nv.p.lo});
   for(const c of cand){ const [d,b]=distBrg(c.la,c.lo,la,lo); if(!best||d<best.d) best={...c,d,b}; }
   if(!best) return null; const nm=Math.round(best.d);
@@ -6124,7 +6201,7 @@ function sosUnit(f,unit,la,lo){ if(f) for(const a of DATA.ap){ if(Math.abs(a.la-
 const sosTidy=t=>t.replace(/\bCbd\b/g,'CBD').replace(/\bRaaf\b/g,'RAAF');
 function sosDMS(v,ns){ const a=Math.abs(v), d=Math.floor(a), m=(a-d)*60; return `${d}°${m.toFixed(2).padStart(5,'0')}′${v<0?ns[1]:ns[0]}`; }
 function sosNearest(la,lo){ const out=[];
-  for(const a of DATA.ap){ if(Math.abs(a.la-la)>0.6||Math.abs(a.lo-lo)>0.75) continue; if(a.t==='H'?false:a.s!=='E') continue;
+  for(const a of DATA.ap){ if(Math.abs(a.la-la)>0.6||Math.abs(a.lo-lo)>0.75) continue; if(a.t==='H'||NZ?false:a.s!=='E') continue;
     const [d,b]=distBrg(la,lo,a.la,a.lo); out.push({a,d,b}); }
   return out.sort((x,y)=>x.d-y.d).slice(0,8); }
 function sosRender(){ if(!$('sosDlg').open) return; const la=st.pos&&st.pos[0], lo=st.pos&&st.pos[1], have=!!st.pos;
@@ -6191,6 +6268,13 @@ const clsCol=k=>k==='G'?'var(--ink)':`var(--as-${k==='A'?'c':String(k).toLowerCa
 // your plan / Go to, i.e. you're landing there, or ERSA has no APP for it -> the tower)
 function ctrApp(b){ const ad= b&&b.k==='CTR'? DATA.ap.find(x=>x.x&&x.x.some(y=>y[0]==='TWR')&&b.n.toUpperCase().startsWith(callName(x.n,x.i).toUpperCase())) : null;
   return {ad, app: ad? towerApp(ad) : null}; }
+/* outside this app's data (New Zealand in the Australian app, and the other way round): say so on the map, with a link to the other
+   app. No airspace, frequency or nearest aerodrome shown here can be right (29 Dec 2026, Michael flying in New Zealand) */
+const inNZ=(la,lo)=>nzCovers(la,lo), inAU=(la,lo)=>la>-44.5&&la<-9&&lo>112&&lo<154.5;
+function outUI(la,lo){ const b=$('sOut'); if(!st.out){ if(!b.hidden) b.hidden=true; return; }
+  const to= NZ? (inAU(la,lo)? ['Open the Australian app','../app/'] : null) : inNZ(la,lo)? ['Open the New Zealand app','../nz/'] : null, k=to?to[1]:'-'; b.hidden=false;
+  if(b.dataset.k===k) return; b.dataset.k=k;
+  b.innerHTML=`<small>NO DATA HERE</small><b>Outside ${NZ?'New Zealand':'Australia'}</b><span>This app has only ${NZ?'New Zealand':'Australian'} airspace, frequencies and aerodromes. Don't use what it shows here.${to?` <a class="btn" href="${to[1]}">${to[0]}</a>`:''}</span>`; }
 function clsNext(dd){   // alert row: controlled (A/C/D) or restricted airspace ahead within 10 NM at your altitude
   const n=NX.cls, box=$('sNxCls'); if(!n){ box.hidden=true; box.innerHTML=''; return; }
   const R_=!!n.prd, tgt=R_? n.prd.n.split(' ')[0] : n.k, lim=R_? `${limTxt(n.prd.L)}–${n.prd.hik==='NOTAM'?'NOTAM':limTxt(n.prd.H)}` : n.b?`${limTxt(n.b.L)}–${limTxt(n.b.H)}`:'';
@@ -6223,7 +6307,14 @@ function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
     // the NEXT CLASS alert (and its spoken warning) only on a plan / direct-to or moving: stopped, the path is just your heading,
     // there to check the next frequencies, and an alert for the class C step you happen to face on the ground would be noise
     const clsOk= st.gs>5 || !!(FP&&(FP.dct||FP.pts[FP.i])&&!nxAway(la,lo,nxTgt()));
-    if(path.length){
+    if(NZ){ NX.mbz=null; const q0=st.nzNow; for(const [pa,po,D] of path){ const t=terrainFt(pa,po), AS=airStack(pa,po,t!=null?t:0), q=nzAt(pa,po,altFt,AS);
+        if(!NX.mbz&&q.z&&q.z.x.z==='MBZ'&&!(q0&&q0.z&&q0.z.n===q.z.n&&q0.z.f===q.z.f)) NX.mbz={z:q.z,d:D};
+        if(!NX.ctaf){ if(!q0||q.key!==q0.key&&!(q.f&&q.f===q0.f)) NX.ctaf={f:q.f,lab:q.lab,u:q.z?titleCase(q.z.n):q.who,d:D,key:q.key}; }
+        else if(!NX.ctaf2&&q.f&&q.f!==NX.ctaf.f&&q.key!==NX.ctaf.key) NX.ctaf2={f:q.f,lab:q.lab,u:q.z?titleCase(q.z.n):q.who,d:D};
+        const bx=AS.bands.find(b=>altFt>=b.L-50&&altFt<b.H);
+        if(!NX.cls&&clsOk&&D<=10&&bx&&!bx.out){ const ck=clsKey(bx,AS.prd.find(p=>altFt>=p.L-50&&altFt<p.H&&p.k==='R')); if(ck.key!==clsNow&&(ck.prd||/^(A|C|D)$/.test(ck.k))) NX.cls={...ck,b:bx,d:D}; }
+        if(D>10&&NX.ctaf&&NX.ctaf2) break; } }
+    else if(path.length){
       let la0=90,la1=-90,lo0=360,lo1=-360; for(const [a,o] of path){ la0=Math.min(la0,a); la1=Math.max(la1,a); lo0=Math.min(lo0,o); lo1=Math.max(lo1,o); }
       const pad=10/60, padl=pad/Math.cos(la*R);
       const ads=DATA.ap.filter(a=>(st.all||a.s==='E') && (a.t!=='H'||st.heli) && a.la>la0-pad&&a.la<la1+pad&&a.lo>lo0-padl&&a.lo<lo1+padl);
@@ -6262,6 +6353,8 @@ function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
   clsNext(dd);
   // distance before the name, so a narrow tile cuts the name, not the distance
   // a path but nothing changes on it (out to 80 NM): say so, so a blank line isn't taken for "not working" (7 Dec 2026)
+  if(NZ){ const o=q=>`${q.lab==='FIS'?'':q.lab+' '}${q.f?`<b>${q.f}</b>`:q.lab==='FIS'?'clear of zones':'(chart)'} in ${dd(q.d)} NM${q.lab==='FIS'?'':' · '+esc(q.u)}`;
+    $('sCtafNx').innerHTML= NX.ctaf? 'next '+o(NX.ctaf)+(NX.ctaf2?' · then '+o(NX.ctaf2):'') : NX.has? 'no change ahead' : ''; $('sAreaNx').innerHTML=''; return; }
   $('sCtafNx').innerHTML= NX.ctaf? (NX.ctaf.a? `next ${NX.ctaf.lab?NX.ctaf.lab+' ':''}<b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.u? unitShort(NX.ctaf.u) : NX.ctaf.a.i)}` : `next ${NX.ctaf.lab==='CTAF'?'':NX.ctaf.lab+' '}<b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.u)}`+(NX.ctaf2? ` · then ${NX.ctaf2.lab?NX.ctaf2.lab+' ':''}<b>${NX.ctaf2.f}</b> ${esc(NX.ctaf2.a.i)} in ${dd(NX.ctaf2.d)}` : '')) : NX.has? 'no change ahead' : '';
   $('sAreaNx').innerHTML= NX.area? `next ${NX.area.k&&NX.area.k!=='G'&&NX.area.k!=='E'?'ATC ':''}<b>${NX.area.f}</b> in ${dd(NX.area.d)} NM · ${esc(unitShort(NX.area.unit))}` : NX.has? 'no change ahead' : '';
 }
@@ -7193,7 +7286,8 @@ function render0(){
   let csub=`<em>${CI.note}</em> ${chip(CI.src)}`;
   if(CI.other) csub+=`<br><span class="tag w">${CI.other.src} says ${CI.other.f}</span>`;
   const cf=(a.cf||[]).find(c=>c[0]==='c'); if(cf && CI.src==='ERSA') csub+=`<br><span class="tag">${SRC[cf[2]]||cf[2]} had ${cf[1]}</span>`;
-  html+=freqRow('CTAF',CI.f,csub,'hero');
+  if(NZ&&(a.x||[]).some(x=>x[0]==='TWR')) csub+='<br>'+nzOffBtn(a);
+  html+=freqRow(CI.lab||'CTAF',CI.f,csub,'hero');
   // top tiles: where you are (closest aerodrome), whatever the card below is showing (pinned, flight plan, Go to)
   // the CTAF tile follows the map's areas: an aerodrome with its tower open has its control zone as its area (not a 10 NM
   // circle), so it counts only while you're inside that zone below its top, and then it wins over strips inside the zone
@@ -7212,6 +7306,7 @@ function render0(){
     const hold=st.ctafHold, prev=!zoneTwr&&hold&&tileC.find(c=>c.a.i===hold.i);
     if(prev&&prev.a!==herePk.a&&prev.d<=10&&distBrg(hold.la,hold.lo,la,lo)[0]<5&&!(herePk.d<=3||adPlanned(herePk.a))&&!ctafSplitPair(prev.a,herePk.a)) herePk=prev;
     st.ctafHold={i:herePk.a.i,la,lo}; }
+  if(NZ){ const q=st.nzNow=nzAt(la,lo,st.alt); const a2=q.ad; if(a2){ const [d,b]=distBrg(la,lo,a2.la,a2.lo); herePk={a:a2,d,b}; } st.ctafHold=null; }   /* the tower of the zone you're in (its sectors don't all hold the field), else the aerodrome nzAt found */
   const here=herePk.a; st.ntHere=here;
   // the card and radio calls are for another aerodrome than this tile's: say which, and why (selected by you / the plan's)
   srcChip($('sCtafSrc'), st.pin? {t:(pick.a===here?'SELECTED':'CARD '+pick.a.i+' '+callName(pick.a.n,pick.a.i))+' ✕', c:'pin', tip:`${pick.a.i} is selected: the aerodrome card and radio calls are for it instead of the closest aerodrome. Tap to go back to automatic.`}
@@ -7263,15 +7358,16 @@ function render0(){
   { // status tile: class here and its cap (top of this band = where the next class starts)
     const k=cur? (cur.k==='CTR'?cur.ctrCls:cur.k) : null;
     const inP=AS.prd.find(p=>altFt>=p.L-50&&altFt<p.H&&!(p.st&&p.st.s==='off'));   // an area a NOTAM (or no NOTAM) has switched off doesn't count
-    $('sCls').textContent = k ? k+(inP?'·'+(inP.k==='R'?'R':'D'):'') : '—';
+    st.out=!!(cur&&cur.out); outUI(la,lo);
+    $('sCls').textContent = st.out? '—' : k ? k+(inP?'·'+(inP.k==='R'?'R':'D'):'') : '—';
     $('sCls').style.color = k==='G'? 'var(--ink)' : k ? `var(--as-${k==='A'?'c':k.toLowerCase()})` : '';
-    $('sCap').textContent = cur ? (cur.H>=60000?'UNL':limTxt(cur.H)) : '—';
-    $('sLL').textContent = cur ? (cur.L<=0?'SFC':limTxt(cur.L)) : '—';
+    $('sCap').textContent = cur&&!st.out ? (cur.H>=60000?'UNL':limTxt(cur.H)) : '—';
+    $('sLL').textContent = cur&&!st.out ? (cur.L<=0?'SFC':limTxt(cur.L)) : '—';
     $('sClsP').textContent = inP? inP.n.split(' ')[0] : '';
   }
-  if(cur){
+  if(cur&&!cur.out){
     const above=AS.bands.filter(b=>b.L>=cur.H-50).sort((x,y)=>x.L-y.L)[0];
-    const what = cur.k==='G' ? `Class G · <em>${esc(cur.unit||'FIA')}</em>`
+    const what = cur.k==='G' ? `Class G · <em>${esc(cur.unit||(NZ?'FISCOM: see the chart':'FIA'))}</em>`
                : `Class ${cur.k==='CTR'?cur.ctrCls:cur.k} · <em>${esc(cur.unit||'see ERSA')}</em>${cur.k==='E'?'':' · clearance required'}${cur.alt&&cur.alt.length?`<br>ERSA also lists ${esc(cur.alt.slice(0,3).join(', '))}${cur.alt.length>3?' …':''}`:''}`;
     let sub=`${what} ${chip(cur.us)}<br><span class="tag">${limTxt(cur.L)}–${limTxt(cur.H)}</span> ${chip(ASRC)}${SHORE_NOTE(cur)}${altKnown?'':' <span class="tag w">alt unknown · SFC assumed</span>'}`;
     for(const r of AS.rev) sub+=`<br><span class="tag w">${esc(titleCase(r.x.n))}: tower likely closed now, so class G</span> <span class="ev">ERSA ${r.a.i}: “${esc(r.ev)}”</span>`;
@@ -7281,7 +7377,7 @@ function render0(){
   pfMark('class tile');
   nextFreqs(la,lo,altFt,st.hereCtaf,here,cur,clsKey(cur,AS.prd.find(q=>altFt>=q.L-50&&altFt<q.H&&q.k==='R'&&!(q.st&&q.st.s==='off'))).key); pfMark('next freqs');
   st.curBand=cur; renderCalls(a,pick,varE); clrReqUI(); pfMark('radio calls');   // after nextFreqs: the clearance-request call uses NX.cls
-  st.curBand=cur; inboundUI(); clrUI(cur);
+  st.curBand=cur; inboundUI(); nzMbzUI(); clrUI(cur);
   { // warning row: you're inside a restricted / prohibited / danger area at your altitude (status from the NAIPS briefing first), or a NOTAM temporary zone
     const S=(DATA.sua&&DATA.sua.areas)||{}, inn=AS.prd.filter(p=>altFt>=p.L-50&&altFt<p.H), box=$('sInSua');
     const tz=ntZonesAt(la,lo,altFt,gnd);
@@ -7312,7 +7408,8 @@ function render0(){
     { const ll=areaLL(AS,cur), u=cur? unitShort(cur.unit) : ''; $('sAreaWho').textContent=u+(ll?(u?' · ':'')+ll:''); } if(spl&&!capp) $('sAreaWho').textContent=unitShort(T.tp.tw[1]||cur.unit); if(capp) $('sAreaWho').textContent=unitShort(capp[1]||'')+' · zone transit'; }
   { // no aerodrome within 10 NM: the CTAF tile shows the area frequency, the same as the AREA tile: one tile, with both "next" lines
     // (Michael: "Dedup the tiles")
-    const f=$('sCtaf').textContent, dup=st.ctafFar&&f!=='—'&&f===$('sArea').textContent;
+    const f=$('sCtaf').textContent, aF=$('sArea').textContent, dup=!!st.out||(NZ? aF==='—'||f===aF : st.ctafFar&&f!=='—'&&f===aF);   /* NZ: no area frequency in the data, so no empty AREA tile */
+    if(st.out) $('sCtafNx').innerHTML=$('sAreaNx').innerHTML='';
     $('sAreaBox').classList.toggle('dup',dup); $('sCtafBox').classList.toggle('solo',dup);
     if(dup&&$('sAreaNx').innerHTML){ const nc='no change ahead', L=[$('sCtafNx').innerHTML,$('sAreaNx').innerHTML], real=L.filter(t=>t&&t!==nc);   // "no change ahead" once, and only when neither line has a next
       $('sCtafNx').innerHTML= real.length? real.join(' · ') : nc; } }
@@ -7364,7 +7461,7 @@ function onPos(p){
   st.pos=[c.latitude,c.longitude]; st.acc=c.accuracy;
   const N=GPS_ELLIPSOID&&c.altitude!=null? geoidN(c.latitude,c.longitude) : null; st.geoidN=N;
   st.alt = c.altitude!=null? (c.altitude-(N||0))*3.28084 : null;   // ellipsoid -> EGM96 (~MSL), the datum of SRTM and the AIP
-  $('sAltBox').title=N==null? 'GPS altitude'+(GPS_ELLIPSOID?' (no geoid correction outside Australia)':'') : `GPS altitude above mean sea level: the phone's WGS84 ellipsoid height ${N>=0?'minus':'plus'} the EGM96 geoid height here (${Math.abs(N).toFixed(0)} m, ${Math.round(Math.abs(N)*3.28084)} ft)`;
+  $('sAltBox').title=N==null? 'GPS altitude'+(GPS_ELLIPSOID?' (no geoid correction here)':'') : `GPS altitude above mean sea level: the phone's WGS84 ellipsoid height ${N>=0?'minus':'plus'} the EGM96 geoid height here (${Math.abs(N).toFixed(0)} m, ${Math.round(Math.abs(N)*3.28084)} ft)`;
   st.gs = c.speed!=null? c.speed*1.943844 : st.gs;
   if(c.heading!=null && !isNaN(c.heading) && (c.speed||0)>2) st.trk=c.heading;
   cmpLearn();
@@ -8205,7 +8302,7 @@ function pointFreqs(la,lo){   // map menu: every frequency for the pressed point
     const dd=dA<0.3?'':` · ${dA<10?dA.toFixed(1):Math.round(dA)} NM`;
     let side=null; if(open&&tw.some(x=>x[4])){ const t=twrSideAt(ad,la,lo); side=t&&t[4]||null; }
     const L=[];
-    if(CI.f) L.push(fq('CTAF',CI.f,(tw.length?(open?'outside TWR HR':'TWR closed'):'')+(CI.src!=='ERSA'?' '+esc(CI.src):''),open?'var(--dim)':''));
+    if(CI.f) L.push(fq(CI.lab||'CTAF',CI.f,(tw.length?(open?'outside TWR HR':'TWR closed'):'')+(CI.src!=='ERSA'?' '+esc(CI.src):''),open?'var(--dim)':''));
     if(ad.a) L.push(fq('ATIS',ad.a.join(' / ')));
     if(ad.w&&!(ad.a||[]).includes(ad.w)) L.push(fq('AWIS',ad.w));
     const seen=new Set();
@@ -8215,7 +8312,9 @@ function pointFreqs(la,lo){   // map menu: every frequency for the pressed point
       L.push(`<span${off?' style="text-decoration:line-through;opacity:.6"':''}><small>${lab}</small> <b${mine?' style="text-decoration:underline"':''}>${x[2]}</b>${x[1]&&x[0]!=='TWR'&&x[0]!=='GND'&&x[0]!=='SMC'?` <small>${esc(unitShort(x[1]))}</small>`:''}</span>`); }
     for(const f of (ad.fia||[])) L.push(fq('AREA',f[1],esc(unitShort(f[0]))));
     c=`<div class="mm-grp"><div class="mm-h">${esc(ad.i)} ${esc(titleCase(ad.n||''))}${dd}${tw.length?(open?' · TWR open':' · TWR closed'):''}</div>${L.join('')}</div>`; }
-  else { const ba=baAt(la,lo); c=`<div class="mm-grp"><div class="mm-h">No aerodrome within 10 NM</div>${ba&&ba.f? fq('CTAF',ba.f,esc(titleCase(ba.n))+' BA') : fq('CTAF','126.7','AIP default')}</div>`; }
+  if(NZ){ const Z=aspNear(la,lo).filter(z=>(z.k==='BA'||z.k==='I')&&inAsp(z,la,lo)).sort((a,b)=>(a.k==='BA'?0:1)-(b.k==='BA'?0:1)||(a.lo||0)-(b.lo||0));
+    c+= Z.length? `<div class="mm-grp"><div class="mm-h">Zones here (CAA NZ)</div>${Z.map(z=>`<span><small>${z.k==='BA'?z.x.z:z.x.z==='T'?'Transit lane':'GAA'}</small> <b>${z.f||'—'}</b> <small>${esc(titleCase(z.n))} · ${nzLim(z)}${z.x.tm?' · transponder mandatory':''}</small></span>`).join('')}</div>` : `<div class="mm-grp"><div class="mm-h">No MBZ or CFZ here: FISCOM frequency on the chart</div></div>`; }
+  else if(!ad){ const ba=baAt(la,lo); c=`<div class="mm-grp"><div class="mm-h">No aerodrome within 10 NM</div>${ba&&ba.f? fq('CTAF',ba.f,esc(titleCase(ba.n))+' BA') : fq('CTAF','126.7','AIP default')}</div>`; }
   const t=terrainFt(la,lo), AS=airStack(la,lo,t!=null?t:0), cur=AS.bands.find(q=>altFt>=q.L-50&&altFt<q.H)||AS.bands[AS.bands.length-1];
   const rows=[], seenB=new Set();
   for(const b of AS.bands.slice().sort((x,y)=>x.L-y.L)){ if(!b.f) continue;
@@ -8325,7 +8424,7 @@ function callName(n,icao){ if(icao&&CALL_AS[icao]) return CALL_AS[icao];
   const strip=x=>x.replace(/\b(airport|aerodrome|airfield|international|intl|regional|ala|heliport|hls)\b/gi,'').replace(/\s+/g,' ').trim();
   const parts=n.split('/'); let t=strip(parts[parts.length-1]); if(!t && parts.length>1) t=strip(parts[0]);   // BROOME/INTL -> Broome
   return titleCase(t||n); }
-function sayLevel(ft){ if(ft==null) return '<i>[level]</i>'; if(ft>10500) return 'flight level '+Math.round(ft/500)*5; const r=Math.max(100,Math.round(ft/100)*100); return r.toLocaleString('en-AU')+' feet'; }
+function sayLevel(ft){ if(ft==null) return '<i>[level]</i>'; if(ft>(NZ?13000:10500)) return 'flight level '+Math.round(ft/500)*5; const r=Math.max(100,Math.round(ft/100)*100); return r.toLocaleString('en-AU')+' feet'; }
 /* tower hours from ERSA "TWR HR" notes, evaluated in the aerodrome's local time */
 const DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
 function firstSun(y,m){ const d=new Date(Date.UTC(y,m,1)); return 1+((7-d.getUTCDay())%7); }
@@ -8400,6 +8499,7 @@ function twrRules(a){   // "[When RWY 17 or 35 in use,] ARR ... from the S ... r
    Returns null when nothing parses; callers then assume the tower is active. */
 const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 function twrStatus(a,now=new Date()){
+  if(NZ) return nzTwOff(a)? {on:false,today:'off watch (set by you)',hds:false} : null;   /* no tower hours in the NZ data */
   const L=a.cnotes||[]; if(a.utc==null) return null;
   const isHdr=l=>/\bTWR(?: and APP|\/APP)? HRS?\b/.test(l);
   const hds=isHDS(a.st,now), off=a.utc+(hds?1:0), loc=new Date(now.getTime()+off*3600e3);
@@ -8633,7 +8733,7 @@ const PHON={A:'ALPHA',B:'BRAVO',C:'CHARLIE',D:'DELTA',E:'ECHO',F:'FOXTROT',G:'GO
 function sayCallsign(raw){
   const t=(raw||'').trim().toUpperCase().replace(/\s+/g,' '); if(!t) return '';
   let c=t.replace(/[-.]/g,'');
-  if(/^VH ?[A-Z]{3}$/.test(c)) c=c.replace(/^VH ?/,'');               // VH-ABC -> ABC
+  if(NZ? /^ZK ?[A-Z]{3}$/.test(c) : /^VH ?[A-Z]{3}$/.test(c)) c=c.replace(/^(VH|ZK) ?/,'');               // VH-ABC -> ABC
   else if(/\s/.test(t)) return t;                                      // already words: ALPHA BRAVO CHARLIE, POLAIR 31
   if(!/^[A-Z0-9]{1,8}$/.test(c) || (/^[A-Z]{5,}$/.test(c))) return t;   // RESCUE, LIFESAVER: say as typed
   return [...c].map(ch=>PHON[ch]).join(' ');
@@ -8669,7 +8769,7 @@ function simApply(){
   $('simErr').hidden=true;
   let la,lo;
   try{ [la,lo]=parsePos($('simPos').value); }catch(e){ $('simErr').textContent=e.message; $('simErr').hidden=false; return false; }
-  if(!(la>=-60&&la<=0&&lo>=90&&lo<=180)){ $('simErr').textContent='That position is outside the Australian region this app covers.'; $('simErr').hidden=false; return false; }
+  if(!(la>=-60&&la<=0&&lo>=90&&lo<=180)){ $('simErr').textContent=NZ? 'That position is outside the region this app covers.' : 'That position is outside the Australian region this app covers.'; $('simErr').hidden=false; return false; }
   const alt=parseFloat($('simAlt').value), trkM=parseFloat($('simTrk').value), gs=parseFloat($('simGs').value);
   st.pos=[la,lo]; st.acc=0; st.alt=isNaN(alt)?null:alt; st.gs=isNaN(gs)?0:gs;
   st.trk=isNaN(trkM)?null:norm(trkM+variation(la,lo));

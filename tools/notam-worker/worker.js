@@ -171,7 +171,7 @@ const TILE = {
   wi: { min: 3, max: 19, url: (z, y, x) => `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}` },
   st: { min: 2, max: 20, url: (z, y, x) => `https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/${z}/${y}/${x}` }
 };
-const AU = { la0: -46, la1: -8, lo0: 108, lo1: 160 };
+const AU = { la0: -48, la1: -8, lo0: 108, lo1: 180 };   // Australia and New Zealand
 const tileLL = (z, y, x) => { const n = 2 ** z, lo = v => v / n * 360 - 180, la = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / n))) * 180 / Math.PI; return { la0: la(y + 1), la1: la(y), lo0: lo(x), lo1: lo(x + 1) }; };
 async function tile(req, u, env, ctx, H) {
   const m = /^\/tile\/(wi|st)\/(\d{1,2})\/(\d{1,7})\/(\d{1,7})$/.exec(u.pathname);
