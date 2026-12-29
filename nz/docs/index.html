@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio Calls NZ: help</title>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<main>
+<h1>Radio Calls NZ</h1>
+<p><b>Not an authoritative source.</b> Check AIP New Zealand, the current VNC charts, NOTAMs and the weather before and during every flight. This page covers what is different from the Australian app; the map, flight plan, Go to, timers and checklists work the same way.</p>
+
+<h2>What is in it, and where it comes from</h2>
+<table>
+<tr><th>Data</th><th>Source</th></tr>
+<tr><td>Airspace, MBZ, CFZ, GAA, transit lanes, restricted, danger and military areas, with the MBZ and CFZ frequencies</td><td>Derived from CAA NZ data (effective date at the foot of the app). Boundaries are simplified for the map.</td></tr>
+<tr><td>Aerodromes, runways, tower, ground, approach, ATIS and unattended aerodrome frequencies</td><td>OurAirports, <b>unofficial</b>. Tagged in the app. Check AIP NZ Vol 4 or the chart.</td></tr>
+<tr><td>Terrain</td><td>SRTM, highest point in each 15″ cell. For awareness only: no buildings, masts or wires.</td></tr>
+<tr><td>Coastline, place names</td><td>LINZ (CC BY 4.0)</td></tr>
+<tr><td>Urban areas</td><td>Stats NZ (CC BY 4.0)</td></tr>
+<tr><td>Power lines</td><td>Transpower grid (CC BY 4.0). Local lines are not included.</td></tr>
+</table>
+
+<h2>What is not in it</h2>
+<ul>
+<li>NOTAMs and weather. Get a briefing.</li>
+<li>VNC charts, and Vol 4 aerodrome pages (procedures, circuit direction and height).</li>
+<li>FISCOM frequencies, and the frequencies for CTA sectors. The tiles show a dash and say to use the chart.</li>
+<li>Tower hours. A tower is assumed on watch until you mark it off watch on the aerodrome card. The mark lasts 12 hours.</li>
+<li>Transponder codes. The app shows only a code ATC gave you.</li>
+<li>Upper limits of some zones. Where the data has none, the app says so: see the chart.</li>
+</ul>
+
+<h2>The frequency tile</h2>
+<p>The first frequency tile is for your position and altitude, in this order:</p>
+<ol>
+<li><b>TWR</b>: the tower of the control zone you are in.</li>
+<li><b>ATC</b>: you are in a CTA. The frequency is on the chart.</li>
+<li><b>MBZ</b> or <b>CFZ</b>: the zone you are in, with its frequency. TM means transponder mandatory.</li>
+<li><b>CTAF</b>: an aerodrome within 10 NM when you are below 3,000 ft above it. If no frequency is listed it shows 119.1, the unattended aerodrome default. That applies only where Vol 4 lists no other frequency, so check it.</li>
+<li><b>FIS</b>: none of these. Use FISCOM, on the frequency on the chart.</li>
+</ol>
+<p>The line under it says what comes next along your plan or track.</p>
+
+<h2>The MBZ row</h2>
+<p>It appears within 5 NM of an MBZ at your altitude and stays while you are in it. It has the frequency, limits, whether a transponder is mandatory, and a call to make. Tap it when you have made a call: it then shows the time since that call. Your calls must be at the interval on the chart. The app does not have that interval, so set a reminder time yourself in Options → Voice.</p>
+
+<h2>Cruising levels and minimum heights</h2>
+<p>Suggested levels follow the New Zealand VFR table: magnetic track 270–089 odd thousands plus 500 ft, 090–269 even thousands plus 500 ft. Minimum heights are 1,000 ft over urban areas and 500 ft elsewhere, from terrain only.</p>
+
+<h2>Both apps on one phone</h2>
+<p>The two apps keep separate settings, plans, logs and offline data. A settings file loads only into the app that made it, so set up your aircraft and checklists once in each. Flight plans move across as GPX files.</p>
+<p>Leaving New Zealand, a red <b>NO DATA HERE</b> row says this app has nothing for where you are.</p>
+</main>
+</body>
+</html>

@@ -77,6 +77,7 @@ def enc(ring):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('zip', nargs='?'); ap.add_argument('--rings')
     ap.add_argument('--tol', type=float, default=25.0, help='simplification, metres'); ap.add_argument('--out', default=os.path.join(ROOT, 'app', 'coast'))
+    ap.add_argument('--src', help='source and licence line for index.json, when the rings are not Geoscience Australia\'s')
     o = ap.parse_args(); t0 = time.time()
     polys = land_from_rings(o.rings) if o.rings else land_from_zip(o.zip) if o.zip else sys.exit(__doc__)
     print(f'{len(polys)} land polygons, {sum(len(p.exterior.coords) for g in polys for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon")} points', flush=True)
@@ -107,7 +108,7 @@ def main():
             if not P: continue
             name = tile_name(la0, lo0); txt = json.dumps({'p': P}, separators=(',', ':'))
             open(os.path.join(o.out, name + '.json'), 'w').write(txt); coastal.append(name); kb += len(txt) / 1024
-    idx = {'v': 1, 'src': SRC, 'tol': o.tol, 'built': time.strftime('%Y-%m-%d'), 'n': pts_total, 'c': sorted(coastal), 'l': sorted(landt), 'kb': round(kb)}
+    idx = {'v': 1, 'src': o.src or SRC, 'tol': o.tol, 'built': time.strftime('%Y-%m-%d'), 'n': pts_total, 'c': sorted(coastal), 'l': sorted(landt), 'kb': round(kb)}
     json.dump(idx, open(os.path.join(o.out, 'index.json'), 'w'), separators=(',', ':'))
     print(f'{len(coastal)} coastal tiles ({pts_total} points, {kb:.0f} KB), {len(landt)} all-land tiles, tol {o.tol} m, {time.time() - t0:.0f} s -> {o.out}')
 

@@ -1,4 +1,8 @@
 import json, os, sys, hashlib
+# assemble.py        the Australian app: tools/data.json (+ data-next.json) -> tools/dist, then copy to app/
+# assemble.py --nz   the New Zealand app: nz/data.json + nz/urban.json (tools/nzdata.py) -> straight into nz/ (29 Dec 2026).
+#                    Same template and service worker, NZ wording from tools/nz_text.py, its own storage names, lib/ shared with app/
+NZB='--nz' in sys.argv
 from PIL import Image, ImageDraw, ImageFont
 # Service worker: everything the app needs offline.
 #  - app shell (index.html with all AIP data inlined, manifest, icons): cache per build, network first with a
@@ -32,7 +36,7 @@ async function precacheTerrain(){   // all SRTM tiles, a few at a time; safe to 
   }catch(e){}
 }
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![C,T,F,X,S,SAT,E,PLW,'transformers-cache'].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()).then(()=>{ precacheTerrain(); }))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('radio-au-')&&![C,T,F,X,S,SAT,E,PLW].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()).then(()=>{ precacheTerrain(); }))});
 self.addEventListener('message',e=>{ if(e.data==='precache') e.waitUntil(precacheTerrain()); });
 self.addEventListener('fetch',e=>{
   const req=e.request, u=new URL(req.url);
@@ -81,7 +85,9 @@ self.addEventListener('fetch',e=>{
   }
 });
 """
-here=os.path.dirname(os.path.abspath(__file__)); out=os.path.join(here,'dist'); os.makedirs(out,exist_ok=True)
+here=os.path.dirname(os.path.abspath(__file__)); out=os.path.join(here,'..','nz') if NZB else os.path.join(here,'dist'); os.makedirs(out,exist_ok=True)
+if NZB:
+    sys.path.insert(0,here); import nz_text; SW=nz_text.names(SW)
 # Output: index.html (page + small loader), app.js (the app code) and the data:
 #   data.json       current AIRAC (tools/data.json)
 #   data-next.json  next AIRAC, if tools/data-next.json exists; the app switches to it by itself at its effective time
@@ -90,6 +96,7 @@ here=os.path.dirname(os.path.abspath(__file__)); out=os.path.join(here,'dist'); 
 # AIP GEN 3.1 4.3), fetches it and urban.json, then starts app.js. The service worker stores everything for offline use.
 import datetime
 def eff_ms(meta):
+    if NZB: return int(datetime.datetime.strptime(meta['nz'],'%d %b %Y').replace(tzinfo=datetime.timezone.utc).timestamp()*1000)-13*3600*1000   # 0000 NZDT
     ds=[datetime.datetime.strptime(meta[k],'%d %b %Y') for k in ('ersa','dah') if meta.get(k)]
     if not ds: return 0
     d=max(ds).replace(tzinfo=datetime.timezone.utc)-datetime.timedelta(hours=8)    # 1600 UTC the day before
@@ -107,9 +114,11 @@ def add_cc(d):
         kinds=sorted({k.split()[-1] for k in c['sheets']}, key=lambda k:k!='VTC')
         a['cc']=[c['f'], '/'.join(kinds), ', '.join(c['sheets'])]; n+=1
     return n
-for name in ('data.json','data-next.json'):
-    p=os.path.join(here,name)
+for name in (('data.json',) if NZB else ('data.json','data-next.json')):
+    p=os.path.join(out if NZB else here,name)
     if not os.path.exists(p): continue
+    if NZB:   # already in the app's format, and stays as it is
+        txt=open(p,encoding='utf-8').read(); d=json.loads(txt); sets.append([eff_ms(d['meta']), name+'?v='+h(txt), d['meta']['nz']]); continue
     d=json.load(open(p)); print(name,'charted CTAFs added:',add_cc(d)); u=d.pop('urb',None)
     if u is not None: urb=u
     s_=d.pop('sal',None)
@@ -117,13 +126,15 @@ for name in ('data.json','data-next.json'):
     txt=json.dumps(d,separators=(',',':')); open(os.path.join(out,name),'w').write(txt)
     sets.append([eff_ms(d['meta']), name+'?v='+h(txt), d['meta'].get('ersa','')])
 sets.sort()
-urbt=json.dumps({'urb':urb or [],'sal':sal or []},separators=(',',':')); open(os.path.join(out,'urban.json'),'w').write(urbt)
+if NZB: urbt=open(os.path.join(out,'urban.json'),encoding='utf-8').read()
+else: urbt=json.dumps({'urb':urb or [],'sal':sal or []},separators=(',',':')); open(os.path.join(out,'urban.json'),'w').write(urbt)
 sizes={n:os.path.getsize(os.path.join(out,n)) for n in ('data.json','data-next.json','urban.json') if os.path.exists(os.path.join(out,n))}
 # the terrain tiles' total size, for the loading screen's download speed (the terrain index has no sizes)
-_td=os.path.join(here,'..','app','terrain')
+_td=os.path.join(here,'..','nz' if NZB else 'app','terrain')
 if os.path.isdir(_td): sizes['terrain']=sum(os.path.getsize(os.path.join(_td,f)) for f in os.listdir(_td) if f.endswith('.bin.z'))
 data=''.join(s_[1] for s_ in sets)+h(urbt)          # for the build version hash
-tpl=open(os.path.join(here,'template.html')).read()
+tpl=open(os.path.join(here,'template.html'),encoding='utf-8').read()
+if NZB: tpl=nz_text.names(nz_text.apply(tpl))
 # stop on code swallowed by a // comment (cmtcheck.py; 26 Nov 2026: the flight computer's close button was lost that way)
 sys.path.insert(0,here); import cmtcheck
 _cm=cmtcheck.check(os.path.join(here,'template.html'))
@@ -134,17 +145,18 @@ i=tpl.index('<script>\n'); j=tpl.rindex('</script>')
 app=tpl[i+len('<script>\n'):j]
 assert 'const DATA = /*__DATA__*/null;' in app
 import time
-gp=os.path.join(here,'egm96_au.json')
+gp=os.path.join(here,'egm96_nz.json' if NZB else 'egm96_au.json')
 app=app.replace('/*__GEOID__*/null', open(gp).read().strip() if os.path.exists(gp) else 'null')   # EGM96 grid for Australia (tools/geoid.py)
 app=app.replace('/*__BUILT__*/0', str(int(time.time()*1000)))   # app build time, shown as 'App updated' in the footer
-ap_=os.path.join(here,'aus_mask.json')
+_no=os.path.join(here,'(none)')   # Australian extras left out of the NZ build: locator map, fuel, SUPs, chart calibrations
+ap_=_no if NZB else os.path.join(here,'aus_mask.json')
 app=app.replace('/*__AUS__*/null', open(ap_,encoding='utf-8').read().strip() if os.path.exists(ap_) else 'null')   # Australia land grid for the chart locator maps (tools/ausmask.py)
 # AIP SUP/AIC summary (tools/supsum.py -> tools/sups.json, 25 Nov 2026): titles, numbers and dates, placed by the app
-_fp=os.path.join(here,'fuel.json')   # fuel by aerodrome from the ERSA (tools/ersafuel.py, 30 Nov 2026)
+_fp=_no if NZB else os.path.join(here,'fuel.json')   # fuel by aerodrome from the ERSA (tools/ersafuel.py, 30 Nov 2026)
 app=app.replace('/*__FUEL__*/null', json.dumps(json.load(open(_fp,encoding='utf-8')),ensure_ascii=False,separators=(',',':')) if os.path.exists(_fp) else 'null')
-_sp=os.path.join(here,'sups.json')
+_sp=_no if NZB else os.path.join(here,'sups.json')
 app=app.replace('/*__SUPS__*/null', json.dumps(json.load(open(_sp,encoding='utf-8')),ensure_ascii=False,separators=(',',':')) if os.path.exists(_sp) else 'null')
-app=app.replace('/*__CHARTS__*/[]', json.dumps(json.load(open(os.path.join(here,'charts.json'))),separators=(',',':')) if os.path.exists(os.path.join(here,'charts.json')) else '[]')
+app=app.replace('/*__CHARTS__*/[]', json.dumps(json.load(open(os.path.join(here,'charts.json'))),separators=(',',':')) if not NZB and os.path.exists(os.path.join(here,'charts.json')) else '[]')
 app=app.replace('const DATA = /*__DATA__*/null;','const DATA = window.__DATA;   // loaded from data.json / data-next.json by the loader in index.html')
 av=h(app)
 LOADER=f"""<script>
@@ -175,7 +187,7 @@ window.__SIZES={json.dumps(sizes)};  // uncompressed bytes per file, for the pro
   (async()=>{{
     const now=Date.now(), S=window.__SETS, pick=[...S].reverse().find(s=>s[0]<=now)||S[0];
     msg.textContent= navigator.serviceWorker&&navigator.serviceWorker.controller ? 'Loading from offline storage…' : 'Downloading…';
-    step('d','Aerodromes and airspace'+(pick[2]?' (ERSA '+pick[2]+')':'')); step('u','Towns and suburbs');
+    step('d','Aerodromes and airspace'+(pick[2]?' ({'CAA NZ ' if NZB else 'ERSA '}'+pick[2]+')':'')); step('u','Towns and suburbs');
     let urb=null; const pu=get('u','urban.json?v={h(urbt)}').then(([r,t])=>{{ urb=t; done('u',mb(t.length)+' MB'); }}, e=>{{ done('u','skipped'); L.u.className='err'; }});
     try{{ const [r,t]=await get('d',pick[1]);
       if(!/json/i.test(r.headers.get('content-type')||'')) throw new Error('not JSON (a sign-in page or captive portal?)');
@@ -193,6 +205,7 @@ window.__SIZES={json.dumps(sizes)};  // uncompressed bytes per file, for the pro
 }})();
 </script>
 """
+if NZB: LOADER=nz_text.names(LOADER)
 html=tpl[:i]+LOADER+tpl[j+len('</script>'):]
 open(os.path.join(out,'index.html'),'w').write(html)
 open(os.path.join(out,'app.js'),'w').write(app)
@@ -200,11 +213,11 @@ nx=os.path.join(out,'data-next.json')
 if not any(s_[1].startswith('data-next.json') for s_ in sets) and os.path.exists(nx): os.remove(nx)
 ver=h(html+app+data+SW)
 # power lines (tools/powerlines.py -> tools/powerlines.json): copied next to the app when there
-if os.path.exists(os.path.join(here,'powerlines.json')):
+if not NZB and os.path.exists(os.path.join(here,'powerlines.json')):   # (nz/powerlines.json is written by nzdata.py)
     import shutil as _sh; _sh.copy(os.path.join(here,'powerlines.json'),os.path.join(out,'powerlines.json'))
 # ERSA FAC sheets (tools/facsplit.py -> <out>/ersa/<cycle>/): one folder per data set; drop folders of expired cycles
 import shutil
-fac_keep={s_[2].replace(' ','') for s_ in sets if s_[2]}
+fac_keep=set() if NZB else {s_[2].replace(' ','') for s_ in sets if s_[2]}
 fac_dir=os.path.join(out,'ersa')
 for c in sorted(fac_keep):
     if not os.path.exists(os.path.join(fac_dir,c,'index.json')): print('note: no ERSA FAC sheets for',c,'- run tools/facsplit.py ERSA.pdf',os.path.join(out,'ersa',c))
@@ -215,20 +228,22 @@ if os.path.isdir(fac_dir):
             except OSError as e: print('note: could not remove',c,e)
 _bf=["'./app.js?v=%s'"%av,"'./urban.json?v=%s'"%h(urbt)]+["'./%s'"%s_[1] for s_ in sets]
 # help pages (app/docs, 25 Nov 2026): precached with the build so Help works offline; the HTML and CSS are kept in the repo, not generated
-_dd=os.path.join(here,'..','app','docs')
+_dd=os.path.join(here,'..','nz' if NZB else 'app','docs')
 if os.path.isdir(_dd):
-    sys.path.insert(0,here); import docsindex; _n,_b=docsindex.build(_dd); print('help search index:',_n,'sections,',_b//1024,'KB')
+    if not NZB: sys.path.insert(0,here); import docsindex; _n,_b=docsindex.build(_dd); print('help search index:',_n,'sections,',_b//1024,'KB')
     _bf+=["'./docs/%s'"%f for f in sorted(os.listdir(_dd)) if f.endswith(('.html','.css','.js','.json'))]
 open(os.path.join(out,'sw.js'),'w').write(SW.replace('__VER__',ver).replace('__BUILDFILES__',','.join(_bf)))
-json.dump({"name":"Radio Calls AU","short_name":"Radio AU","start_url":"./","display":"standalone","orientation":"any",
+MAN={"name":"Radio Calls "+("NZ" if NZB else "AU"),"short_name":"Radio "+("NZ" if NZB else "AU"),"start_url":"./","display":"standalone","orientation":"any",
   "background_color":"#0d1417","theme_color":"#0d1417",
   "share_target":{"action":"./share","method":"POST","enctype":"multipart/form-data",   # Android: share a NAIPS briefing (text or PDF) to the installed app
                    "params":{"title":"title","text":"text","files":[{"name":"file","accept":["application/pdf",".pdf","text/plain",".txt"]}]}},
-  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]},
-  open(os.path.join(out,'manifest.webmanifest'),'w'))
+  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+if NZB: del MAN['share_target']   # no NZ briefing import yet
+json.dump(MAN,open(os.path.join(out,'manifest.webmanifest'),'w'))
 for sz in (192,512):
     im=Image.new('RGB',(sz,sz),'#0d1417'); d=ImageDraw.Draw(im); s=sz/512
     d.ellipse([96*s,96*s,416*s,416*s],outline='#5fe0a8',width=int(18*s))
-    d.polygon([(256*s,120*s),(330*s,370*s),(256*s,325*s),(182*s,370*s)],fill='#ffad4d')
+    d.polygon([(256*s,120*s),(330*s,370*s),(256*s,325*s),(182*s,370*s)],fill='#5cc8d6' if NZB else '#ffad4d')
+    if NZB: d.text((256*s,452*s),'NZ',fill='#ffffff',anchor='mm',font=ImageFont.load_default(int(72*s)))   # tells it from the Australian icon on the home screen
     im.save(os.path.join(out,f'icon-{sz}.png'))
 print('ok',ver,{f:os.path.getsize(os.path.join(out,f)) for f in os.listdir(out) if f.endswith(('.html','.js','.json'))}, [(datetime.datetime.utcfromtimestamp(a/1000).isoformat(),b) for a,b,c in sets])
