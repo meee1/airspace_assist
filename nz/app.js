@@ -105,7 +105,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=(NZ?15000:11000)? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1798528741778;
+const APP_BUILT=1798749268784;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -115,50 +115,63 @@ function geoidN(la,lo){ const G=GEO; if(!G) return null; const y=(G.la0-la)/G.st
   const r=Math.min(G.rows-2,Math.floor(y)), c=Math.min(G.cols-2,Math.floor(x)), fy=y-r, fx=x-c, v=(i,j)=>G.a[(r+i)*G.cols+c+j];
   return ((v(0,0)*(1-fx)+v(0,1)*fx)*(1-fy)+(v(1,0)*(1-fx)+v(1,1)*fx)*fy)/100; }
 const GPS_ELLIPSOID=!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   // ms, set by assemble.py
-const META=DATA.meta||{}, ASRC=META.airspace==='DAH'?'DAH':'XC';
+const META=DATA.meta||{}, ASRC=META.airspace==='CAA NZ'?'CAA NZ':META.airspace==='DAH'?'DAH':'XC';
 const SRC={Z:'CAA NZ',E:'ERSA',X:'XC Aus',V:'VATPAC',O:'OurAirports'};
 function chip(src){ if(!src) return ''; const off=['ERSA','DAH','AIP','CAA NZ','VTC','VNC','VTC/VNC'].includes(src); return `<span class="src ${off?'off':'unv'}">${src}</span>`; }
 function baAt(la,lo){ return aspNear(la,lo).find(x=>x.k==='BA'&&inAsp(x,la,lo)); }
 /* ---------- New Zealand (NZ build only) ----------
    There is no national default CTAF. The frequency for where you are is, in order: the tower of the control zone you're in; ATC
    in a CTA (the files give no frequency: on the chart); the MBZ or CFZ at your position and level (CAA NZ data); an unattended
-   aerodrome within 10 NM and below 3,000 ft above it (OurAirports, unofficial, else 119.1); else none: FISCOM, on the chart.
+   aerodrome within 10 NM and below 3,000 ft above it (AIP NZ flight service, else OurAirports, unofficial, else 119.1); else the
+   FIS area's frequency (AIP NZ GEN 3.4 charts), none where they show no reliable coverage.
    nzAt(la,lo,alt) -> {lab TWR|ATC|MBZ|CFZ|CTAF|FIS, f, who (short), cn (spoken name / note), src, z, ad, b, key} */
 const nzZones=(la,lo,alt)=>{ const t=terrainFt(la,lo)||0; return aspNear(la,lo).filter(z=>z.k==='BA'&&inAsp(z,la,lo)&&(alt==null||(alt>=limFt(z.lo,z.lok,t,0)-50&&alt<limFt(z.hi,z.hik,t,0)))).sort((a,b)=>(a.x.z==='MBZ'?0:1)-(b.x.z==='MBZ'?0:1)); };
 const nzZN=z=>titleCase(z.n)+' '+z.x.z;
-const nzLim=z=>`${limTxt(z.lo||0)}–${z.x.uh?'top on the chart':limTxt(z.hi)}`;
+const nzTop=x=>x.x.uh? (x.x.ht&&x.x.ht.length<40? x.x.ht : 'top on the chart') : limTxt(x.hi), nzLim=z=>`${z.x.lt||limTxt(z.lo||0)}–${nzTop(z)}`;
+// transponder mandatory, with its band where the register gives one that isn't the whole zone
+const nzTm=z=>!z.x.tm? '' : Array.isArray(z.x.tm)&&(z.x.tm[0]>(z.lo||0)||z.x.tm[1]<z.hi&&!z.x.uh)? `transponder mandatory ${z.x.tm[0]?limTxt(z.x.tm[0]):'SFC'}–${limTxt(z.x.tm[1])}` : 'transponder mandatory';
+const nzCall=z=>(z.x.call||titleCase(z.n)+' traffic').replace(/\s*traffic$/i,'');   // the name said on the radio, as published
+const nzOther=(a,k,f)=>{ const o=[...new Set((a.x||[]).filter(x=>x[0]===k&&x[2]!==f).map(x=>x[2]))]; return o.length? ' · also '+o.join(', ') : ''; };   // other published frequencies for the same service
 // tower off watch: the hours aren't in this data, so a tower counts as open until you say otherwise (12 h, on the aerodrome card)
 const NZOFF=ls.get('twrOff',{}), nzTwOff=a=>!!(NZOFF[a.i]&&Date.now()-NZOFF[a.i]<12*3600e3);
 const nzOffBtn=a=>`<button type="button" class="btn" data-twoff="${a.i}" style="padding:4px 8px;font-size:11px;min-height:32px">${nzTwOff(a)?'Tower is back on watch':'Tower is off watch'}</button>`;
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-twoff]'); if(!b) return; const i=b.dataset.twoff; if(NZOFF[i]&&Date.now()-NZOFF[i]<12*3600e3) delete NZOFF[i]; else NZOFF[i]=Date.now(); ls.set('twrOff',NZOFF); NX.key=''; render(); });
 function nzAt(la,lo,alt,AS){ const t=terrainFt(la,lo)||0; alt=alt==null?t:alt; AS=AS||airStack(la,lo,t);
   const b=AS.bands.find(q=>alt>=q.L-50&&alt<q.H), k=b&&(b.k==='CTR'?b.ctrCls:b.k);
-  if(b&&b.k==='CTR'){ const ad=ctrApp(b).ad; return {lab:'TWR',f:b.f||null,who:ad?ad.i:'',cn:(ad?callName(ad.n,ad.i):titleCase(b.n))+' Tower',src:'OurAirports',ad,b,key:'T'+(b.f||'')+(ad?ad.i:b.n)}; }
+  if(b&&b.k==='CTR'){ const ad=ctrApp(b).ad; return {lab:'TWR',f:b.f||null,who:ad?ad.i:'',cn:(ad?callName(ad.n,ad.i):titleCase(b.n))+' Tower'+(ad?nzOther(ad,'TWR',b.f):''),src:ad&&ad.xS==='Z'?'CAA NZ':'OurAirports',ad,b,key:'T'+(b.f||'')+(ad?ad.i:b.n)}; }
   if(b&&/^[ACD]$/.test(k)) return {lab:'ATC',f:null,who:'class '+k,cn:titleCase(b.n)+' · frequency on the chart',src:null,b,key:'A'+b.n};
-  const z=nzZones(la,lo,alt)[0]; if(z) return {lab:z.x.z,f:z.f,who:titleCase(z.n)+(z.x.tm?' · TM':''),cn:titleCase(z.n)+' traffic',src:'CAA NZ',z,b,key:'Z'+z.f+z.n};
+  const z=nzZones(la,lo,alt)[0]; if(z) return {lab:z.x.z,f:z.f,who:titleCase(z.n)+(z.x.tm?' · TM':''),cn:nzCall(z)+' traffic',src:'CAA NZ',z,b,key:'Z'+z.f+z.n};
   let ad=null,d=0; for(const a of DATA.ap){ if(Math.abs(a.la-la)>0.17||Math.abs(a.lo-lo)>0.25||a.t==='H'||alt>(a.e||0)+3000) continue;
     const q=distBrg(la,lo,a.la,a.lo)[0]; if(q>10||(ad&&q>=d)) continue; if((a.x||[]).some(x=>x[0]==='TWR')&&!nzTwOff(a)) continue; ad=a; d=q; }
   if(ad){ const CI=ctafInfo(ad); if(CI.f) return {lab:CI.lab||'CTAF',f:CI.f,who:ad.i,cn:callName(ad.n,ad.i)+' traffic',src:CI.src,ad,b,key:'C'+CI.f+ad.i}; }
-  return {lab:'FIS',f:null,who:'on the chart',cn:'No MBZ, CFZ or aerodrome here: FISCOM frequency on the chart',src:null,b,key:'F'}; }
-function nzCtafInfo(a){ const z=nzZones(a.la,a.lo,(a.e||0)+1000)[0]||nzZones(a.la,a.lo,(a.e||0)+100)[0], oa=a.c? {f:a.c,src:'OurAirports'} : null, tw=(a.x||[]).some(x=>x[0]==='TWR');
-  if(z) return {f:z.f, src:'CAA NZ', lab:z.x.z, z, note:nzZN(z)+' '+nzLim(z)+(z.x.tm?' · transponder mandatory':''), other:oa&&oa.f!==z.f?oa:null};
+  const fa=nzFis(la,lo); if(fa&&fa.f&&!(b&&b.out)) return {lab:'FIS',f:fa.f,who:unitShort(ucfirst(fa.n)),cn:ucfirst(fa.n),src:'CAA NZ',fis:fa,b,key:'F'+fa.f};
+  return {lab:'FIS',f:null,who:fa?'no reliable cover':'on the chart',cn:fa?'No reliable FIS coverage: '+fa.x.fn:'FISCOM frequency on the chart',src:null,b,key:'F'}; }
+const nzFis=(la,lo)=>aspNear(la,lo).find(x=>x.k==='FIA'&&inAsp(x,la,lo));
+// the FIS chart's notes for a place: a tower giving FIS outside its hours, coverage hatched as unreliable
+const NZBAD=(DATA.fisBad||[]);
+function nzFisNote(la,lo){ const z=nzFis(la,lo), o=[]; if(z&&z.x.fn) o.push(z.f? z.x.fn : 'no reliable coverage: '+z.x.fn);
+  if(!(z&&!z.f)&&NZBAD.some(p=>{ let c=false; for(let i=0,j=p.length-1;i<p.length;j=i++){ const a=p[i],b=p[j]; if((a[0]>la)!==(b[0]>la)&&lo<(b[1]-a[1])*(la-a[0])/(b[0]-a[0])+a[1]) c=!c; } return c; })) o.push('coverage unreliable here (chart)');
+  return o.join(' · '); }
+function nzCtafInfo(a){ const z=nzZones(a.la,a.lo,(a.e||0)+1000)[0]||nzZones(a.la,a.lo,(a.e||0)+100)[0], oa=a.c? {f:a.c,src:'OurAirports'} : null, fs=(a.x||[]).find(x=>x[0]==='AFIS'), tw=(a.x||[]).some(x=>x[0]==='TWR');
+  if(z) return {f:z.f, src:'CAA NZ', lab:z.x.z, z, note:nzZN(z)+' '+nzLim(z)+(z.x.tm?' · '+nzTm(z):'')+(z.x.int?` · report every ${z.x.int} min`:'')+(z.x.hr?' · hours: '+z.x.hr:''), other:oa&&oa.f!==z.f?oa:null};
+  if(fs) return {f:fs[2], src:'CAA NZ', note:titleCase(fs[1])+' · outside its hours: check AIP NZ Vol 4', other:oa&&oa.f!==fs[2]?oa:null};
   if(oa) return {f:oa.f, src:oa.src, note:'Unofficial: check the AIP NZ Vol 4 page or the chart'+(tw?' (tower off watch)':'')};
   if(tw) return {f:null, src:'OurAirports', note:'Tower aerodrome: the off-watch frequency is in AIP NZ Vol 4'};
   return {f:'119.1', src:'AIP', note:'Unattended aerodrome default, only where AIP NZ Vol 4 lists no other frequency: this app doesn\'t have Vol 4, so check it'}; }
 /* MBZ row (#sMbz): an MBZ within 5 NM ahead or the one you're in: frequency, transponder, the call, and the time since you last
-   called (a tap marks a call as made). The interval between calls is on the chart: it isn't in the data, so it isn't given here. */
-const MBZ={n:null,t:0,call:0,min:ls.get('mbzMin',0),said:0};
+   called (a tap marks a call as made). Reminder after the zone's own reporting interval (CAA register), or a time you set. */
+const MBZ={n:null,t:0,call:0,min:ls.get('mbzMin',-1),said:0};   // min: -1 = the zone's published interval, 0 = off
 function nzMbzUI(){ const box=$('sMbz'); if(!NZ||!st.pos){ if(!box.hidden) box.hidden=true; return; }
   const alt=st.alt!=null?st.alt:0, now=Date.now(), q=st.nzNow, inz=q&&q.z&&q.z.x.z==='MBZ'? q.z : null, nx=NX.mbz&&NX.mbz.d<=5? NX.mbz : null;
   if(inz){ if(MBZ.n!==inz.n+inz.f){ MBZ.n=inz.n+inz.f; MBZ.t=now; if(!(now-MBZ.call<120e3&&MBZ.cn===MBZ.n)) MBZ.call=0; } } else MBZ.n=null;
   const z=inz||(nx&&nx.z); if(!z||st.out){ box.hidden=true; return; }
-  const cs=sayCallsign($('cSign').value)||'[callsign]', ty=$('cType').value.trim()||'[type]', nm=titleCase(z.n), p=nzPosTxt(st.pos[0],st.pos[1]);
+  const cs=sayCallsign($('cSign').value)||'[callsign]', ty=$('cType').value.trim()||'[type]', nm=nzCall(z), every=MBZ.min<0? z.x.int||0 : MBZ.min, p=nzPosTxt(st.pos[0],st.pos[1]);
   const call=`${nm} traffic, ${ty} ${cs}, ${p}, ${sayLevel(st.alt).replace(/<[^>]+>/g,'')}, ${inz?'':'entering the MBZ, '}[intentions], ${nm}.`;
   const since=t=>{ const m=Math.floor((now-t)/60e3); return m<1?'under a minute':m+' min'; };
-  const due=inz&&MBZ.min>0&&now-(MBZ.call||MBZ.t)>=MBZ.min*60e3;
+  const due=inz&&every>0&&now-(MBZ.call||MBZ.t)>=every*60e3;
   box.className='st nxcls mbz'+(due||!inz||!MBZ.call?' amber':''); box.hidden=false; box.dataset.z=z.n+z.f;
-  box.innerHTML=`<small>${inz?'IN MBZ':'MBZ AHEAD'}</small><b>${esc(z.f)}</b><small class="x">called ✓</small><span>${esc(nm)} ${inz?'':(nx.d<10?nx.d.toFixed(1):Math.round(nx.d))+' NM · '}${esc(nzLim(z))}${z.x.tm?' · <b class="stt">transponder mandatory</b>':''} · ${inz? (MBZ.call? 'last call '+since(MBZ.call)+' ago' : 'no call marked · in '+since(MBZ.t)) : 'call before you enter'}${due?' · <b class="stt">call again</b>':''}<br>${esc(call)}</span>`;
-  if(SAY.cls){ if(!inz) say('mbz|'+z.n, `M B Z ahead, ${Math.max(1,Math.round(nx.d))} mile${Math.round(nx.d)>1?'s':''}, ${nm}, ${sayFreq(z.f)}${z.x.tm?', transponder mandatory':''}`, 10*60e3);
+  box.innerHTML=`<small>${inz?'IN MBZ':'MBZ AHEAD'}</small><b>${esc(z.f)}</b><small class="x">called ✓</small><span>${esc(nm)} ${inz?'':(nx.d<10?nx.d.toFixed(1):Math.round(nx.d))+' NM · '}${esc(nzLim(z))}${z.x.tm?` · <b class="stt">${nzTm(z)}</b>`:''}${z.x.int?` · report every ${z.x.int} min`:''} · ${inz? (MBZ.call? 'last call '+since(MBZ.call)+' ago' : 'no call marked · in '+since(MBZ.t)) : 'call before you enter'}${due?' · <b class="stt">call again</b>':''}<br>${esc(call)}</span>`;
+  if(SAY.cls){ if(!inz) say('mbz|'+z.n, `M B Z ahead, ${Math.max(1,Math.round(nx.d))} mile${Math.round(nx.d)>1?'s':''}, ${nm}, ${sayFreq(z.f)}${z.x.tm&&(!Array.isArray(z.x.tm)||alt>=z.x.tm[0]-50&&alt<=z.x.tm[1])?', transponder mandatory':''}`, 10*60e3);
     else if(due) say('mbzr|'+z.n, `Position report, ${nm}, ${sayFreq(z.f)}`, 60e3); } }
 // "5 miles north-east of Taupo": from the nearest aerodrome within 25 NM, else the nearest town
 function nzPosTxt(la,lo){ return sosPlace(la,lo)||'[position]'; }
@@ -212,7 +225,7 @@ function airStack(la,lo,gnd){
       let u=x.x.u[0];
       if(x.x.u.length>1){ const vs=sectorsAt(la,lo,mid).map(s=>s.f); u=x.x.u.find(e=>vs.includes(e[1]))||u;
         b.alt=x.x.u.filter(e=>e!==u).map(e=>e[0]+' '+e[1]); }
-      b.f=u[1]; b.unit=u[0]; b.us=NZ?'OurAirports':'ERSA'; }
+      b.f=u[1]; b.unit=u[0]; b.us=NZ?'CAA NZ':'ERSA'; }
     if(!b.f){ const u=unitFor(x.k==='CTR'?'CTR':x.k,x.n,mid,la,lo); b.f=u.f; b.unit=u.unit; b.us=u.f?'VATPAC':null; }
     bands.push(b);
   }
@@ -1549,7 +1562,7 @@ function ctafTile(a,pk,P,when){ // one CTAF/TWR tile (ids P+'Ctaf', P+'CtafLbl',
   if(NZ&&P==='s'&&st.pos){ const q=st.nzNow; if(q&&q.lab!=='TWR'){   /* New Zealand: the zone, aerodrome or nothing (nzAt) */
       L.textContent=q.lab; F.textContent=q.f||'—'; W.textContent=q.who; const N=$('sCtafCn');
       let t=q.cn; if(q.ad&&pk&&pk.a===q.ad) t+=pk.d<0.5? ' · overhead' : ` · ${pk.d<10?pk.d.toFixed(1):Math.round(pk.d)} NM ${COMP[Math.round((((pk.b+180)%360+360)%360)/45)%8]}`;
-      if(q.src&&q.src!=='CAA NZ') t+=q.src==='AIP'? ' · default, check Vol 4' : ' · unofficial'; if(N) N.textContent=t;
+      if(q.src&&q.src!=='CAA NZ') t+=q.src==='AIP'? ' · default, check Vol 4' : ' · unofficial'; if(q.lab==='FIS'){ const w=nzFisNote(st.pos[0],st.pos[1]); if(w&&q.f) t+=' · '+w; } if(N) N.textContent=t;
       return {tp:null,ts:null,open:false,CI:{f:q.f,src:q.src,far:!q.ad}}; } }
   let inCtl=null;
   if(!NZ&&P==='s'&&st.pos&&st.alt!=null){ const t=terrainFt(st.pos[0],st.pos[1]), AS=airStack(st.pos[0],st.pos[1],t!=null?t:0), b=AS.bands.find(q=>st.alt>=q.L-50&&st.alt<q.H);
@@ -1577,7 +1590,7 @@ function ctafTile(a,pk,P,when){ // one CTAF/TWR tile (ids P+'Ctaf', P+'CtafLbl',
     let t= ap? titleCase(ap[1]||a.i+' approach').replace(/\bApp\b/,'Approach') : open&&tp.ground&&P==='s'? cn+' Ground' : open? cn+' Tower' : cn+' traffic';
     // where you are from the aerodrome, as you'd say it in a call: "Riddell traffic · 4.2 NM NW" (the bearing reversed: from the field to you)
     if(P==='s'&&pk&&pk.d!=null&&!(open&&tp.ground)){ const r=((pk.b+180)%360+360)%360; t+= pk.d<0.5? ' · overhead' : ` · ${pk.d<10?pk.d.toFixed(1):Math.round(pk.d)} NM ${COMP[Math.round(r/45)%8]}`; }
-    if(NZ){ if(open) t+=' · unofficial, hours not known'; else if(CI.src==='OurAirports') t+=' · unofficial'; }
+    if(NZ){ if(open) t+= a.xS==='Z'? nzOther(a,'TWR',tp.tw[2])+(ts?'':' · check its hours') : ' · unofficial, hours not known'; else if(CI.src==='OurAirports') t+=' · unofficial'; }
     if(N) N.textContent=t; }   // written once (a write then += was two layouts)
   { const n=ntCountTxt(a.i); if(n) W.textContent=W.textContent+n; }
   return {tp,ts,open,CI};
@@ -1803,7 +1816,7 @@ function renderRunways(a,pick,h){
   $('rwList').innerHTML=a.rw.map(r=>{
     const rh=[end(r[0]),end(r[1])].filter(Boolean).join(' ');
     return `<div class="rw" title="${r[8]?r[8]+' m wide':''}"><b>${r[0]}/${r[1]}</b><span>${r[6]?r[6].toLocaleString('en-AU')+' m':''}${r[7]?' '+SURF[r[7]]:''}</span>${rh}</div>`;
-  }).join('') + `<div class="rwnote">${NZ? chip('OurAirports')+' Runways are unofficial: check AIP NZ Vol 4 for lengths, surface and circuit direction. '+(sch?'Drawn from the designator heading (schematic). ':'')+'</div>' : `${chip(a.rw.every(r=>r[9]==='DAH')?'DAH':a.rw.some(r=>r[9]==='DAH')?'DAH':'ERSA')} ${a.rw.some(r=>r[9]==='DAH')?'Thresholds from DAH. ':''}${sch?(appx?'Drawn from the ERSA designator heading and length (schematic, position approximate). ':'Drawn from the ERSA bearing and length (schematic). '):''}${a.rw.some(r=>!r[6])?'ERSA gives no length for '+a.rw.filter(r=>!r[6]).map(r=>r[0]+'/'+r[1]).join(', ')+' (drawn 600 m). ':'Lengths and surface from ERSA. '}${Object.keys(cc).length?'RH = right-hand circuit per ERSA (tap for conditions); other circuits left-hand unless ERSA says otherwise.':'Circuits left-hand unless ERSA says otherwise.'}</div>`}`; }
+  }).join('') + `<div class="rwnote">${NZ? chip('OurAirports')+' Runways are unofficial: check AIP NZ Vol 4 for lengths and surface. '+(Object.keys(cc).length||a.rh?chip('CAA NZ')+' RH = right-hand circuit (NZANR Part 93)'+(a.rh?', which also lists right-hand circuits for '+a.rh.map(d=>'RWY '+d).join(', ')+', not among the runways drawn here':'')+'. ':'No right-hand circuit is listed for this aerodrome (NZANR Part 93). ')+(sch?'Drawn from the designator heading (schematic). ':'')+'</div>' : `${chip(a.rw.every(r=>r[9]==='DAH')?'DAH':a.rw.some(r=>r[9]==='DAH')?'DAH':'ERSA')} ${a.rw.some(r=>r[9]==='DAH')?'Thresholds from DAH. ':''}${sch?(appx?'Drawn from the ERSA designator heading and length (schematic, position approximate). ':'Drawn from the ERSA bearing and length (schematic). '):''}${a.rw.some(r=>!r[6])?'ERSA gives no length for '+a.rw.filter(r=>!r[6]).map(r=>r[0]+'/'+r[1]).join(', ')+' (drawn 600 m). ':'Lengths and surface from ERSA. '}${Object.keys(cc).length?'RH = right-hand circuit per ERSA (tap for conditions); other circuits left-hand unless ERSA says otherwise.':'Circuits left-hand unless ERSA says otherwise.'}</div>`}`; }
   drawAdMap(a,pick,h);
 }
 // drawAdMap redraws only when what it shows changes (aerodrome, size, theme, track-up turn, where you are to the pixel, your heading,
@@ -3720,7 +3733,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
     let lines;
     if(x.k==='FIA'){ if(!x.f) continue; const stacked=(x.lo||0)>0||(x.hik==='AMSL'&&x.hi!=null);   // another area frequency above or below: say where this one starts
       lines=[x.f+(stacked?' '+((x.lo||0)<=0?'SFC':limTxt(x.lo)):'')]; }
-    else if(NZ&&(x.k==='BA'||x.k==='I')) lines=[(x.k==='BA'?x.x.z:x.x.z==='T'?'TRANSIT':'GAA')+(x.f?' '+x.f:'')+(x.x.tm?' TM':''), x.x.uh?'top: chart':limTxt(x.hi), limTxt(x.lo||0)];
+    else if(NZ&&(x.k==='BA'||x.k==='I')) lines=[(x.k==='BA'?x.x.z:x.x.z==='T'?'TRANSIT':'GAA')+(x.f?' '+x.f:'')+(x.x.tm?' TM':''), x.x.uh?(/^base of/.test(x.x.ht||'')?'CTA base':'top: chart'):limTxt(x.hi), x.x.lt?'CTA base':limTxt(x.lo||0)];
     else{
       const gnd=0, top=x.hik==='NOTAM'?'NOTAM':x.hik==='BCTA'?'BCTA':limTxt(limFt(x.hi,x.hik,gnd,0)), bot=x.lok==='AGL'?x.lo+' AGL':x.lok==='NOTAM'?'NOTAM':limTxt(limFt(x.lo,x.lok,gnd,0));
       const cls=x.k==='CTR'?(NZ&&x.x.cc||(x.n.match(/\(([A-Z])\)/)||[])[1]||'D'):x.k==='Q'?'D':x.k;
@@ -4143,7 +4156,7 @@ function planCheck(alt0,gs,dep,tAt){ let alt=alt0, smpWp=null; const pcMem={};  
     // CTAF / TWR of the nearest aerodrome within 10 NM
     let ad=null, dA=0; for(const x of ads){ if(Math.abs(x.la-la)>0.17||Math.abs(x.lo-lo)>0.25) continue; const d=distBrg(la,lo,x.la,x.lo)[0]; if(d<=10&&(!ad||d<dA)){ ad=x; dA=d; } }
     let c=null;
-    if(NZ){ const q=nzAt(la,lo,alt); c= q.lab==='FIS'||q.lab==='ATC'? {key:q.key,quiet:true} : {key:q.key,lab:q.lab,f:q.f||'—',who:(q.z? nzZN(q.z)+' '+nzLim(q.z)+(q.z.x.tm?', transponder mandatory':'') : q.cn)+(q.src==='CAA NZ'?'':q.src==='AIP'?' (default: check Vol 4)':' (OurAirports, unofficial)'),ad:q.ad}; }
+    if(NZ){ const q=nzAt(la,lo,alt); c= q.lab==='FIS'||q.lab==='ATC'? {key:q.lab,quiet:true} : {key:q.key,lab:q.lab,f:q.f||'—',who:(q.z? nzZN(q.z)+' '+nzLim(q.z)+(q.z.x.tm?', '+nzTm(q.z):'')+(q.z.x.int?`, report every ${q.z.x.int} min`:'') : q.cn)+(q.src==='CAA NZ'?'':q.src==='AIP'?' (default: check Vol 4)':' (OurAirports, unofficial)'),ad:q.ad}; }
     else if(ad){ const tw=(ad.x||[]).filter(x=>x[0]==='TWR'), ts=tw.length?twrStatus(ad,new Date(t)):null, open=tw.length&&(ts?ts.on:true), cn=callName(ad.n,ad.i);
       if(open){ let w=tw[0]; if(tw.some(x=>x[4])) w=twrSideAt(ad,la,lo,smpWp,pcMem)||w;
         c={key:'T'+w[2]+ad.i, lab:'TWR'+(w[4]?' '+w[4][0]:''), f:w[2], who:cn+' Tower', ad}; }
@@ -4351,12 +4364,12 @@ function arrJoin(a,R_,best,W){ const r=best||R_[0]; if(!r) return '';
     g+=`<text x="${(x0+(x0<c?4:-4)).toFixed(1)}" y="${(y0+(y0<c?14:-8)).toFixed(1)}" text-anchor="${x0<c?'start':'end'}" font-size="10" font-weight="700" fill="var(--freq)">you</text>`;
     const cmp=COMP[Math.round(((you.b%360)+360)%360/45)%8];
     txt= tw? `You're arriving from the ${cmp}. Tower aerodrome: join as the tower instructs.` :
-      sd>0.2? `You're arriving from the ${cmp}, the circuit side for runway ${esc(r.x)} if the circuit is left-hand.` :
+      sd>0.2? `You're arriving from the ${cmp}, the circuit side for runway ${esc(r.x)}.` :
       sd<-0.2? `You're arriving from the ${cmp}, the dead side (no circuit) for runway ${esc(r.x)}: the usual choice is to cross over the middle of the aerodrome and join crosswind.` :
       `You're arriving from the ${cmp}, along the runway.`; }
   g+='</svg>';
   const K=a.keys||{}; const ht= K.cct? `ERSA circuit height: ${esc(K.cct)}` : 'The app found no circuit height in the ERSA entry: check it.';
-  return `<div class="arr-sec">Joining · runway ${esc(r.x)}${best?' (most headwind)':''} · ${rh?'right':'left'}-hand circuit</div><div class="arrj">${g}<div class="vnote" style="margin:0">${txt}${txt?'<br>':''}This drawing assumes a left-hand circuit: the real direction, height and joining procedure are in AIP NZ Vol 4 (standard overhead join when unsure, unless Vol 4 says otherwise). Check NOTAMs and local procedures.</div></div>`; }
+  return `<div class="arr-sec">Joining · runway ${esc(r.x)}${best?' (most headwind)':''} · ${rh?'right':'left'}-hand circuit</div><div class="arrj">${g}<div class="vnote" style="margin:0">${txt}${txt?'<br>':''}Right-hand circuits are from NZANR Part 93; other ends are drawn left-hand. Height and joining procedure are in AIP NZ Vol 4 (standard overhead join when unsure, unless Vol 4 says otherwise). Check NOTAMs and local procedures.</div></div>`; }
 /* ---------- power lines and obstacles along a path (25 Nov 2026, Michael chose suggestion 12) ----------
    pathHaz([[la, lo, D NM], ...], halfW) -> {W: power lines crossed [{D, la, lo, kv, k, seg, t (terrain ft)}], O: NOTAM obstacles
    within halfW NM [{D, d, la, lo, ft (AMSL), what, lit, seg, t}]}. The lines' heights aren't in the Geoscience Australia data, so
@@ -4549,11 +4562,11 @@ function arrHtml(a){ const now=Date.now(), cn=callName(a.n,a.i), vm=variation(a.
     return {x, hw, xw, rh: cc? cc[0]==='R' : false, why: cc? cc[1] : ''}; });
   const best= W&&W.kt>=3&&!W.vrb&&R_.some(r=>r.hw!=null)? R_.reduce((p,q)=>q.hw>p.hw?q:p) : null; if(best) R_.sort((p,q)=>q.hw-p.hw);   // most headwind first
   h+=`<div class="arr-sec">Runways${W?` · wind ${W.vrb?'VRB':fmt3(W.dir)+'°'+(W.mag?'M':'T')} ${W.kt}${W.gust?'G'+W.gust:''} kt (${esc(W.src)})`:' · no wind: no ATIS, METAR or TAF for it'}</div>`;
-  h+= R_.length? `<table><tbody>${R_.map(r=>`<tr class="${r===best?'best':''}"><td class="k">${esc(r.x)}${r===best?' ✓':''}</td><td>${r.hw==null?'':r.hw>=0?`head ${Math.round(r.hw)}`:`<span class="w">tail ${Math.round(-r.hw)}</span>`}${r.xw==null?'':`, cross ${Math.abs(Math.round(r.xw))}${Math.round(r.xw)?(r.xw>0?' R':' L'):''}`}</td><td>${r.rh?'<b>right-hand</b> circuit':'circuit direction: AIP NZ Vol 4'}<br><small>${esc(r.why||'not in this app: standard left-hand')}</small></td></tr>`).join('')}</tbody></table>`+(W&&(W.vrb||W.kt<3)?'<div class="vnote">Light or variable wind: the ATIS or the traffic in the circuit decide the runway.</div>':best?'<div class="vnote">✓ most headwind. The ATIS (or the traffic in the circuit) decides the runway in use.</div>':'') : '<div class="vnote">No runways in the data.</div>';
+  h+= R_.length? `<table><tbody>${R_.map(r=>`<tr class="${r===best?'best':''}"><td class="k">${esc(r.x)}${r===best?' ✓':''}</td><td>${r.hw==null?'':r.hw>=0?`head ${Math.round(r.hw)}`:`<span class="w">tail ${Math.round(-r.hw)}</span>`}${r.xw==null?'':`, cross ${Math.abs(Math.round(r.xw))}${Math.round(r.xw)?(r.xw>0?' R':' L'):''}`}</td><td>${r.rh?'<b>right-hand</b> circuit':'no right-hand circuit listed (NZANR Part 93)'}<br><small>${esc(r.why||'no right-hand circuit listed in NZANR Part 93 for this end: standard left-hand')}</small></td></tr>`).join('')}</tbody></table>`+(W&&(W.vrb||W.kt<3)?'<div class="vnote">Light or variable wind: the ATIS or the traffic in the circuit decide the runway.</div>':best?'<div class="vnote">✓ most headwind. The ATIS (or the traffic in the circuit) decides the runway in use.</div>':'') : '<div class="vnote">No runways in the data.</div>';
   try{ h+=arrJoin(a,R_,best,W); }catch(e){}
   try{ if(FDB) h+=`<div class="arr-sec">Fuel</div><div class="adfuel" style="margin:0">${fuelHtml(a)}</div>`; }catch(e){}
   const K=a.keys||{}; const kk=[]; if(K.cct) kk.push(`circuit ${esc(K.cct)}`); if(K.heli) kk.push(`helicopters ${esc(K.heli)}`); if(K.entry) kk.push(`CTR entry ${esc(K.entry)}`); if(K.rpts) kk.push(`reporting points ${esc(K.rpts)}`);
-  h+=`<div class="arr-sec">AIP NZ Vol 4</div><div class="vnote" style="margin-top:0">${kk.length?kk.join(' · '):'This app has no Vol 4 pages yet: read this aerodrome\'s procedures, circuit direction and height there.'}</div>`;
+  h+=`<div class="arr-sec">AIP NZ Vol 4</div><div class="vnote" style="margin-top:0">${kk.length?kk.join(' · '):'This app has no Vol 4 pages yet: read this aerodrome\'s procedures and circuit height there.'}</div>`;
   // NOTAMs and SUPs
   const N=ntFor(a.i); h+=`<div class="arr-sec">NOTAMs (${N.length})</div>`+(N.length? '<ul style="margin:0;padding-left:18px">'+N.slice(0,6).map(n=>`<li>${esc(String(n.text||'').split('\n')[0].slice(0,140))}</li>`).join('')+'</ul>' : `<div class="vnote" style="margin-top:0">${ntHave()?'None current for '+esc(a.i)+'.':'Not in this app: get a briefing.'}</div>`);
   try{ const L=supFor(a); if(L.length) h+=`<div class="arr-sec">AIP SUP / AIC (${L.length})</div><div class="notams sup">${L.map(supItem).join('')}</div>`; }catch(e){}
@@ -5063,7 +5076,8 @@ function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
         else if(!NX.ctaf2&&q.f&&q.f!==NX.ctaf.f&&q.key!==NX.ctaf.key) NX.ctaf2={f:q.f,lab:q.lab,u:q.z?titleCase(q.z.n):q.who,d:D};
         const bx=AS.bands.find(b=>altFt>=b.L-50&&altFt<b.H);
         if(!NX.cls&&clsOk&&D<=10&&bx&&!bx.out){ const ck=clsKey(bx,AS.prd.find(p=>altFt>=p.L-50&&altFt<p.H&&p.k==='R')); if(ck.key!==clsNow&&(ck.prd||/^(A|C|D)$/.test(ck.k))) NX.cls={...ck,b:bx,d:D}; }
-        if(D>10&&NX.ctaf&&NX.ctaf2) break; } }
+        if(!NX.area&&bx&&bx.k==='G'&&bx.f&&bx.f!==(cur&&cur.f)) NX.area={f:bx.f,k:'G',unit:bx.unit,d:D};
+        if(D>10&&NX.ctaf&&NX.ctaf2&&NX.area) break; } }
     else if(path.length){
       let la0=90,la1=-90,lo0=360,lo1=-360; for(const [a,o] of path){ la0=Math.min(la0,a); la1=Math.max(la1,a); lo0=Math.min(lo0,o); lo1=Math.max(lo1,o); }
       const pad=10/60, padl=pad/Math.cos(la*R);
@@ -5103,8 +5117,8 @@ function nextFreqs(la,lo,altFt,ctafNow,adNow,cur,clsNow){
   clsNext(dd);
   // distance before the name, so a narrow tile cuts the name, not the distance
   // a path but nothing changes on it (out to 80 NM): say so, so a blank line isn't taken for "not working" (7 Dec 2026)
-  if(NZ){ const o=q=>`${q.lab==='FIS'?'':q.lab+' '}${q.f?`<b>${q.f}</b>`:q.lab==='FIS'?'clear of zones':'(chart)'} in ${dd(q.d)} NM${q.lab==='FIS'?'':' · '+esc(q.u)}`;
-    $('sCtafNx').innerHTML= NX.ctaf? 'next '+o(NX.ctaf)+(NX.ctaf2?' · then '+o(NX.ctaf2):'') : NX.has? 'no change ahead' : ''; $('sAreaNx').innerHTML=''; return; }
+  if(NZ){ const o=q=>`${q.lab} ${q.f?`<b>${q.f}</b>`:q.lab==='FIS'?'no reliable cover':'(chart)'} in ${dd(q.d)} NM${q.lab==='FIS'&&!q.f?'':' · '+esc(q.u)}`;
+    $('sCtafNx').innerHTML= NX.ctaf? 'next '+o(NX.ctaf)+(NX.ctaf2?' · then '+o(NX.ctaf2):'') : NX.has? 'no change ahead' : ''; $('sAreaNx').innerHTML= NX.area&&!(NX.ctaf&&NX.ctaf.f===NX.area.f)&&!(NX.ctaf2&&NX.ctaf2.f===NX.area.f)? `next <b>${NX.area.f}</b> in ${dd(NX.area.d)} NM · ${esc(unitShort(NX.area.unit))}` : NX.has&&!NX.area? 'no change ahead' : ''; return; }
   $('sCtafNx').innerHTML= NX.ctaf? (NX.ctaf.a? `next ${NX.ctaf.lab?NX.ctaf.lab+' ':''}<b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.u? unitShort(NX.ctaf.u) : NX.ctaf.a.i)}` : `next ${NX.ctaf.lab==='CTAF'?'':NX.ctaf.lab+' '}<b>${NX.ctaf.f}</b> in ${dd(NX.ctaf.d)} NM · ${esc(NX.ctaf.u)}`+(NX.ctaf2? ` · then ${NX.ctaf2.lab?NX.ctaf2.lab+' ':''}<b>${NX.ctaf2.f}</b> ${esc(NX.ctaf2.a.i)} in ${dd(NX.ctaf2.d)}` : '')) : NX.has? 'no change ahead' : '';
   $('sAreaNx').innerHTML= NX.area? `next ${NX.area.k&&NX.area.k!=='G'&&NX.area.k!=='E'?'ATC ':''}<b>${NX.area.f}</b> in ${dd(NX.area.d)} NM · ${esc(unitShort(NX.area.unit))}` : NX.has? 'no change ahead' : '';
 }
@@ -6085,7 +6099,7 @@ function render0(){
   renderGo(h,varE); pfMark('go to');
   facPrefetch();
   if(a.a) html+=freqRow('ATIS',a.a[0],`Aerodrome terminal information${a.a.length>1?' · also '+a.a.slice(1).join(', '):''}${a.an?' · VOR '+a.an.join(', '):''} ${chip(SRC[a.aS])}`);
-  if(a.w && !(a.a||[]).includes(a.w)) html+=freqRow('AWIS',a.w,`Automatic weather${a.wn?' · also on the VOR '+a.wn.join(', '):''} ${chip(SRC[a.wS])}`);
+  if(a.w && !(a.a||[]).includes(a.w)) html+=freqRow('AWIB',a.w,`Automatic weather${a.wn?' · also on the VOR '+a.wn.join(', '):''} ${chip(SRC[a.wS])}`);
   else if(a.wn&&!a.w) html+=freqRow('AWIS','',`Automatic weather on the VOR <b class="mono">${a.wn.join(', ')}</b> (NAV receiver) ${chip('ERSA')}`);   /* 5 Dec 2026 audit: AWIS only on a navaid frequency */
   if(a.x){ const seen=new Set();
     for(const x of a.x.filter(x=>XLAB.includes(x[0]))){
@@ -6093,8 +6107,9 @@ function render0(){
       const nm=esc(x[1]?titleCase(x[1]):a.i+' '+x[0].toLowerCase())+(x[4]?' <em>'+x[4]+'</em>':'');
       const ev=x[5]?`<br><span class="ev">ERSA: “${esc(x[5].split(' / ')[0])}”</span>`:'';
       const multi=x[0]==='TWR' && !x[4] && a.x.filter(y=>y[0]==='TWR').length>1 ? '<br><span class="ev">More than one tower frequency is listed: the ATIS says which to use</span>':'';
-      html+=freqRow(x[0]==='SMC'?'GND':(x[4]?'TWR '+x[4][0]:x[0]),x[2],`${nm}${x[3]&&!/^\(\d/.test(x[3])?' · '+esc(x[3]):''} ${chip(SRC[a.xS])}${ev}${multi}`);
+      html+=freqRow(x[0]==='SMC'?'GND':(x[4]?'TWR '+x[4][0]:x[0]),x[2],`${nm}${NZ&&x[3]==='HO'?' · part-time: hours by AIP supplement or NOTAM':x[3]&&!/^\(\d/.test(x[3])?' · '+esc(x[3]):''} ${chip(SRC[a.xS])}${ev}${multi}`);
     } }
+  if(a.oa) html+=`<div class="vnote">OurAirports also lists ${esc(a.oa.join(', '))}: not in AIP NZ GEN 3.7.</div>`;
   if(a.fia){ for(const f of a.fia) html+=freqRow('AREA',f[1],`<em>${esc(titleCase(f[0]))}</em>${f[2]?' · '+esc(f[2].toLowerCase()):''} at ${a.i} ${chip('ERSA')}`); }
 
   // airspace & frequency at your position, by altitude (DAH-derived)
@@ -6121,6 +6136,7 @@ function render0(){
                : `Class ${cur.k==='CTR'?cur.ctrCls:cur.k} · <em>${esc(cur.unit||'frequency on the chart')}</em>${cur.k==='E'?'':' · clearance required'}${cur.alt&&cur.alt.length?`<br>Also lists ${esc(cur.alt.slice(0,3).join(', '))}${cur.alt.length>3?' …':''}`:''}`;
     let sub=`${what} ${chip(cur.us)}<br><span class="tag">${limTxt(cur.L)}–${limTxt(cur.H)}</span> ${chip(ASRC)}${SHORE_NOTE(cur)}${altKnown?'':' <span class="tag w">alt unknown · SFC assumed</span>'}`;
     for(const r of AS.rev) sub+=`<br><span class="tag w">${esc(titleCase(r.x.n))}: tower likely closed now, so class G</span> <span class="ev">ERSA ${r.a.i}: “${esc(r.ev)}”</span>`;
+    if(NZ&&cur.k==='G'){ const w=nzFisNote(la,lo); sub+='<br><span class="ev">Flight information'+(w?': '+esc(w):'')+'. Area edges are approximate; if there is no reply, try the next area.</span>'; }
     if(above) sub+=`<br>Above ${limTxt(above.L)}: class ${above.k==='CTR'?above.ctrCls:above.k}${above.f?` <b class="mono">${above.f}</b>`:''}`;
     html+=freqRow(cur.k==='G'||cur.k==='E'?'AREA':'ATC',cur.f,sub,cur.k==='G'||cur.k==='E'?'':'ctl');
   } else html+=freqRow('AREA','', 'No airspace data here');
@@ -6158,7 +6174,7 @@ function render0(){
     { const ll=areaLL(AS,cur), u=cur? unitShort(cur.unit) : ''; $('sAreaWho').textContent=u+(ll?(u?' · ':'')+ll:''); } if(spl&&!capp) $('sAreaWho').textContent=unitShort(T.tp.tw[1]||cur.unit); if(capp) $('sAreaWho').textContent=unitShort(capp[1]||'')+' · zone transit'; }
   { // no aerodrome within 10 NM: the CTAF tile shows the area frequency, the same as the AREA tile: one tile, with both "next" lines
     // (Michael: "Dedup the tiles")
-    const f=$('sCtaf').textContent, aF=$('sArea').textContent, dup=!!st.out||(NZ? aF==='—'||f===aF : st.ctafFar&&f!=='—'&&f===aF);   /* NZ: no area frequency in the data, so no empty AREA tile */
+    const f=$('sCtaf').textContent, aF=$('sArea').textContent, dup=!!st.out||(NZ? aF==='—'||f===aF : st.ctafFar&&f!=='—'&&f===aF);   /* NZ: no empty AREA tile where the charts show no FIS coverage or in a CTA */
     if(st.out) $('sCtafNx').innerHTML=$('sAreaNx').innerHTML='';
     $('sAreaBox').classList.toggle('dup',dup); $('sCtafBox').classList.toggle('solo',dup);
     if(dup&&$('sAreaNx').innerHTML){ const nc='no change ahead', L=[$('sCtafNx').innerHTML,$('sAreaNx').innerHTML], real=L.filter(t=>t&&t!==nc);   // "no change ahead" once, and only when neither line has a next
@@ -7054,7 +7070,7 @@ function pointFreqs(la,lo){   // map menu: every frequency for the pressed point
     const L=[];
     if(CI.f) L.push(fq(CI.lab||'CTAF',CI.f,(tw.length?(open?'outside TWR HR':'TWR closed'):'')+(CI.src!=='ERSA'?' '+esc(CI.src):''),open?'var(--dim)':''));
     if(ad.a) L.push(fq('ATIS',ad.a.join(' / ')));
-    if(ad.w&&!(ad.a||[]).includes(ad.w)) L.push(fq('AWIS',ad.w));
+    if(ad.w&&!(ad.a||[]).includes(ad.w)) L.push(fq('AWIB',ad.w));
     const seen=new Set();
     for(const x of (ad.x||[]).filter(x=>XLAB.includes(x[0]))){ const k=x[0]+x[2]; if(seen.has(k)) continue; seen.add(k);
       const twrOnly=['TWR','GND','SMC','DEL'].includes(x[0]), off=twrOnly&&tw.length&&!open;
@@ -7063,7 +7079,7 @@ function pointFreqs(la,lo){   // map menu: every frequency for the pressed point
     for(const f of (ad.fia||[])) L.push(fq('AREA',f[1],esc(unitShort(f[0]))));
     c=`<div class="mm-grp"><div class="mm-h">${esc(ad.i)} ${esc(titleCase(ad.n||''))}${dd}${tw.length?(open?' · TWR open':' · TWR closed'):''}</div>${L.join('')}</div>`; }
   if(NZ){ const Z=aspNear(la,lo).filter(z=>(z.k==='BA'||z.k==='I')&&inAsp(z,la,lo)).sort((a,b)=>(a.k==='BA'?0:1)-(b.k==='BA'?0:1)||(a.lo||0)-(b.lo||0));
-    c+= Z.length? `<div class="mm-grp"><div class="mm-h">Zones here (CAA NZ)</div>${Z.map(z=>`<span><small>${z.k==='BA'?z.x.z:z.x.z==='T'?'Transit lane':'GAA'}</small> <b>${z.f||'—'}</b> <small>${esc(titleCase(z.n))} · ${nzLim(z)}${z.x.tm?' · transponder mandatory':''}</small></span>`).join('')}</div>` : `<div class="mm-grp"><div class="mm-h">No MBZ or CFZ here: FISCOM frequency on the chart</div></div>`; }
+    c+= Z.length? `<div class="mm-grp"><div class="mm-h">Zones here (CAA NZ)</div>${Z.map(z=>`<span><small>${z.k==='BA'?z.x.z:z.x.z==='T'?'Transit lane':'GAA'}</small> <b>${z.f||'—'}</b> <small>${esc(titleCase(z.n))} · ${nzLim(z)}${z.x.tm?' · '+nzTm(z):''}${z.x.int?` · report every ${z.x.int} min`:''}${z.x.hr?' · '+esc(z.x.hr):''}${z.x.atc?' · ATC: '+esc(z.x.atc):''}</small></span>`).join('')}</div>` : `<div class="mm-grp"><div class="mm-h">No MBZ or CFZ here</div></div>`; const w=nzFisNote(la,lo); if(w) c+=`<div class="mm-grp"><div class="mm-h">Flight information: ${esc(w)}</div></div>`; }
   else if(!ad){ const ba=baAt(la,lo); c=`<div class="mm-grp"><div class="mm-h">No aerodrome within 10 NM</div>${ba&&ba.f? fq('CTAF',ba.f,esc(titleCase(ba.n))+' BA') : fq('CTAF','126.7','AIP default')}</div>`; }
   const t=terrainFt(la,lo), AS=airStack(la,lo,t!=null?t:0), cur=AS.bands.find(q=>altFt>=q.L-50&&altFt<q.H)||AS.bands[AS.bands.length-1];
   const rows=[], seenB=new Set();
@@ -7249,7 +7265,7 @@ function twrRules(a){   // "[When RWY 17 or 35 in use,] ARR ... from the S ... r
    Returns null when nothing parses; callers then assume the tower is active. */
 const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 function twrStatus(a,now=new Date()){
-  if(NZ) return nzTwOff(a)? {on:false,today:'off watch (set by you)',hds:false} : null;   /* no tower hours in the NZ data */
+  if(NZ) return nzTwOff(a)? {on:false,today:'off watch (set by you)',hds:false} : (a.x||[]).some(x=>x[0]==='TWR'&&x[3]==='H24')? {on:true,today:'H24',hds:false} : null;   /* GEN 3.7 gives H24, or HO: hours by supplement and NOTAM, not in this data */
   const L=a.cnotes||[]; if(a.utc==null) return null;
   const isHdr=l=>/\bTWR(?: and APP|\/APP)? HRS?\b/.test(l);
   const hds=isHDS(a.st,now), off=a.utc+(hds?1:0), loc=new Date(now.getTime()+off*3600e3);
@@ -7389,7 +7405,7 @@ function renderCalls(a,pick,varE){
     station=T(tw); posV=rp; altV=inAlt; atisV=atisL||'<i>[ATIS]</i>';
     $('callsAt').textContent=tw+' · '+tf;
     modeTxt=`<b>Controlled aerodrome</b> · ${twAll}${gn?` · ${gn} ${gnd[2]}`:''}${a.a?` · ATIS ${a.a[0]}`:''}<br>`+
-      (ts? `Tower: ${ts.today||'none'}${ts.hds?' (daylight saving)':''}: <b>${ts.on?'tower likely active':'tower likely closed'}</b>. Public holidays and NOTAMs not included; confirm on the ATIS.` : 'Tower frequency from OurAirports (unofficial) and its hours are not in this app: <b>tower assumed on watch</b>. Confirm on the ATIS, AIP NZ Vol 4 or the chart, or mark it off watch on the aerodrome card.');
+      (ts? `Tower: ${ts.today||'none'}${ts.hds?' (daylight saving)':''}: <b>${ts.on?'tower likely active':'tower likely closed'}</b>. Public holidays and NOTAMs not included; confirm on the ATIS.` : 'This tower is part-time and its hours (AIP supplement, NOTAM) are not in this app: <b>tower assumed on watch</b>. Confirm on the ATIS or by NOTAM, or mark it off watch on the aerodrome card.');
     if(a.a) calls.push(['Before first contact',`Listen to ATIS ${a.a[0]} and note the information letter${heli?'. Nominate your landing site or aiming point on first contact':''}.`]);
     if(gn) calls.push(['Taxi · '+gn+' '+gnd[2],`${T(gn)}, ${type} ${cs}, <i>[position on aerodrome]</i>, received ${atisL||'<i>[ATIS]</i>'}, request taxi ${heli?'<i>[for aiming point / HLS]</i> ':''}for <i>[circuits / VFR departure to the …]</i>.`]);
     const twOf=side=>{ const t=twrs.find(t=>t[4]===side)||twSide; return [titleCase(t[1]), t[2], t[4]||'']; };
@@ -7400,7 +7416,7 @@ function renderCalls(a,pick,varE){
     else calls.push(['Circuit',`${cs}, downwind <i>[full stop / touch and go]</i>.`]);
     calls.push(['Leaving the CTR',`Follow ATC instructions, and ask for the frequency and transponder code to use next if you are not told. ${a.fia?`For class G, ERSA lists ${T(titleCase(a.fia[0][0]))} ${a.fia[0][1]}.`:''}`]);
     const viaNote = TP.via ? ` Arriving via ${TP.via.rp}: ERSA says “${esc(TP.via.text)}”, so ${twSide[4]||''} ${twSide[2]}${TP.via.rwys.length?` when RWY ${TP.via.rwys.join(' or ')} is in use (pick the runway above if it's another one)`:''}.` : '';
-    note='Controlled aerodrome calls. Frequencies here are unofficial: check AIP NZ Vol 4 or the chart. Read back clearances, runway and QNH. Words in brackets are yours to fill.'+(TP.via?viaNote:sideNote);
+    note='Controlled aerodrome calls. Frequencies from AIP NZ GEN 3.7: the chart or the ATIS may give another first. Read back clearances, runway and QNH. Words in brackets are yours to fill.'+(TP.via?viaNote:sideNote);
   } else {
     const id=`${T(loc)} traffic, ${type} ${cs}`, end=`, ${T(loc)}`;
     $('callsAt').textContent=loc+' traffic · '+(CI.f||'—');
@@ -7414,7 +7430,7 @@ function renderCalls(a,pick,varE){
       ['Entering runway',`${id}, ${heli?'lifting from <i>[location]</i>':'lining up '+rwy} for <i>[departure direction / circuits]</i>${end}.`],
       ['Departing',`${id}, departed ${heli?'<i>[location]</i>':rwy}, climbing to <i>[level]</i>, tracking <i>[direction]</i>${end}.`],
     ];
-    note=(atField?'You are at the aerodrome, so the inbound position is a placeholder: make the call with your actual distance and direction. ':'')+'Uncontrolled aerodrome calls. In an MBZ, calls are required on entry, joining, entering a runway and at the interval on the chart. Check AIP NZ Vol 4 for this aerodrome\'s own procedures. Position and level are filled in from GPS. Start and end each call with the location name. Words in brackets are yours to fill.';
+    note=(atField?'You are at the aerodrome, so the inbound position is a placeholder: make the call with your actual distance and direction. ':'')+'Uncontrolled aerodrome calls. In an MBZ, calls are required on entry, joining, entering a runway and at the interval published for the zone. Check AIP NZ Vol 4 for this aerodrome\'s own procedures. Position and level are filled in from GPS. Start and end each call with the location name. Words in brackets are yours to fill.';
   }
   // clearance request (trial): controlled airspace (class A/C/D or a control zone) ahead within 10 NM at your level, from
   // the NEXT CLASS check; the unit and frequency are the ones that alert names (a split tower by your side)
@@ -8017,7 +8033,7 @@ if(ls.get('gdAfter',false)){ ls.set('gdAfter',false); if(gdOn()) setTimeout(()=>
 function appUpdated(){ if(!APP_BUILT) return ''; const d=new Date(APP_BUILT), m=(Date.now()-APP_BUILT)/60000;
   const ago= m<1?'just now' : m<60?Math.round(m)+' min ago' : m<48*60?Math.round(m/60)+' h ago' : Math.round(m/1440)+' days ago';
   return d.toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+' ('+ago+')'; }
-function setFoot(){ $('foot').innerHTML=`${APP_BUILT?`<div class="upd">App updated <b>${appUpdated()}</b></div>`:''}<b>Not an authoritative source.</b> Always confirm against AIP New Zealand, the current VNC charts and NOTAMs. Airspace, MBZ and CFZ (with their frequencies): derived from CAA NZ data effective ${META.nz}, simplified for the map. Aerodromes, runways, tower, ATIS and other aerodrome frequencies: OurAirports (${META.oa}), <b>unofficial</b>. FISCOM and CTA frequencies, tower hours, circuit directions, NOTAMs and weather are not in this app. Coastline LINZ, urban areas Stats NZ, place names NZ Gazetteer (LINZ), power lines Transpower (all CC BY 4.0). Terrain: ${TER.ok?'SRTM 30\u2033 grid (highest point per cell), loaded':'SRTM terrain not installed (see README)'}. Bearings magnetic (WMM ${DATA.var.epoch}). ${GEO&&GPS_ELLIPSOID?'GPS altitude: the phone gives height above the WGS84 ellipsoid, converted to height above mean sea level with the EGM96 geoid (0.25° grid), the datum of the SRTM terrain and the AIP. ':''} Data built ${DATA.built}.${META.next?` Next AIRAC (ERSA ${META.next[2]}) is stored and takes over at ${new Date(META.next[0]).toISOString().slice(0,16).replace('T',' ')} UTC.`:''}${URB.length?'':''}<span id="offl"></span>`; offlineStatus(); }
+function setFoot(){ $('foot').innerHTML=`${APP_BUILT?`<div class="upd">App updated <b>${appUpdated()}</b></div>`:''}<b>Not an authoritative source.</b> Always confirm against AIP New Zealand, the current VNC charts and NOTAMs. Airspace, MBZ and CFZ (with their frequencies): derived from CAA NZ data effective ${META.nz} (NZANR Part 71), simplified for the map. Tower, approach, ATIS and flight service frequencies and FIS areas: AIP New Zealand GEN 3.7 and 3.4, effective ${META.aip}; FIS area edges are approximate. Right-hand circuits: NZANR Part 93. Runways, aerodrome positions and unattended aerodrome frequencies: OurAirports (${META.oa}), <b>unofficial</b>. CTA frequencies, part-time tower hours, aerodrome procedures, NOTAMs and weather are not in this app. Coastline LINZ, urban areas Stats NZ, place names NZ Gazetteer (LINZ), power lines Transpower (all CC BY 4.0). Terrain: ${TER.ok?'SRTM 30\u2033 grid (highest point per cell), loaded':'SRTM terrain not installed (see README)'}. Bearings magnetic (WMM ${DATA.var.epoch}). ${GEO&&GPS_ELLIPSOID?'GPS altitude: the phone gives height above the WGS84 ellipsoid, converted to height above mean sea level with the EGM96 geoid (0.25° grid), the datum of the SRTM terrain and the AIP. ':''} Data built ${DATA.built}.${META.next?` Next AIRAC (ERSA ${META.next[2]}) is stored and takes over at ${new Date(META.next[0]).toISOString().slice(0,16).replace('T',' ')} UTC.`:''}${URB.length?'':''}<span id="offl"></span>`; offlineStatus(); }
 setFoot(); facLoad();
 // keep the "(… ago)" part current: it was worked out once when the page loaded, so an app left open kept saying "just now"
 setInterval(()=>{ const e=$('foot').querySelector('.upd b'); if(e) e.textContent=appUpdated(); },60000);

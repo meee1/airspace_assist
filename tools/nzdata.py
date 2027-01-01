@@ -15,8 +15,13 @@ Airspace rows are the app's: [class, name, lo, loKind, hi, hiKind, freq, poly, e
   CTR/CTA -> CTR (extra.cc = class) / C / D · R -> R · danger and military -> Q · MBZ, CFZ -> BA with extra.z 'MBZ'|'CFZ'
   gliding areas and transit lanes -> I (information only) with extra.z 'GAA'|'T' · extra.tm 1 = transponder mandatory
   extra.uh 1 = the file gives no upper limit ("FL 999": unspecified or variable) -> the app says to see the chart.
-Nothing is made up: an area without a frequency in the file has none here. Tower, ATIS and aerodrome frequencies are
-OurAirports' (unofficial; tagged in the app), used only until the AIP New Zealand Volume 4 data is available.
+  FIS areas -> FIA (extra.fn = the chart's note); extra.call, .int (minutes between reports), .tm [from, to] ft, .ht / .lt (limit in words)
+Nothing is made up: an area without a frequency in the file has none here.
+
+tools/nzaip.json (from tools/nzaip.py: the AIP New Zealand and NZANR PDFs) is laid over that by official(), and wins: tower,
+approach, ground, ATIS, AWIB and flight service frequencies (GEN 3.7), FIS areas (GEN 3.4), right-hand circuits (NZANR Part 93), and
+the register's own limits, boundaries, calls, reporting intervals, authorities and hours (NZANR Part 71). OurAirports is left only
+where those have nothing (runways, unattended aerodromes), still tagged unofficial.
 """
 import collections, csv, json, math, os, re, sys, time, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'nz')
@@ -161,6 +166,42 @@ def aerodromes(d):
     L = sorted(A.values(), key=lambda a: a['i']); print('aerodromes', len(L), 'heliports', sum(a.get('t') == 'H' for a in L), 'with runways', sum('rw' in a for a in L), 'towers', [a['i'] for a in L if any(x[0] == 'TWR' for x in a.get('x', []))])
     return L
 
+# ---------- the official data (tools/nzaip.json) ----------
+def official(ap, asp, J):
+    A = {a['i']: a for a in ap}
+    for i, L in J['ats'].items():
+        a = A[i]; old = {(x[0], x[2]) for x in a.pop('x', [])}; a.pop('xS', None); new = {f for _, _, f, _ in L}; x = [[k, n, f, h] for k, n, f, h in L if k not in ('ATIS', 'AWIB')]
+        if x: a['x'] = x; a['xS'] = 'Z'
+        for k, q in (('ATIS', 'a'), ('AWIB', 'w')):
+            v = [f for s, _, f, _ in L if s == k]
+            if v: a[q] = v if q == 'a' else v[0]; a[q + 'S'] = 'Z'
+        gone = sorted(f'{k} {f}' for k, f in old if f not in new)
+        if gone: a['oa'] = gone; print('  OurAirports differs from GEN 3.7 at', i, gone)
+    for i, L in J['rh'].items():
+        a = A.get(i)
+        if not a: print('  right-hand circuits for', i, L, ': not in the aerodrome list'); continue
+        E = {e for r in a.get('rw', []) for e in r[:2]}; a['cct'] = {d: ['R', 'Right-hand circuit (NZANR Part 93)'] for d in L if d in E}; a['rh'] = [d for d in L if d not in E]
+        for k in ('cct', 'rh'): a.pop(k) if not a[k] else 0
+    sua, moved = {}, 0
+    for z in asp:
+        g = J['reg'].get(z[8]['id']); x = z[8]
+        if not g: continue
+        if g.get('p'): z[7] = [[round(v, 5) for v in q] for q in dp(g['p'] + g['p'][:1], 0.0001)[:-1]]; moved += 1
+        if g['lo']: z[2:4] = [g['lo'][0] * (100 if g['lo'][1] == 'FL' else 1), 'FL' if g['lo'][1] == 'FL' else 'AMSL']
+        if g['hi'] and g['hi'][0] < (999 if g['hi'][1] == 'FL' else 99900): z[4:6] = [g['hi'][0] * (100 if g['hi'][1] == 'FL' else 1), 'FL' if g['hi'][1] == 'FL' else 'AMSL']; x.pop('uh', None)
+        m = re.match(r'(\d{3,5}) ?ft', g.get('hiT', ''))
+        if m: z[4:6] = [int(m[1]), 'AMSL']; x.pop('uh', None)
+        base = lambda t: 'base of controlled airspace' if re.match(r'LL CA|Lower limit of controlled', t, re.I) else t
+        for k, v in (('ht', g.get('hiT') and base(g['hiT'])), ('lt', g.get('loT') and base(g['loT'])), ('call', g.get('call')), ('int', g.get('int')), ('tm', g.get('tm'))):
+            if v: x[k] = v
+        if (g.get('hr') or 'H24') != 'H24': x['hr'] = g.get('hrT') or g['hr']
+        if z[0] == 'Q' or g.get('act'):   # who to ask
+            sua[x['id']] = {k: v for k, v in (('st', ''), ('lim', ''), ('hr', g.get('hr', '')), ('auth', g.get('auth', '')), ('ph', g.get('tel', '')), ('act', g.get('act', ''))) if v or k in ('st', 'lim')}
+        if z[0] == 'I' and g.get('atc'): x['atc'] = g['atc']
+    for u, f, lrg, p, note in sorted(J['fis'], key=lambda q: abs(area(q[3]))): asp.append(['FIA', (u or 'No reliable coverage').upper(), 0, 'AMSL', None, 'BCTA', f, p, {k: v for k, v in (('fn', note), ('lrg', lrg)) if v}])
+    # (smallest first: the first one holding a point is used, and Napier's 124.8 area lies inside the 125.6 one)
+    print('official data: services at', len(J['ats']), 'aerodromes, right-hand circuits at', sum('cct' in a or 'rh' in a for a in ap), ', boundaries', moved, ', danger/military contacts', len(sua), ', FIS areas', len(J['fis'])); return sua
+
 # ---------- open data services ----------
 def arcgis(url, fields, tol, where='1=1'):
     out, off = [], 0
@@ -218,16 +259,17 @@ def lines(d):
 def main():
     d = sys.argv[1]; ep = float(sys.argv[sys.argv.index('--epoch') + 1]) if '--epoch' in sys.argv else 2027.0
     if '--fetch' in sys.argv: fetch(d)
-    ap = aerodromes(d); twr = {a['n']: (a['n'].title(), next(x[2] for x in a['x'] if x[0] == 'TWR')) for a in ap if any(x[0] == 'TWR' for x in a.get('x', []))}
+    J = json.load(open(os.path.join(HERE, 'nzaip.json'))); ap = aerodromes(d); official(ap, [], J); twr = {a['n']: (a['n'].title(), next(x[2] for x in a['x'] if x[0] == 'TWR')) for a in ap if any(x[0] == 'TWR' for x in a.get('x', []))}
     asp, eff = airspace(os.path.join(d, 'nz.txt'), twr)
+    sua = official(ap, asp, {**J, 'ats': {}, 'rh': {}})
     zones = {x[1] for x in asp if x[0] == 'CTR'}; print('control zones without a tower entry:', sorted(z for z in zones if not any(z.startswith(w) for w in twr)))
     print('towers without a control zone:', sorted(w for w in twr if not any(z.startswith(w) for z in zones)))
     from pygeomag import GeoMag
     g = GeoMag(); var = dict(la0=-48, lo0=165, st=1, epoch=ep, g=[[round(g.calculate(glat=la, glon=lo, alt=0, time=ep).d, 1) for lo in range(165, 181)] for la in range(-48, -32)])
     urb = urban(d); dt = time.strptime(eff, '%d %B %Y'); cyc = time.strftime('%d %b %Y', dt).upper()
     os.makedirs(OUT, exist_ok=True); w = lambda n, v: (open(os.path.join(OUT, n), 'w').write(json.dumps(v, ensure_ascii=False, separators=(',', ':'))), print(n, os.path.getsize(os.path.join(OUT, n)) // 1024, 'KB'))
-    w('data.json', {'built': time.strftime('%Y-%m-%d'), 'meta': {'nz': cyc, 'airspace': 'CAA NZ', 'oa': time.strftime('%Y-%m-%d', time.gmtime(os.path.getmtime(os.path.join(d, 'airports.csv'))))},
-                    'ap': ap, 'sec': [], 'bnd': {}, 'asp': asp, 'vw': [], 'na': [], 'iw': [], 'sua': {'areas': {}, 'ra': {}}, 'var': var})
+    w('data.json', {'built': time.strftime('%Y-%m-%d'), 'meta': {'nz': cyc, 'airspace': 'CAA NZ', 'aip': J['eff'][-1], 'oa': time.strftime('%Y-%m-%d', time.gmtime(os.path.getmtime(os.path.join(d, 'airports.csv'))))},
+                    'ap': ap, 'sec': [], 'bnd': {}, 'asp': asp, 'vw': [], 'na': [], 'iw': [], 'sua': {'areas': sua, 'ra': {}}, 'fisBad': J['bad'], 'var': var})
     w('urban.json', {'urb': urb, 'sal': places(d, urb)})
     w('powerlines.json', {'src': 'Transpower New Zealand, Transmission Lines (CC BY 4.0)', 'got': time.strftime('%Y-%m-%d'), 'l': lines(d)})
     rings = [{'r': r} for f in json.load(open(os.path.join(d, 'coast.json'))) for r in (f.get('geometry') or {}).get('rings', []) if len(r) > 3 and area(r) > 0 and all(165 < p[0] < 180 for p in r)]

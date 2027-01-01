@@ -8,7 +8,7 @@ import re, sys
 # no New Zealand data or service behind these
 HIDE = ['#adFac', '#facDlg', '#ersaProc', '#fuelLeg', '#adSup', '#adFuel', '#bAirac', '#airacBar', '#mapChart', '#mapFuel', '#mapWx', '#chartBox', '#os-chart',
         '#optsNav [data-os="os-chart"]', '#bAll', '#ntSet .nbget', '#ntSet .nzoff', '#adNotam', '#fpNotam', '#mapLeg [data-leg="E"]',
-        '#mapLeg [data-leg="FIA"]', '#mapLeg [data-leg="VFR"]', '#mapLeg [data-leg="VOR"]', 'label:has(>#optCtafSplit127)', 'label:has(>[data-say="sig"])', '#chPlan']
+        '#mapLeg [data-leg="VFR"]', '#mapLeg [data-leg="VOR"]', 'label:has(>#optCtafSplit127)', 'label:has(>[data-say="sig"])', '#chPlan']
 
 LEG = ('<span data-leg="BA"><i class="sw dash" style="border-color:var(--freq)"></i>MBZ / CFZ (frequency)</span>'
        '<span data-leg="I"><i class="sw dot" style="border-color:var(--dim)"></i>GAA / transit lane</span>')
@@ -16,7 +16,7 @@ LEG = ('<span data-leg="BA"><i class="sw dash" style="border-color:var(--freq)">
 T = [
   ('<!--NZLEG-->', LEG),
   # page
-  ('ground and approach from ERSA. Tap', 'ground and approach (OurAirports, unofficial). Tap'),
+  ('ground and approach from ERSA. Tap', 'ground and approach from AIP NZ GEN 3.7. Tap'),
   ('(DAH limits; status from the ERSA SUA list)', '(CAA NZ limits; check NOTAMs for its status)'),
   ('Power lines: Geoscience Australia transmission lines (66 kV and up;', 'Power lines: Transpower transmission lines (CC BY 4.0;'),
   ('Coastline: Geoscience Australia 1:100,000 coast and islands (CC BY 4.0)', 'Coastline: LINZ NZ Coastline, mean high water springs (CC BY 4.0)'),
@@ -48,19 +48,20 @@ T = [
   ("' ERSA lists more than one tower frequency; the ATIS says", "' More than one tower frequency is listed; the ATIS says"),
   ("`ERSA tower hours today ${ts.today||'none'} local", "`Tower: ${ts.today||'none'}"),
   ('Tower hours not found in ERSA: <b>tower assumed active</b>; confirm on the ATIS or switch to CTAF below.',
-   'Tower frequency from OurAirports (unofficial) and its hours are not in this app: <b>tower assumed on watch</b>. Confirm on the ATIS, AIP NZ Vol 4 or the chart, or mark it off watch on the aerodrome card.'),
+   'This tower is part-time and its hours (AIP supplement, NOTAM) are not in this app: <b>tower assumed on watch</b>. Confirm on the ATIS or by NOTAM, or mark it off watch on the aerodrome card.'),
   ('Nominate your landing site or aiming point on first contact if ERSA requires it', 'Nominate your landing site or aiming point on first contact'),
   ('Follow ATC instructions; VFR in class G or E: squawk 1200 unless ATC says otherwise.', 'Follow ATC instructions, and ask for the frequency and transponder code to use next if you are not told.'),
   ('ATC gives the frequency and squawk for after the zone; without one, squawk 1200 in class G or E.', 'ATC gives the frequency and code for after the zone: ask if you are not told.'),
-  ('Controlled aerodrome calls (AIP ENR 1.1). Read back', 'Controlled aerodrome calls. Frequencies here are unofficial: check AIP NZ Vol 4 or the chart. Read back'),
+  ('Controlled aerodrome calls (AIP ENR 1.1). Read back', 'Controlled aerodrome calls. Frequencies from AIP NZ GEN 3.7: the chart or the ATIS may give another first. Read back'),
   ("` · ERSA tower hours today ${ts.today||'none'} local: <b>", "` · tower ${ts.today||'none'}: <b>"),
   ("'<i>[or helicopter arrival per ERSA]</i>'", "'<i>[or helicopter arrival per AIP NZ Vol 4]</i>'"),
   ('<b>CTAF procedures</b>', '<b>Uncontrolled aerodrome</b>'),
   ('Tower procedures (Class D)', 'Controlled aerodrome'),
   ("['Inbound · by 10 NM'", "['Inbound · before you enter the zone or join'"),
-  ("'Non-controlled aerodrome calls (AIP ENR 1.1). Inbound call by 10 NM; position", "'Uncontrolled aerodrome calls. In an MBZ, calls are required on entry, joining, entering a runway and at the interval on the chart. Check AIP NZ Vol 4 for this aerodrome\\'s own procedures. Position"),
+  ("'Non-controlled aerodrome calls (AIP ENR 1.1). Inbound call by 10 NM; position", "'Uncontrolled aerodrome calls. In an MBZ, calls are required on entry, joining, entering a runway and at the interval published for the zone. Check AIP NZ Vol 4 for this aerodrome\\'s own procedures. Position"),
   ('make the call by 10 NM with your actual distance', 'make the call with your actual distance'),
   ("['Straight-in · 3 NM final'", "['Straight-in · final'"),
+  ("L.push(fq('AWIS',ad.w))", "L.push(fq('AWIB',ad.w))"), ("freqRow('AWIS',a.w,", "freqRow('AWIB',a.w,"),
   # examples in Options
   ('<small class="cn">Barwon Heads traffic</small><small class="nx">next <b>126.7</b> in 9.0 NM · YTQY</small>', '<small class="cn">Taupo traffic</small><small class="nx">next <b>120.9</b> in 9.0 NM · Tarawera</small>'),
   ('(ENR 1.7 Table B by magnetic track', '(rule 91.313 by magnetic track'),
@@ -77,14 +78,14 @@ T = [
   ('check the ATIS, NOTAMs and ERSA before flight', 'check the ATIS, NOTAMs, AIP NZ and the chart before flight'),
   ('not an authoritative source: check the AIP (ERSA, DAH), NOTAMs', 'not an authoritative source: check AIP NZ, the charts, NOTAMs'),
   # arrival card: circuit directions and heights are in Vol 4, which isn't in this app
-  ("'left-hand circuit'}", "'circuit direction: AIP NZ Vol 4'}"),
-  ("no ERSA right-hand circuit for this end: standard left-ha", "not in this app: standard left-ha"),
+  ("'left-hand circuit'}", "'no right-hand circuit listed (NZANR Part 93)'}"),
+  ("no ERSA right-hand circuit for this end: standard left-ha", "no right-hand circuit listed in NZANR Part 93 for this end: standard left-ha"),
   ('<div class="arr-sec">ERSA</div>', '<div class="arr-sec">AIP NZ Vol 4</div>'),
-  ("No circuit height or helicopter notes picked out of the ERSA entry: check it (ERSA button).", "This app has no Vol 4 pages yet: read this aerodrome\\'s procedures, circuit direction and height there."),
-  (', the circuit side for runway ${esc(r.x)}: joining downwind (at 45°) is the usual choice.', ', the circuit side for runway ${esc(r.x)} if the circuit is left-hand.'),
+  ("No circuit height or helicopter notes picked out of the ERSA entry: check it (ERSA button).", "This app has no Vol 4 pages yet: read this aerodrome\\'s procedures and circuit height there."),
+  (', the circuit side for runway ${esc(r.x)}: joining downwind (at 45°) is the usual choice.', ', the circuit side for runway ${esc(r.x)}.'),
   ('along the runway: a straight-in approach needs the conditions in AC 91-10; otherwise join crosswind or downwind.', 'along the runway.'),
   ('Standard ways to join (CASA AC 91-10): crosswind, downwind (45°), base, or straight-in. ${ht}. Check ERSA, NOTAMs and local procedures.',
-   'This drawing assumes a left-hand circuit: the real direction, height and joining procedure are in AIP NZ Vol 4 (standard overhead join when unsure, unless Vol 4 says otherwise). Check NOTAMs and local procedures.'),
+   'Right-hand circuits are from NZANR Part 93; other ends are drawn left-hand. Height and joining procedure are in AIP NZ Vol 4 (standard overhead join when unsure, unless Vol 4 says otherwise). Check NOTAMs and local procedures.'),
   ('check the VTC/VNC. `', 'check the VNC. `'),
   ('Class D ahead, 3 miles, Moorabbin Tower, \'+sayFreq(\'123.0\')', 'Class D ahead, 3 miles, Tauranga Tower, \'+sayFreq(\'118.3\')'),
   ('set the proxy (NOTAMs (NAIPS) and traffic) first', 'set the proxy (Traffic) first'), ('under NOTAMs (NAIPS) and traffic)', 'under Traffic)'),
@@ -95,8 +96,9 @@ T = [
 
 FOOT_OLD = re.compile(r"<b>Not an authoritative source\.</b> Always confirm.*?Terrain: \$\{")
 FOOT = ("<b>Not an authoritative source.</b> Always confirm against AIP New Zealand, the current VNC charts and NOTAMs. Airspace, MBZ and CFZ (with their frequencies): derived from "
-        "CAA NZ data effective ${META.nz}, simplified for the map. Aerodromes, runways, tower, ATIS and other aerodrome frequencies: OurAirports (${META.oa}), <b>unofficial</b>. "
-        "FISCOM and CTA frequencies, tower hours, circuit directions, NOTAMs and weather are not in this app. Coastline LINZ, urban areas Stats NZ, place names NZ Gazetteer (LINZ), power lines Transpower (all CC BY 4.0). Terrain: ${")
+        "CAA NZ data effective ${META.nz} (NZANR Part 71), simplified for the map. Tower, approach, ATIS and flight service frequencies and FIS areas: AIP New Zealand GEN 3.7 and 3.4, effective ${META.aip}; FIS area edges are approximate. Right-hand circuits: NZANR Part 93. "
+        "Runways, aerodrome positions and unattended aerodrome frequencies: OurAirports (${META.oa}), <b>unofficial</b>. "
+        "CTA frequencies, part-time tower hours, aerodrome procedures, NOTAMs and weather are not in this app. Coastline LINZ, urban areas Stats NZ, place names NZ Gazetteer (LINZ), power lines Transpower (all CC BY 4.0). Terrain: ${")
 
 BANNER_OLD = re.compile(r"  const eff=META\.ersa\|\|META\.dah; if\(!eff\) return;")
 BANNER = "  const eff=META.nz; if(!eff) return;"

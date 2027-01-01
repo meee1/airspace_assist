@@ -1035,7 +1035,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
           <label><input type="checkbox" data-say="fq"><span><b>New CTAF or area frequency</b><br><small>When the CTAF or AREA tile changes and stays changed for 3 seconds: "Riddell traffic, one two six decimal seven".</small></span></label>
           <label><input type="checkbox" data-say="sar"><span><b>SARTIME</b><br><small>15 minutes to go while flying, "landed, cancel your SARTIME", and every 5 minutes once it has passed.</small></span></label>
           <label><input type="checkbox" data-say="chk"><span><b>Checklist for the phase of flight</b><br><small>Says the checklist's name when it's offered (before take-off, pre-landing, after landing).</small></span></label>
-          <label id="mbzMinBox" hidden><span><b>MBZ position report reminder</b><br><small>While you're in an MBZ, a reminder this long after the last call you marked. The interval you need is on the chart.</small></span> <select id="mbzMin"><option value="0">off</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
+          <label id="mbzMinBox" hidden><span><b>MBZ position report reminder</b><br><small>While you're in an MBZ, a reminder this long after the last call you marked. The interval comes from the CAA register for each zone.</small></span> <select id="mbzMin"><option value="-1">as published</option><option value="0">off</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
           <div class="vnote" id="saySt"></div><div style="display:flex;gap:6px"><button type="button" class="btn" id="sayTest">Test the voice</button></div></div>
       </section>
       <section class="osec" id="os-radio" data-nav="Radio" data-ico="radio">
@@ -1285,7 +1285,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2164105, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=4ab1529dd5';
+    const s=document.createElement('script'); s.src='app.js?v=86946eb94b';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);

@@ -2,7 +2,7 @@
 
 **Open the app: https://meee1.github.io/airspace_assist/app/** (source: [`app/`](app/))
 
-**In New Zealand:** https://meee1.github.io/airspace_assist/nz/ (source: [`nz/`](nz/)), a separate app with its own settings and offline data: CAA NZ airspace with MBZ and CFZ frequencies, NZ terrain, coastline and rules. Aerodrome and tower frequencies there are from OurAirports (unofficial). It has no charts, NOTAMs, weather or Vol 4 pages yet. See its [help page](nz/docs/index.html). Each app shows a red **NO DATA HERE** row outside its own country, with a link to the other.
+**In New Zealand:** https://meee1.github.io/airspace_assist/nz/ (source: [`nz/`](nz/)), a separate app with its own settings and offline data: CAA NZ airspace with MBZ and CFZ frequencies, NZ terrain, coastline and rules. Tower, ATIS and FIS frequencies there are from AIP New Zealand (GEN 3.7 and 3.4), right-hand circuits from NZANR Part 93; runways and unattended aerodromes are from OurAirports (unofficial). It has no charts, NOTAMs, weather or Vol 4 pages yet. See its [help page](nz/docs/index.html). Each app shows a red **NO DATA HERE** row outside its own country, with a link to the other.
 
 Phone and tablet web app for VFR pilots (built with helicopters in mind):
 - the closest aerodrome (or the next one on your flight plan), with CTAF, ATIS/AWIS, tower and approach frequencies, runways and a radio call guide

@@ -11,18 +11,27 @@ const U='http://localhost:8815/', errs=[], fails=[]; const ok=(c,t)=>{ console.l
   const go=async(p,app,q)=>{ await p.goto(U+app+'/index.html'+q); await p.waitForFunction(()=>typeof render==='function'&&!document.getElementById('boot'),null,{timeout:30000}); await p.waitForTimeout(1200); await p.evaluate(()=>render()); };
   const read=p=>p.evaluate(()=>{ const t=i=>{ const e=document.getElementById(i); return e.hidden?null:e.innerText.replace(/\s+/g,' ').trim(); }, x=i=>document.getElementById(i).textContent.trim();
     return {lab:x('sCtafLbl'),f:x('sCtaf'),who:x('sCtafAd'),cn:x('sCtafCn'),nx:x('sCtafNx'),area:x('sAreaLbl')+' '+x('sArea')+' '+x('sAreaWho'),cls:x('sCls'),cap:x('sCap'),ll:x('sLL'),nxcls:t('sNxCls'),mbz:t('sMbz'),inb:t('sInbound'),out:t('sOut'),ad:x('adId')}; });
+  // four independent parts, side by side
+  const partNZ=async()=>{
   const n=await page('nz');
   const at=async(q)=>{ await go(n,'nz',q); const r=await read(n); console.log(q,JSON.stringify(r)); return r; };
-  let r=await at('?sim=NZAP&alt=2500&trk=0&gs=100'); ok(r.lab==='MBZ'&&r.f==='118.4'&&r.cls==='G','Taupo: MBZ 118.4, class G'); ok(/transponder mandatory/.test(r.mbz||''),'Taupo MBZ row: transponder mandatory');
+  let r=await at('?sim=NZAP&alt=2500&trk=0&gs=100'); ok(r.lab==='MBZ'&&r.f==='118.4'&&r.cls==='G','Taupo: MBZ 118.4, class G'); ok(/transponder mandatory/.test(r.mbz||'')&&/report every \d+ min/.test(r.mbz),'Taupo MBZ row: transponder mandatory, reporting interval'); ok(r.area.includes('129.8')||r.area.includes('121.25'),'Taupo: the FIS area on the AREA tile: '+r.area);
   await n.screenshot({path:'play/nz_taupo.png'});
   await n.evaluate(()=>{ document.getElementById('sMbz').click(); }); ok(/last call under a minute/.test((await read(n)).mbz||''),'a tap marks the call as made');
   r=await at('?sim=-38.95,175.80&alt=3500&trk=40&gs=100'); 
   r=await at('?sim=-41.20,174.75&alt=1500&trk=170&gs=100'); await n.screenshot({path:'play/nz_wgtn.png'});
-  r=await at('?sim=NZWN&alt=1000&trk=0&gs=80'); ok(r.lab==='TWR'&&r.f==='118.8'&&r.cls==='C'&&/unofficial/.test(r.cn),'Wellington: tower 118.8, class C, tagged unofficial');
+  r=await at('?sim=NZWN&alt=1000&trk=0&gs=80'); ok(r.lab==='TWR'&&r.f==='118.8'&&r.cls==='C'&&/also 125\.25/.test(r.cn)&&!/unofficial/.test(r.cn),'Wellington: tower 118.8 (GEN 3.7), class C, also 125.25');
   await n.evaluate(()=>document.querySelector('[data-twoff]').click()); r=await read(n); ok(r.lab!=='TWR'&&r.cls!=='C','tower marked off watch: no control zone'); await n.evaluate(()=>document.querySelector('[data-twoff]').click());
   r=await at('?sim=-41.0,176.0&alt=1500&trk=0&gs=100'); r=await at('?sim=-43.6,170.1&alt=4000&trk=0&gs=100'); r=await at('?sim=-46.2,169.2&alt=3000&trk=90&gs=100');
   ok(!(await n.evaluate(()=>JSON.stringify(DATA.ap.map(a=>ctafInfo(a).f)))).includes('126.7'),'126.7 is never the default');
   ok(await n.evaluate(()=>ASP.filter(z=>z.k==='CTR').every(z=>!!ctrApp({...z}).ad)),'every control zone sector finds its tower aerodrome');
+  // flight information areas (AIP NZ GEN 3.4 charts): places read off the chart; class G at 1,000 ft above ground, clear of everything
+  { const T=[['Kaitaia',-35.07,173.29,'127.1'],['Whangarei',-35.77,174.36,'124.9'],['Whakatane',-37.92,176.91,'121.25'],['Hawera',-39.55,174.27,'129.8'],['Masterton',-40.97,175.63,'124.2'],['Paraparaumu',-40.9,174.99,'121.3'],['Hastings',-39.65,176.77,'124.8'],['Gisborne',-38.66,177.98,'127.3'],['Westport',-41.74,171.58,'118.7'],['Hokitika',-42.71,170.98,'118.5'],['Ashburton',-43.9,171.8,'124.45'],['Pukaki',-44.23,170.12,'123.5'],['Wanaka',-44.72,169.25,'122.2'],['Oamaru',-44.97,171.08,'120.7'],['Invercargill',-46.41,168.32,'118.5']];
+    const g=await n.evaluate(T=>T.map(t=>(nzFis(t[1],t[2])||{}).f||null),T); T.forEach((t,i)=>ok(g[i]===t[3]||false,'FIS '+t[0]+' '+t[3]+(g[i]===t[3]?'':' got '+g[i])));
+    const m=await n.evaluate(()=>{ let miss=0, two=0; for(const a of DATA.ap){ const k=ASP.filter(z=>z.k==='FIA'&&inAsp(z,a.la,a.lo)).length; if(!k&&a.la<-34.2&&a.la>-47.2) miss++; if(k>1) two++; } return [miss,two]; }); ok(m[0]===0&&m[1]<=5,'every aerodrome is in a FIS area (Napier 124.8 lies inside 125.6) '+m); }
+  // the published data: Hamilton's primary tower frequency (OurAirports had 122.9), Tauranga's approach, right-hand circuits, MBZ intervals
+  { const d=await n.evaluate(()=>{ const A=i=>DATA.ap.find(a=>a.i===i), t=(i,k)=>A(i).x.filter(x=>x[0]===k).map(x=>x[2]).join(); return {hn:t('NZHN','TWR'),tg:t('NZTG','APP'),mf:ctafInfo(A('NZMF')),pp:ctafInfo(A('NZPP')),ap:A('NZAP').cct,mbz:ASP.filter(z=>z.k==='BA'&&z.x.z==='MBZ'&&!z.x.int).length,aa:twrStatus(A('NZAA')),hnS:twrStatus(A('NZHN'))}; }); console.log(JSON.stringify(d));
+    ok(d.hn.startsWith('126.8')&&d.tg.startsWith('123.8')&&d.mf.f==='118.2'&&d.pp.f==='118.3'&&d.ap&&d.ap['17'],'GEN 3.7 and Part 93 values'); ok(d.mbz===0,'every MBZ has its reporting interval'); ok(d.aa&&d.aa.on&&d.hnS===null,'Auckland tower H24, Hamilton part-time'); }
   // every aerodrome: no errors, and the tile never shows a CTAF inside a control zone
   const all=await n.evaluate(()=>{ const c={}; for(const a of DATA.ap){ const q=nzAt(a.la,a.lo,(a.e||0)+800); c[q.lab]=(c[q.lab]||0)+1; } return c; }); console.log('800 ft over each aerodrome:',JSON.stringify(all));
   // levels: 270-089 odd + 500, 090-269 even + 500
@@ -39,15 +48,23 @@ const U='http://localhost:8815/', errs=[], fails=[]; const ok=(c,t)=>{ console.l
   const au=await n.evaluate(()=>{ const o=[]; const HID=[...document.styleSheets].flatMap(q=>{ try{ return [...q.cssRules]; }catch(e){ return []; } }).find(r=>r.selectorText&&r.selectorText.startsWith('#adFac')).selectorText; const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let t; const vis=e=>{ if(e.closest(HID)) return false; for(let x=e;x&&x!==document.body;x=x.parentElement){ if(getComputedStyle(x).display==='none'&&!x.matches('dialog,[hidden],.fs-sheet')) return false; } return true; };
     while(t=w.nextNode()){ const s=t.textContent.trim(); if(/\bERSA\b|\bDAH\b|NAIPS|\bCASA\b|Airservices|126\.7|\bVTC\b|Moorabbin|Avalon|Geoscience/.test(s)&&!/^(SCRIPT|STYLE)$/.test(t.parentElement.tagName)&&vis(t.parentElement)) o.push((t.parentElement.closest('[id]')||{}).id+': '+s.slice(0,110)); } return o; }); console.log(au.join('\n')); ok(!au.length,'no Australian source or example in the visible text');
   r=await at('?sim=-33.9,151.2&alt=2000&trk=0&gs=100'); ok(/Outside New Zealand/.test(r.out||'')&&r.cls==='—','NZ app over Sydney: no data here'); 
+  };
   // the Australian app in New Zealand
+  const partAU=async()=>{ let r;
   const a=await page('app'); await go(a,'app','?sim=-41.3,174.8&alt=2000&trk=0&gs=100'); r=await read(a); console.log('AU app at Wellington',JSON.stringify(r)); ok(/Outside Australia/.test(r.out||'')&&r.cls==='—'&&r.f==='—','AU app at Wellington: no data, no class');
   ok(await a.evaluate(()=>document.querySelector('#sOut a').getAttribute('href'))==='../nz/','and a link to the NZ app'); await a.screenshot({path:'play/nz_auapp.png'});
   for(const q of ['YMMB','-39.8,145.8','YPPH','YLHI','-36,153.5']){ await go(a,'app','?sim='+q+'&alt=1500&trk=0&gs=100'); r=await read(a); ok(!r.out,'AU app at '+q+': no warning'); }
+  };
+  const partSizes=async()=>{
   for(const [nm,vp] of [['tablet',{width:1470,height:970}],['small phone',{width:360,height:740}]]){ const c3=await b.newContext({viewport:vp,screen:vp,hasTouch:true,serviceWorkers:'block'}); await c3.route(u=>u.hostname!=='localhost',r=>r.abort()); const q=await c3.newPage(); q.on('pageerror',e=>errs.push(nm+': '+e.message)); await go(q,'nz','?sim=NZAP&alt=2500&trk=0&gs=100');
     ok(await q.evaluate(()=>{ const r=document.getElementById('sMbz').getBoundingClientRect(); return r.width>50&&r.left>=0&&r.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1; }),nm+': MBZ row on screen, no sideways scroll'); await q.screenshot({path:'play/nz_'+nm.replace(' ','_')+'.png'}); await c3.close(); }
+  };
+  const partStore=async()=>{
   // storage and offline caches kept apart: both apps, one origin, service workers on
   const c=await b.newContext({...PX9,storageState:undefined}); const p1=await page('app',{ctx:c}); await go(p1,'app','?sim=YMMB&alt=1000&trk=0&gs=0'); await p1.evaluate(()=>{ ls.set('goto',{k:'AD',c:'YMMB',n:'X',la:-38,lo:145}); }); await p1.evaluate(()=>navigator.serviceWorker.ready); await p1.waitForTimeout(1500);
   const k1=await p1.evaluate(()=>caches.keys()); const p2=await page('nz',{ctx:c}); await go(p2,'nz','?sim=NZAP&alt=2500&trk=0&gs=0'); await p2.evaluate(()=>navigator.serviceWorker.ready); await p2.waitForTimeout(2500);
   const k2=await p2.evaluate(()=>caches.keys()); console.log(k1,k2); ok(k1.filter(k=>/^radio-au-/.test(k)).every(k=>k2.includes(k)),"the NZ worker keeps the AU app's caches"); ok(k2.some(k=>/^radio-nz-[0-9a-f]{10}$/.test(k)),'and has its own'); ok(await p2.evaluate(()=>GO===null),"the AU app's Go to isn't in the NZ app");
   await c.setOffline(true); await p2.reload(); await p2.waitForFunction(()=>typeof render==='function',null,{timeout:20000}); ok(true,'NZ app starts offline');
+  };
+  await Promise.all([partNZ(),partAU().then(partSizes),partStore()]);
   console.log(errs.concat(fails)); await b.close(); srv.close(); process.exit(errs.length||fails.length?1:0); })().catch(e=>{ console.log('FAILED',e.message,errs); process.exit(1); });

@@ -1,5 +1,5 @@
-const C='radio-nz-3d24871031', T='radio-nz-terrain', F='radio-nz-fonts', X='radio-nz-charts', S='radio-nz-share', SAT='radio-nz-sat', E='radio-nz-ersa', PLW='radio-nz-wires', SAT_MAX=6000;
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./app.js?v=7245ada8d2','./urban.json?v=ba6c26081d','./data.json?v=ce3a9f631a','./docs/docs.css','./docs/index.html'];   // build files with the ?v= the page asks for
+const C='radio-nz-1a43d83e29', T='radio-nz-terrain', F='radio-nz-fonts', X='radio-nz-charts', S='radio-nz-share', SAT='radio-nz-sat', E='radio-nz-ersa', PLW='radio-nz-wires', SAT_MAX=6000;
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./app.js?v=0fd5e4a249','./urban.json?v=ba6c26081d','./data.json?v=92aed8d7aa','./docs/docs.css','./docs/index.html'];   // build files with the ?v= the page asks for
 // files that belong to this build: served from this build's cache first (the ?v= in the URL is only a network cache-buster),
 // so app code and AIP data can never come from two different builds
 const BUILD=/\/(app\.js|data\.json|data-next\.json|urban\.json)$/;
