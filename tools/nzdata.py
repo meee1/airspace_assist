@@ -186,7 +186,7 @@ def official(ap, asp, J):
     sua, moved = {}, 0
     for z in asp:
         g = J['reg'].get(z[8]['id']); x = z[8]
-        if not g: continue
+        if not g or z[1].startswith('NEW ZEALAND '): continue   # several control areas joined in the file carry the first one's number: that one's own outline must not replace the whole
         if g.get('p'): z[7] = [[round(v, 5) for v in q] for q in dp(g['p'] + g['p'][:1], 0.0001)[:-1]]; moved += 1
         if g['lo']: z[2:4] = [g['lo'][0] * (100 if g['lo'][1] == 'FL' else 1), 'FL' if g['lo'][1] == 'FL' else 'AMSL']
         if g['hi'] and g['hi'][0] < (999 if g['hi'][1] == 'FL' else 99900): z[4:6] = [g['hi'][0] * (100 if g['hi'][1] == 'FL' else 1), 'FL' if g['hi'][1] == 'FL' else 'AMSL']; x.pop('uh', None)
@@ -201,6 +201,8 @@ def official(ap, asp, J):
         if z[0] == 'I' and g.get('atc'): x['atc'] = g['atc']
     for u, f, lrg, p, note in sorted(J['fis'], key=lambda q: abs(area(q[3]))): asp.append(['FIA', (u or 'No reliable coverage').upper(), 0, 'AMSL', None, 'BCTA', f, p, {k: v for k, v in (('fn', note), ('lrg', lrg)) if v}])
     # (smallest first: the first one holding a point is used, and Napier's 124.8 area lies inside the 125.6 one)
+    for i, g in J['reg'].items():   # low flying zones: only in the register
+        if i.startswith('NZL') and g.get('p') and g['hi']: asp.append(['I', f"{i} {g['n']}", 0, 'AMSL', g['hi'][0], 'AGL', None, g['p'], {k: v for k, v in (('id', i), ('z', 'LFZ'), ('ap', g.get('ap')), ('ag', g['ag'])) if v}])
     print('official data: services at', len(J['ats']), 'aerodromes, right-hand circuits at', sum('cct' in a or 'rh' in a for a in ap), ', boundaries', moved, ', danger/military contacts', len(sua), ', FIS areas', len(J['fis'])); return sua
 
 # ---------- open data services ----------
@@ -270,7 +272,7 @@ def main():
     urb = urban(d); dt = time.strptime(eff, '%d %B %Y'); cyc = time.strftime('%d %b %Y', dt).upper()
     os.makedirs(OUT, exist_ok=True); w = lambda n, v: (open(os.path.join(OUT, n), 'w').write(json.dumps(v, ensure_ascii=False, separators=(',', ':'))), print(n, os.path.getsize(os.path.join(OUT, n)) // 1024, 'KB'))
     w('data.json', {'built': time.strftime('%Y-%m-%d'), 'meta': {'nz': cyc, 'airspace': 'CAA NZ', 'aip': J['eff'][-1], 'oa': time.strftime('%Y-%m-%d', time.gmtime(os.path.getmtime(os.path.join(d, 'airports.csv'))))},
-                    'ap': ap, 'sec': [], 'bnd': {}, 'asp': asp, 'vw': [], 'na': [], 'iw': [], 'sua': {'areas': sua, 'ra': {}}, 'fisBad': J['bad'], 'hr': json.load(open(os.path.join(HERE, 'nzhems.json'))), 'var': var})
+                    'ap': ap, 'sec': [], 'bnd': {}, 'asp': asp, 'vw': [], 'na': [], 'iw': [], 'sua': {'areas': sua, 'ra': {}}, 'fisBad': J['bad'], 'hr': json.load(open(os.path.join(HERE, 'nzhems.json'))), 'pla': [[i, g['n'], *g['at'], g['ag']] for i, g in J['reg'].items() if 'at' in g], 'var': var})
     w('urban.json', {'urb': urb, 'sal': places(d, urb)})
     w('powerlines.json', {'src': 'Transpower New Zealand, Transmission Lines (CC BY 4.0)', 'got': time.strftime('%Y-%m-%d'), 'l': lines(d)})
     rings = [{'r': r} for f in json.load(open(os.path.join(d, 'coast.json'))) for r in (f.get('geometry') or {}).get('rings', []) if len(r) > 3 and area(r) > 0 and all(165 < p[0] < 180 for p in r)]

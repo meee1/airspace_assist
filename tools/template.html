@@ -20,7 +20,7 @@
 :root{
   --bg:#eef1ee; --panel:#ffffff; --ink:#132026; --dim:#5a6a70; --rule:#d3dad6;
   --freq:#0b5c45; --accent:#c25a00; --warn:#a3281b; --ok:#1d7a4a; --chip:#e3e9e5;
-  --wp:#7b2d8e; --coast:#1d6e7a; --hems:#6a35b5;
+  --wp:#7b2d8e; --coast:#1d6e7a; --hems:#6a35b5; --lfz:#8a5a12;
   --as-c:#1f5fbf; --as-d:#1f5fbf; --as-e:#7a4fc2; --as-r:#c8202f; --as-q:#d0660a; --as-fia:#2f8f5b;
   --f-label:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -28,17 +28,17 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --wp:#d78cf0; --coast:#5cc8d6; --hems:#b99cf7;
+  --wp:#d78cf0; --coast:#5cc8d6; --hems:#b99cf7; --lfz:#e0b060;
   --as-c:#6aa8ff; --as-d:#6aa8ff; --as-e:#b493ff; --as-r:#ff5f6d; --as-q:#ffa04d; --as-fia:#5fe0a8;
   --bg:#0d1417; --panel:#152024; --ink:#e6efe9; --dim:#8a9ba0; --rule:#26353a;
   --freq:#5fe0a8; --accent:#ffad4d; --warn:#ff7a66; --ok:#5fe0a8; --chip:#1d2b30; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --wp:#d78cf0; --coast:#5cc8d6; --hems:#b99cf7;
+  --wp:#d78cf0; --coast:#5cc8d6; --hems:#b99cf7; --lfz:#e0b060;
   --as-c:#6aa8ff; --as-d:#6aa8ff; --as-e:#b493ff; --as-r:#ff5f6d; --as-q:#ffa04d; --as-fia:#5fe0a8;
   --bg:#0d1417; --panel:#152024; --ink:#e6efe9; --dim:#8a9ba0; --rule:#26353a;
   --freq:#5fe0a8; --accent:#ffad4d; --warn:#ff7a66; --ok:#5fe0a8; --chip:#1d2b30; color-scheme:dark}
 :root[data-theme="night"]{
-  --wp:#ff7a90; --coast:#ff9a7a; --hems:#ff8fb0;
+  --wp:#ff7a90; --coast:#ff9a7a; --hems:#ff8fb0; --lfz:#ffb070;
   --as-c:#ff6a55; --as-d:#ff6a55; --as-e:#d94a3a; --as-r:#ff2a1a; --as-q:#ff8a6a; --as-fia:#a8392e;
   --bg:#000; --panel:#0c0000; --ink:#ff5a4a; --dim:#a8392e; --rule:#3a0d08;
   --freq:#ff6a55; --accent:#ff8a6a; --warn:#ff3b2a; --ok:#ff6a55; --chip:#1a0402; color-scheme:dark}
@@ -1377,8 +1377,9 @@ function baAt(la,lo){ return aspNear(la,lo).find(x=>x.k==='BA'&&inAsp(x,la,lo));
    FIS area's frequency (AIP NZ GEN 3.4 charts), none where they show no reliable coverage.
    nzAt(la,lo,alt) -> {lab TWR|ATC|MBZ|CFZ|CTAF|FIS, f, who (short), cn (spoken name / note), src, z, ad, b, key} */
 const nzZones=(la,lo,alt)=>{ const t=terrainFt(la,lo)||0; return aspNear(la,lo).filter(z=>z.k==='BA'&&inAsp(z,la,lo)&&(alt==null||(alt>=limFt(z.lo,z.lok,t,0)-50&&alt<limFt(z.hi,z.hik,t,0)))).sort((a,b)=>(a.x.z==='MBZ'?0:1)-(b.x.z==='MBZ'?0:1)); };
+const nzAg=L=>L.map(q=>esc(q[0]+(q[1]?' '+q[1]:''))).join(' or '), nzPla=(la,lo,nm)=>(DATA.pla||[]).map(p=>[p,distBrg(la,lo,p[2],p[3])[0]]).filter(q=>q[1]<=nm).sort((a,b)=>a[1]-b[1]);   /* low flying zones and parachute landing areas: who to ask */
 const nzZN=z=>titleCase(z.n)+' '+z.x.z;
-const nzTop=x=>x.x.uh? (x.x.ht&&x.x.ht.length<40? x.x.ht : 'top on the chart') : limTxt(x.hi), nzLim=z=>`${z.x.lt||limTxt(z.lo||0)}–${nzTop(z)}`;
+const nzTop=x=>x.hik==='AGL'? x.hi+' ft AGL' : x.x.uh? (x.x.ht&&x.x.ht.length<40? x.x.ht : 'top on the chart') : limTxt(x.hi), nzLim=z=>`${z.x.lt||limTxt(z.lo||0)}–${nzTop(z)}`;
 // transponder mandatory, with its band where the register gives one that isn't the whole zone
 const nzTm=z=>!z.x.tm? '' : Array.isArray(z.x.tm)&&(z.x.tm[0]>(z.lo||0)||z.x.tm[1]<z.hi&&!z.x.uh)? `transponder mandatory ${z.x.tm[0]?limTxt(z.x.tm[0]):'SFC'}–${limTxt(z.x.tm[1])}` : 'transponder mandatory';
 const nzCall=z=>(z.x.call||titleCase(z.n)+' traffic').replace(/\s*traffic$/i,'');   // the name said on the radio, as published
@@ -4213,6 +4214,11 @@ function drawHems(g,P,C,W,Hh){ const H=DATA.hr; if(!HEMS.on||!H) return; const c
       if((t1-t0)*Math.hypot(dx,dy)<g.measureText(t).width+14) continue; const m=(t0+t1)/2; let an=Math.atan2(dy,dx); if(an>Math.PI/2) an-=Math.PI; if(an<-Math.PI/2) an+=Math.PI;
       g.save(); g.translate(a[0]+dx*m,a[1]+dy*m); g.rotate(an); g.lineWidth=3.5; g.strokeStyle=C.bg; g.strokeText(t,0,-8); g.fillStyle=col; g.fillText(t,0,-8); g.restore(); } }
   g.restore(); HEMS.cap='Rescue IFR routes: awareness only'; }
+/* parachute landing areas (NZANR Part 71): a canopy just above the place, so an aerodrome's own dot stays clear */
+function drawPla(g,P,C,W,Hh){ if(MAP.range>40||MAP.hide.has('PLA')) return; const col=cssv('--lfz'); g.save(); g.lineJoin='round';
+  for(const p of DATA.pla||[]){ const [x,y0]=P(p[2],p[3]), y=y0-12; if(x<-12||y<-12||x>W+12||y0>Hh+24) continue;
+    g.beginPath(); g.arc(x,y-4,7,Math.PI,0); g.closePath(); g.moveTo(x-7,y-4); g.lineTo(x,y+5); g.lineTo(x+7,y-4); g.moveTo(x,y-4); g.lineTo(x,y+5); g.strokeStyle=C.bg; g.lineWidth=4.5; g.stroke(); g.strokeStyle=col; g.lineWidth=1.6; g.stroke(); g.beginPath(); g.arc(x,y-4,7,Math.PI,0); g.closePath(); g.fillStyle=col; g.fill(); }
+  g.restore(); }
 function hemsCap(g,Hh){ if(!HEMS.on||!HEMS.cap) return; g.save(); g.font='600 11px "IBM Plex Sans", sans-serif'; const w=g.measureText(HEMS.cap).width; g.fillStyle=cssv('--bg'); g.fillRect(7,Hh-68,w+10,18); g.fillStyle=cssv('--hems'); g.textAlign='left'; g.textBaseline='middle'; g.fillText(HEMS.cap,12,Hh-58.5); g.restore(); }   /* over the scale bar, drawn last */
 if(NZ){ const b=$('mapHems'); b.setAttribute('aria-pressed',HEMS.on); b.onclick=()=>{ HEMS.on=!HEMS.on; ls.set('mapHems',HEMS.on); b.setAttribute('aria-pressed',HEMS.on); render(); }; }
 function drawCoast(g,P,C,W,Hh,inv,sc){ if(!COAST.on) return;
@@ -4927,7 +4933,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
   pfMark('terrain');
   drawRadar(g,W,Hh,P,invPx,cosl,sc); pfMark('radar');
   drawWires(g,P,C,W,Hh,la,lo,reach,cosl,sc); pfMark('power lines');
-  drawCoast(g,P,C,W,Hh,invPx,sc); pfMark('coastline'); if(NZ){ drawHems(g,P,C,W,Hh); pfMark('rescue routes'); }
+  drawCoast(g,P,C,W,Hh,invPx,sc); pfMark('coastline'); if(NZ){ drawPla(g,P,C,W,Hh); drawHems(g,P,C,W,Hh); pfMark('rescue routes'); }
   // CTAF layer (drawCtaf: cached picture of the merged 10 NM areas per frequency)
   let ctafAt=[];
   if(MAP.ctaf && MAP.range>80) $('ctafLeg').innerHTML='<span>CTAF areas show at 80 NM and closer</span>';   // hundreds of aerodromes: too slow to draw further out
@@ -4935,8 +4941,8 @@ function drawMap0(la,lo,h,pick,AS,altFt){
   $('ctafLeg').hidden=!MAP.ctaf; pfMark('CTAF layer');
   const ceil=Math.max(12500, altFt+5000);
   const LEGK={C:'C',A:'C',D:'D',CTR:'D',E:'E',R:'R',P:'R',Q:'Q',FIA:'FIA'};   // legend item that hides each class
-  if(NZ){ C.BA=C.fr; C.I=C.dim; LEGK.BA='BA'; LEGK.I='I'; }
-  const vis=ASP.filter(x=>bbHit(x.bb) && !MAP.hide.has(LEGK[x.k]) && x.k!=='EF' && x.k!=='A' && (x.k==='FIA' || (x.lok==='AGL'?x.lo:(x.lo||0))<ceil) && !((x.k==='R'||x.k==='Q') && (x.lo||0)>=10000));
+  if(NZ){ C.BA=C.fr; C.I=C.dim; LEGK.BA='BA'; LEGK.I='I'; C.LFZ=cssv('--lfz'); }
+  const vis=ASP.filter(x=>bbHit(x.bb) && !(x.x.z==='LFZ'&&(MAP.range>40||MAP.hide.has('LFZ'))) && !MAP.hide.has(x.x.z==='LFZ'?'LFZ':LEGK[x.k]) && x.k!=='EF' && x.k!=='A' && (x.k==='FIA' || (x.lok==='AGL'?x.lo:(x.lo||0))<ceil) && !((x.k==='R'||x.k==='Q') && (x.lo||0)>=10000));
   const order={FIA:0,E:1,C:2,A:2,D:3,CTR:4,Q:5,R:6}; if(NZ){ order.I=0; order.BA=1; }
   vis.sort((a,b)=>order[a.k]-order[b.k]);
   const labels=[[ox-16,oy-16,32,32],[W-34,2,32,32]], drawL=[];
@@ -4987,8 +4993,9 @@ function drawMap0(la,lo,h,pick,AS,altFt){
   for(const x of vis){
     const sp=SPX.get(x).sp;
     g.beginPath(); sp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.closePath();
-    const col=C[x.k]||C.dim;
-    if(NZ&&(x.k==='BA'||x.k==='I')){ g.setLineDash(x.k==='I'?[1,4]:x.x.z==='MBZ'?[8,3]:[3,4]); g.lineWidth=x.k==='I'?1:x.x.z==='MBZ'?1.8:1.3; g.strokeStyle=col; g.stroke(); g.setLineDash([]); }
+    const lfz=NZ&&x.x.z==='LFZ', col=lfz?C.LFZ:C[x.k]||C.dim;
+    if(lfz){ g.globalAlpha=.1; g.fillStyle=col; g.fill(); g.globalAlpha=1; g.setLineDash(x.x.ap?[2,4]:[6,3]); g.lineWidth=1.6; g.strokeStyle=col; g.stroke(); g.setLineDash([]); }
+    else if(NZ&&(x.k==='BA'||x.k==='I')){ g.setLineDash(x.k==='I'?[1,4]:x.x.z==='MBZ'?[8,3]:[3,4]); g.lineWidth=x.k==='I'?1:x.x.z==='MBZ'?1.8:1.3; g.strokeStyle=col; g.stroke(); g.setLineDash([]); }
     else if(x.k==='FIA'){ g.setLineDash([2,4]); g.lineWidth=1.2; g.strokeStyle=col; g.stroke(); g.setLineDash([]); }
     else{
       const here=curSet.has(x.n), ss=(x.k==='R'||x.k==='Q'||x.k==='P')? suaStatus(x.n.split(' ')[0]) : null;   // briefing status: ACT strong, OFF grey
@@ -5005,6 +5012,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
     let lines;
     if(x.k==='FIA'){ if(!x.f) continue; const stacked=(x.lo||0)>0||(x.hik==='AMSL'&&x.hi!=null);   // another area frequency above or below: say where this one starts
       lines=[x.f+(stacked?' '+((x.lo||0)<=0?'SFC':limTxt(x.lo)):'')]; }
+    else if(NZ&&x.x.z==='LFZ') lines=['LFZ','500 AGL','SFC'];
     else if(NZ&&(x.k==='BA'||x.k==='I')) lines=[(x.k==='BA'?x.x.z:x.x.z==='T'?'TRANSIT':'GAA')+(x.f?' '+x.f:'')+(x.x.tm?' TM':''), x.x.uh?(/^base of/.test(x.x.ht||'')?'CTA base':'top: chart'):limTxt(x.hi), x.x.lt?'CTA base':limTxt(x.lo||0)];
     else{
       const gnd=0, top=x.hik==='NOTAM'?'NOTAM':x.hik==='BCTA'?'BCTA':limTxt(limFt(x.hi,x.hik,gnd,0)), bot=x.lok==='AGL'?x.lo+' AGL':x.lok==='NOTAM'?'NOTAM':limTxt(limFt(x.lo,x.lok,gnd,0));
@@ -8352,7 +8360,7 @@ function pointFreqs(la,lo){   // map menu: every frequency for the pressed point
     for(const f of (ad.fia||[])) L.push(fq('AREA',f[1],esc(unitShort(f[0]))));
     c=`<div class="mm-grp"><div class="mm-h">${esc(ad.i)} ${esc(titleCase(ad.n||''))}${dd}${tw.length?(open?' · TWR open':' · TWR closed'):''}</div>${L.join('')}</div>`; }
   if(NZ){ const Z=aspNear(la,lo).filter(z=>(z.k==='BA'||z.k==='I')&&inAsp(z,la,lo)).sort((a,b)=>(a.k==='BA'?0:1)-(b.k==='BA'?0:1)||(a.lo||0)-(b.lo||0));
-    c+= Z.length? `<div class="mm-grp"><div class="mm-h">Zones here (CAA NZ)</div>${Z.map(z=>`<span><small>${z.k==='BA'?z.x.z:z.x.z==='T'?'Transit lane':'GAA'}</small> <b>${z.f||'—'}</b> <small>${esc(titleCase(z.n))} · ${nzLim(z)}${z.x.tm?' · '+nzTm(z):''}${z.x.int?` · report every ${z.x.int} min`:''}${z.x.hr?' · '+esc(z.x.hr):''}${z.x.atc?' · ATC: '+esc(z.x.atc):''}</small></span>`).join('')}</div>` : `<div class="mm-grp"><div class="mm-h">No MBZ or CFZ here</div></div>`; const w=nzFisNote(la,lo); if(w) c+=`<div class="mm-grp"><div class="mm-h">Flight information: ${esc(w)}</div></div>`; }
+    c+= Z.length? `<div class="mm-grp"><div class="mm-h">Zones here (CAA NZ)</div>${Z.map(z=>`<span><small>${z.k==='BA'?z.x.z:z.x.z==='T'?'Transit lane':z.x.z==='LFZ'?'LFZ':'GAA'}</small> <b>${z.f||(z.x.z==='LFZ'?'low flying':'—')}</b> <small>${esc(titleCase(z.n))} · ${nzLim(z)}${z.x.tm?' · '+nzTm(z):''}${z.x.int?` · report every ${z.x.int} min`:''}${z.x.hr?' · '+esc(z.x.hr):''}${z.x.atc?' · ATC: '+esc(z.x.atc):''}${z.x.ag?' · ask '+nzAg(z.x.ag)+(z.x.ap?' · outline approximate, it follows a river, road or shore':''):''}</small></span>`).join('')}</div>` : `<div class="mm-grp"><div class="mm-h">No MBZ or CFZ here</div></div>`; const J=nzPla(la,lo,3); if(J.length) c+=`<div class="mm-grp"><div class="mm-h">Parachute landing area</div>${J.map(([p,d])=>`<span><b>${esc(titleCase(p[1]))}</b> <small>${d.toFixed(1)} NM · ${nzAg(p[4])}</small></span>`).join('')}</div>`; const w=nzFisNote(la,lo); if(w) c+=`<div class="mm-grp"><div class="mm-h">Flight information: ${esc(w)}</div></div>`; }
   else if(!ad){ const ba=baAt(la,lo); c=`<div class="mm-grp"><div class="mm-h">No aerodrome within 10 NM</div>${ba&&ba.f? fq('CTAF',ba.f,esc(titleCase(ba.n))+' BA') : fq('CTAF','126.7','AIP default')}</div>`; }
   const t=terrainFt(la,lo), AS=airStack(la,lo,t!=null?t:0), cur=AS.bands.find(q=>altFt>=q.L-50&&altFt<q.H)||AS.bands[AS.bands.length-1];
   const rows=[], seenB=new Set();

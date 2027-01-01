@@ -11,7 +11,7 @@ HIDE = ['#adFac', '#facDlg', '#ersaProc', '#fuelLeg', '#adSup', '#adFuel', '#bAi
         '#mapLeg [data-leg="VFR"]', '#mapLeg [data-leg="VOR"]', 'label:has(>#optCtafSplit127)', 'label:has(>[data-say="sig"])', '#chPlan']
 
 LEG = ('<span data-leg="BA"><i class="sw dash" style="border-color:var(--freq)"></i>MBZ / CFZ (frequency)</span>'
-       '<span data-leg="I"><i class="sw dot" style="border-color:var(--dim)"></i>GAA / transit lane</span>')
+       '<span data-leg="I"><i class="sw dot" style="border-color:var(--dim)"></i>GAA / transit lane</span><span data-leg="LFZ"><i class="sw dot" style="border-color:var(--lfz)"></i>low flying zone</span><span data-leg="PLA"><b style="color:var(--lfz)">☂</b> parachute landing area</span>')
 
 T = [
   ('<!--NZLEG-->', LEG),

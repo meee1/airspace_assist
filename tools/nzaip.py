@@ -28,32 +28,39 @@ fq = lambda f: re.sub(r'(\.\d*?)0+$', r'\1', f + ('' if '.' in f else '.0')).rst
 
 # ---------- the register ----------
 def tables(k):   # one PDF's tables, in its own process (reading them is most of the run)
-    return [(p.get_text(), [t.extract() for t in p.find_tables().tables]) for p in pdf(k)]
+    return k, [(p.get_text(), [t.extract() for t in p.find_tables().tables]) for p in pdf(k)]
 def register():
-    reg, bnd, eff = {}, collections.defaultdict(list), set()
-    with multiprocessing.Pool(max(1, min(4, (os.cpu_count() or 2) - 1))) as pool: files = pool.map(tables, ('CTR', 'MBZ', 'CFZ', 'Danger', 'GAA', 'MOA', 'Transit'), 1)
-    for pages in files:
-        last = None
+    reg, bnd, eff, pts = {}, collections.defaultdict(list), set(), {}
+    with multiprocessing.Pool(max(1, min(4, (os.cpu_count() or 2) - 1))) as pool: files = pool.map(tables, ('CTR', 'CTA', 'MBZ', 'CFZ', 'Danger', 'GAA', 'MOA', 'Transit', 'LFZ', 'PLA'), 1)
+    for k, pages in files:
+        last = heads = None; heads = {}; n0 = sum(map(len, bnd.values()))
         for txt, T in pages:
             eff |= set(re.findall(r'Effective: (\d+ [A-Z]{3} \d\d)', txt))
             for t in T:
-                hd = None
+                hd = heads.get(len(t[0]))   # a long list prints its headings once (CTA)
                 for r in t:
                     r = [(c or '').strip() for c in r]
-                    if r[0] == 'Identifier': hd = r; continue
+                    if r[0] == 'Identifier': hd = heads[len(r)] = r; continue
+                    if r[0] and not re.match(r'NZ[A-Z]\d', r[0]): continue
                     if not hd: continue
                     if hd[1] == 'Sequence':
                         if r[0]: bnd[r[0]].append(r[1:9])
+                        continue
+                    if hd[1] == 'Latitude':
+                        if r[0]: pts[r[0]] = [round(dms(r[1]), 5), round(dms(r[2]), 5)]
                         continue
                     g = lambda n: r[hd.index(n)] if n in hd else ''
                     if not r[0]:   # the row carries on from the page before
                         if last: last['rmk'] += '\n' + g('Remarks')
                         continue
                     lim = lambda n: (lambda i: [int(r[i]), r[i + 1]] if r[i].isdigit() else None)(hd.index(n)) if n in hd else None
-                    last = reg[r[0]] = {'n': g('Name'), 'hi': lim('Upper Limit'), 'lo': lim('Lower Limit') if 'Lower Limit' in hd else [0, 'FT'], 'rmk': g('Remarks'), 'hr': g('Working Hours') or g('Remarks to Working Hours'), 'cl': g('Class')}
+                    old = reg.get(r[0]); last = reg[r[0]] = {'n': g('Name'), 'hi': lim('Upper Limit'), 'lo': lim('Lower Limit') if 'Lower Limit' in hd else [0, 'FT'], 'rmk': g('Remarks'), 'hr': g('Working Hours') or g('Remarks to Working Hours'), 'cl': g('Class')}
+                    if old and old['hi'] and not last['hi']: last.update(hi=old['hi'], lo=old['lo'], cl=last['cl'] or old['cl'])   # listed again as a whole, without limits
+        want = len(re.findall(r'^\s*NZ[A-Z]\d+(?:_[A-Z0-9]+)?\s+\d{1,3}\s', subprocess.run(['pdftotext', '-layout', pdf(k).name, '-'], capture_output=True, text=True).stdout, re.M)); got = sum(map(len, bnd.values())) - n0
+        if want != got: sys.exit(f'{k}: {got} boundary rows read, the PDF has {want}')
     out = {}
     for i, a in reg.items():
-        t = a.pop('rmk').strip(); P = {m[1]: re.sub(r'\s+', ' ', m[2]).strip() for m in re.finditer(r'\[([^\]]+?):?\]:?\s*(.*?)(?=\n?\[[^\]]+\]|$)', t, re.S)}; o = {'n': a['n'], 'hi': a['hi'], 'lo': a['lo']}
+        t = t_ = a.pop('rmk').strip(); P = {m[1]: re.sub(r'\s+', ' ', m[2]).strip() for m in re.finditer(r'\[([^\]]+?):?\]:?\s*(.*?)(?=\n?\[[^\]]+\]|$)', t, re.S)}; o = {'n': a['n'], 'hi': a['hi'], 'lo': a['lo']}
         F = P.get('Frequency', ''); m = re.search(r'(\d{3}\.\d+)', F)
         if m: o['f'] = fq(m[1])
         m = re.search(r'interval of (\d+) min', F); o.update({'int': int(m[1])} if m else {})
@@ -62,12 +69,18 @@ def register():
         for k, n in (('Activity or Purpose', 'act'), ('Organisation or Authority', 'auth'), ('ATC Authority', 'atc'), ('Upper Limit', 'hiT'), ('Lower Limit', 'loT'), ('Active', 'hrT')):
             if P.get(k): o[n] = re.sub(r'\s*Email \S+@\S+|\S+@\S+', '', P[k]).strip()
         if 'auth' in o:   # the organisation and its phone, not postal addresses: this file is public
-            t = re.sub(r'\s*(?:Email:?\s*)?\S+ ?@\S+|\s*https?://\S+|\s*Email:', '', o['auth']); tel = re.search(r'(?:\bTEL\b\W*)?(?:\(0\d+\)|\b0\d\d+\b)[\d ]{3}.*|\bTEL 0800.*', t, re.I)
-            o['auth'] = re.split(r'(?i);|[,:] (?=\d)|,? ?\bPO Box|[,.]? ?\bTEL\b|,? (?=\(?0\d)', t)[0].strip(' ,.')
+            t = re.sub(r'^Using agency:\s*|\s*(?:Email:?\s*)?\S+ ?@\S+|\s*https?://\S+|\s*Email:', '', o['auth']); tel = re.search(r'(?:\bTEL\b\W*)?(?:\(0\d+\)|\b0\d\d+\b)[\d ]{3}.*|\bTEL 0800.*', t, re.I)
+            o['auth'] = re.split(r'(?i);|,? ?\bPrivate Bag|[,:] (?=\d)|,? ?\bPO Box|[,.]? ?\bTEL\b|,? (?=\(?0\d)', t)[0].strip(' ,.')
             if tel: o['tel'] = re.sub(r'; ?(?:Private Bag|PO Box)[^;]*?(?=, TEL|$)', '', re.sub(r'^TEL[\s:.]*(?=[(0])', '', tel[0], flags=re.I)).strip(' ,.')
+        if i[:3] in ('NZL', 'NZP'):   # every club or operator listed for it, name and phone only
+            o.pop('auth', 0); o.pop('tel', 0); o['ag'] = []
+            for q in re.split(r'\[Organisation or Authority:\]', t_)[1:]:
+                q = re.sub(r'\s+', ' ', re.sub(r'\S+@\S+', '', q)).strip(); nm = re.split(r'[,;.]|\bTEL\b|\bTel\b', re.sub(r'^Using agency: ?', '', q))[0]; nm = re.sub(r'(?: Training Manager| CFI)$', '', nm.strip())
+                tl = re.search(r'\(?0\d+\)?[\d ]{5,}\d(?: or \(?0\d+\)?[\d ]{5,}\d)*', re.split(r'(?i)\bTEL\b', q)[-1]) if re.search(r'(?i)\bTEL\b', q) else None; o['ag'].append([nm, tl[0] if tl else ''])
         h = a['hr']; m = re.match(r'\[Active:\]\s*(.*)', h, re.S); h = re.sub(r'\s+', ' ', m[1] if m else h).strip()
         if h: o['hr'] = h
         if a['cl']: o['cl'] = a['cl']
+        if i in pts: o['at'] = pts[i]
         out[i] = o
     print('register', len(out), 'areas,', len(bnd), 'boundaries, effective', eff); return out, bnd, sorted(eff)
 
@@ -232,6 +245,10 @@ def main():
     for i, b in bnd.items():
         try: p = shape(b)
         except ValueError as e: print('  ', i, e, ': left as it was'); p = None
+        if not p and i.startswith('NZL'):   # a low flying zone along a river, road or shore: straight lines between its published points, marked approximate (no other source has these zones)
+            p = shape([s[:4] + ['GRC'] + s[5:] if s[4] == 'FNT' else s for s in b]); p = p if len(p) > 2 and Polygon(p).is_valid else None
+            if p: reg[i]['ap'] = 1
+            else: print('   no usable shape for', i, reg[i]['n'])
         if p: reg[i]['p'] = p
         else: cut += 1
     print('boundaries built from the register', len(bnd) - cut, '· along a coast, river or not usable', cut)
