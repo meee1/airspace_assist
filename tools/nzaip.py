@@ -88,6 +88,8 @@ NZHN APP HO Bay Approach 125.3 123.8 | TWR HO Hamilton Tower 126.8 122.9 119.8 |
 NZHS AWIB H24 Hastings 132.95
 NZHA AWIB HO Hawera 130.65
 NZNV TWR HO Invercargill Tower 118.5 122.4 | ATIS HO Invercargill 127.0
+NZKK FIS H24 Christchurch Information 124.1
+NZJI FIS H24 Christchurch Information 124.1
 NZMS AWIB HO Masterton 132.8
 NZME AWIB HO Mercer 119.2
 NZMF AFIS HO Milford Flight Service 118.2 | AWIB H24 Milford 134.8
@@ -110,7 +112,7 @@ NZWP APP H24 Auckland Approach 124.3 129.6 | TWR HO Whenuapai Tower 134.5 119.9 
 NZWT AWIB H24 Whitianga 130.5
 NZWB APP H24 Wellington Approach 122.3 119.3 121.1 | TWR HO Woodbourne Tower 122.8 118.1 | ATIS HO Woodbourne 126.05
 """
-LOC = {'NZAA': 'AUCKLAND', 'NZWP': 'WHENUAPAI', 'NZPM': 'PALMERSTON', 'NZNP': 'NEW PLYMOUTH', 'NZQN': 'QUEENSTOWN', 'NZWT': 'WHITIANGA', 'NZUN': 'PAUANUI', 'NZAP': 'TAUPO'}
+LOC = {'NZKK': 'KERIKERI', 'NZJI': 'KERIKERI', 'NZAA': 'AUCKLAND', 'NZWP': 'WHENUAPAI', 'NZPM': 'PALMERSTON', 'NZNP': 'NEW PLYMOUTH', 'NZQN': 'QUEENSTOWN', 'NZWT': 'WHITIANGA', 'NZUN': 'PAUANUI', 'NZAP': 'TAUPO'}
 def services():
     T = subprocess.run(['pdftotext', '-layout', pdf('GEN_3.7').name, '-'], capture_output=True, text=True, check=True).stdout; W = {}; cur = None
     for ln in T.split('\n'):   # the location at the left of a row opens its block

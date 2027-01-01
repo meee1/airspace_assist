@@ -15,6 +15,7 @@ LEG = ('<span data-leg="BA"><i class="sw dash" style="border-color:var(--freq)">
 
 T = [
   ('<!--NZLEG-->', LEG),
+  ('<!--NZHEMS-->', '<button class="btn" id="mapHems" aria-pressed="false" title="Rescue helicopter IFR routes (AIP NZ ENR 3.4): where rescue helicopters may be. Awareness only, not for navigation">Rescue</button>'),
   # page
   ('ground and approach from ERSA. Tap', 'ground and approach from AIP NZ GEN 3.7. Tap'),
   ('(DAH limits; status from the ERSA SUA list)', '(CAA NZ limits; check NOTAMs for its status)'),

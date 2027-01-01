@@ -20,7 +20,7 @@
 :root{
   --bg:#eef1ee; --panel:#ffffff; --ink:#132026; --dim:#5a6a70; --rule:#d3dad6;
   --freq:#0b5c45; --accent:#c25a00; --warn:#a3281b; --ok:#1d7a4a; --chip:#e3e9e5;
-  --wp:#7b2d8e; --coast:#1d6e7a;
+  --wp:#7b2d8e; --coast:#1d6e7a; --hems:#6a35b5;
   --as-c:#1f5fbf; --as-d:#1f5fbf; --as-e:#7a4fc2; --as-r:#c8202f; --as-q:#d0660a; --as-fia:#2f8f5b;
   --f-label:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -28,17 +28,17 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --wp:#d78cf0; --coast:#5cc8d6;
+  --wp:#d78cf0; --coast:#5cc8d6; --hems:#b99cf7;
   --as-c:#6aa8ff; --as-d:#6aa8ff; --as-e:#b493ff; --as-r:#ff5f6d; --as-q:#ffa04d; --as-fia:#5fe0a8;
   --bg:#0d1417; --panel:#152024; --ink:#e6efe9; --dim:#8a9ba0; --rule:#26353a;
   --freq:#5fe0a8; --accent:#ffad4d; --warn:#ff7a66; --ok:#5fe0a8; --chip:#1d2b30; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --wp:#d78cf0; --coast:#5cc8d6;
+  --wp:#d78cf0; --coast:#5cc8d6; --hems:#b99cf7;
   --as-c:#6aa8ff; --as-d:#6aa8ff; --as-e:#b493ff; --as-r:#ff5f6d; --as-q:#ffa04d; --as-fia:#5fe0a8;
   --bg:#0d1417; --panel:#152024; --ink:#e6efe9; --dim:#8a9ba0; --rule:#26353a;
   --freq:#5fe0a8; --accent:#ffad4d; --warn:#ff7a66; --ok:#5fe0a8; --chip:#1d2b30; color-scheme:dark}
 :root[data-theme="night"]{
-  --wp:#ff7a90; --coast:#ff9a7a;
+  --wp:#ff7a90; --coast:#ff9a7a; --hems:#ff8fb0;
   --as-c:#ff6a55; --as-d:#ff6a55; --as-e:#d94a3a; --as-r:#ff2a1a; --as-q:#ff8a6a; --as-fia:#a8392e;
   --bg:#000; --panel:#0c0000; --ink:#ff5a4a; --dim:#a8392e; --rule:#3a0d08;
   --freq:#ff6a55; --accent:#ff8a6a; --warn:#ff3b2a; --ok:#ff6a55; --chip:#1a0402; color-scheme:dark}
@@ -451,7 +451,7 @@ button.chgo{flex:none;padding:0;border:0;background:none;position:relative;curso
 .mapctl #mapOut,.mapctl #mapIn{padding:8px 10px} .mapctl #mapTraffic,.mapctl #mapUp{padding:8px 8px}
 .mapctl .btn{padding:8px 11px;font-size:14px}
 .mapctl #mapUp{font-size:12px}
-.mapctl .brk{flex-basis:100%;height:0} .mapctl #mapCtaf,.mapctl #mapTer,.mapctl #mapElev,.mapctl #mapSat,.mapctl #mapChart,.mapctl #mapLead,.mapctl #mapLog,.mapctl #mapWire,.mapctl #mapCoast,.mapctl #mapFuel,.mapctl #mapRadar,.mapctl #mapMeas,.mapctl #mapRange,.mapctl #mapWx,.mapctl #mapSide{font-size:11px;flex:1 1 0;min-width:58px;padding:6px 3px 5px;flex-direction:column;gap:3px;justify-content:center}   /* the layer row: icon over label */
+.mapctl .brk{flex-basis:100%;height:0} .mapctl #mapCtaf,.mapctl #mapTer,.mapctl #mapElev,.mapctl #mapSat,.mapctl #mapChart,.mapctl #mapLead,.mapctl #mapLog,.mapctl #mapWire,.mapctl #mapCoast,.mapctl #mapHems,.mapctl #mapFuel,.mapctl #mapRadar,.mapctl #mapMeas,.mapctl #mapRange,.mapctl #mapWx,.mapctl #mapSide{font-size:11px;flex:1 1 0;min-width:58px;padding:6px 3px 5px;flex-direction:column;gap:3px;justify-content:center}   /* the layer row: icon over label */
 .ctafleg{font:600 11px var(--f-mono);color:var(--ink)}
 .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;opacity:.85}
 .mapctl #mapRng{min-width:52px;text-align:center}
@@ -780,6 +780,7 @@ body.fsm.fsm-tab #fsSheet{left:var(--tabW,300px)}
         <button class="btn" id="mapChart" aria-pressed="false" title="VTC/VNC chart underlay (import the Airservices PDFs once below)">Charts</button>
         <button class="btn" id="mapLead" aria-pressed="true" title="Lead line: 10 NM ahead of your arrow, a cross line every NM">Lead</button>
         <button class="btn" id="mapWire" aria-pressed="false" title="Power lines: Geoscience Australia transmission lines (66 kV and up; local distribution lines are not included)">Wires</button>
+        <!--NZHEMS-->
         <button class="btn" id="mapFuel" aria-pressed="false" title="Fuel: aerodromes where ERSA lists fuel. J = Jet A1, A = AVGAS (or unleaded AVGAS), M = MOGAS. From the ERSA's handling services; check the FAC entry, hours and payment before you rely on it">Fuel</button>
         <button class="btn" id="mapCoast" aria-pressed="false" title="Coastline: Geoscience Australia 1:100,000 coast and islands (CC BY 4.0), the same data as coast legs. Stored on the device, so it works offline">Coast</button>
         <button class="btn" id="mapRadar" aria-pressed="false" title="Rain radar from RainViewer, the latest image (10-minute steps, online only)">Radar</button>
@@ -1285,7 +1286,7 @@ window.__SIZES={"data.json": 2142137, "data-next.json": 2164105, "urban.json": 1
     try{ const x = urb ? JSON.parse(urb) : []; window.__DATA.urb = Array.isArray(x) ? x : x.urb||[]; window.__DATA.sal = Array.isArray(x) ? [] : x.sal||[]; }catch(e){ window.__DATA.urb=[]; window.__DATA.sal=[]; }
     window.__DATA.meta.eff=pick[0]; window.__DATA.meta.next=S.find(s=>s[0]>pick[0])||null;
     step('a','App code'); msg.textContent='Starting…';
-    const s=document.createElement('script'); s.src='app.js?v=86946eb94b';
+    const s=document.createElement('script'); s.src='app.js?v=118aa8b29c';
     s.onload=()=>done('a');
     s.onerror=()=>fail('a','Could not load the app code (app.js). Open the app once with signal so it can be stored for offline use.');
     document.body.appendChild(s);

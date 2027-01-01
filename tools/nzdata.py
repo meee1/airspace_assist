@@ -18,6 +18,7 @@ Airspace rows are the app's: [class, name, lo, loKind, hi, hiKind, freq, poly, e
   FIS areas -> FIA (extra.fn = the chart's note); extra.call, .int (minutes between reports), .tm [from, to] ft, .ht / .lt (limit in words)
 Nothing is made up: an area without a frequency in the file has none here.
 
+tools/nzhems.json (from tools/nzhems.py: ENR 3.4, IFR rescue helicopter routes) goes in as 'hr'.
 tools/nzaip.json (from tools/nzaip.py: the AIP New Zealand and NZANR PDFs) is laid over that by official(), and wins: tower,
 approach, ground, ATIS, AWIB and flight service frequencies (GEN 3.7), FIS areas (GEN 3.4), right-hand circuits (NZANR Part 93), and
 the register's own limits, boundaries, calls, reporting intervals, authorities and hours (NZANR Part 71). OurAirports is left only
@@ -269,7 +270,7 @@ def main():
     urb = urban(d); dt = time.strptime(eff, '%d %B %Y'); cyc = time.strftime('%d %b %Y', dt).upper()
     os.makedirs(OUT, exist_ok=True); w = lambda n, v: (open(os.path.join(OUT, n), 'w').write(json.dumps(v, ensure_ascii=False, separators=(',', ':'))), print(n, os.path.getsize(os.path.join(OUT, n)) // 1024, 'KB'))
     w('data.json', {'built': time.strftime('%Y-%m-%d'), 'meta': {'nz': cyc, 'airspace': 'CAA NZ', 'aip': J['eff'][-1], 'oa': time.strftime('%Y-%m-%d', time.gmtime(os.path.getmtime(os.path.join(d, 'airports.csv'))))},
-                    'ap': ap, 'sec': [], 'bnd': {}, 'asp': asp, 'vw': [], 'na': [], 'iw': [], 'sua': {'areas': sua, 'ra': {}}, 'fisBad': J['bad'], 'var': var})
+                    'ap': ap, 'sec': [], 'bnd': {}, 'asp': asp, 'vw': [], 'na': [], 'iw': [], 'sua': {'areas': sua, 'ra': {}}, 'fisBad': J['bad'], 'hr': json.load(open(os.path.join(HERE, 'nzhems.json'))), 'var': var})
     w('urban.json', {'urb': urb, 'sal': places(d, urb)})
     w('powerlines.json', {'src': 'Transpower New Zealand, Transmission Lines (CC BY 4.0)', 'got': time.strftime('%Y-%m-%d'), 'l': lines(d)})
     rings = [{'r': r} for f in json.load(open(os.path.join(d, 'coast.json'))) for r in (f.get('geometry') or {}).get('rings', []) if len(r) > 3 and area(r) > 0 and all(165 < p[0] < 180 for p in r)]

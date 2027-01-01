@@ -105,7 +105,7 @@ function aspAt(la,lo){ return aspNear(la,lo).filter(x=>inAsp(x,la,lo)); }
 function limFt(v,kind,gnd,bcta){ if(kind==='AGL') return v+gnd; if(kind==='BCTA') return bcta; if(kind==='NOTAM') return v==null?(bcta==null?99999:0):v; return v==null?0:v; }   // a NOTAM lower limit on R/D areas is treated as SFC (see airStack)
 function limTxt(ft){ if(ft<=0) return 'SFC'; if(ft>=60000) return 'UNL'; return ft>=(NZ?15000:11000)? 'FL'+String(Math.round(ft/100)).padStart(3,'0') : 'A'+String(Math.round(ft/100)).padStart(3,'0'); }
 const ucfirst=s=>titleCase(s||'');
-const APP_BUILT=1798749268784;
+const APP_BUILT=1798830996410;
 /* Geoid: Android (and the W3C spec) give GPS altitude above the WGS84 ellipsoid; SRTM terrain and AIP limits are above
    the EGM96 geoid (~MSL). N = geoid minus ellipsoid, from a 0.25 deg EGM96 grid for 8-46S 104-170E (tools/geoid.py):
    +2 m at YBRS, +62 m at Cairns, -32 m at Perth. iOS reports sea-level altitude already, so it isn't corrected there. */
@@ -1536,7 +1536,7 @@ function renderFP(h,varE){
 // airspace whose boundary follows a shoreline the DAH only names ("then along SY Darling Harbour"): traced from OpenStreetMap by
 // tools/shore.py (5 Dec 2026); shown with that source wherever the area is listed
 const SHORE_NOTE=x=>x&&x.x&&x.x.sh? ' <span class="tag w" title="The DAH gives two points and “then along SY Darling Harbour”; the shoreline between them is from OpenStreetMap (ODbL). Check the VTC.">shoreline: OpenStreetMap</span>' : '';
-const XLAB=['TWR','GND','SMC','DEL','APP','DEP','UNICOM','AFIS','ACC','TFC','PRM','FINAL','COORD','APRON','RANGE','BASE'];
+const XLAB=['FIS','TWR','GND','SMC','DEL','APP','DEP','UNICOM','AFIS','ACC','TFC','PRM','FINAL','COORD','APRON','RANGE','BASE'];
 function renderCtl(a,tp,open,ts,id='sCtl'){ // controlled aerodrome: the other frequencies in one row under CTAF/AREA
   const box=$(id); if(!a){ box.hidden=true; box.innerHTML=''; return; } const X=(a.x||[]).filter(x=>/^(TWR|GND|SMC|DEL|APP|DEP)$/.test(x[0]));
   if(!X.some(x=>x[0]==='TWR'||x[0]==='APP')){ box.hidden=true; box.innerHTML=''; return; }
@@ -2281,7 +2281,7 @@ let FS_TAB=fsTab();   // tablet landscape (a 10" Android tab can be ~850 CSS px 
 function fsMove(el,to){ if(!el) return; if(!FS.marks.has(el)){ const m=document.createComment('fs'); el.before(m); FS.marks.set(el,m); } if(el.parentNode!==to) to.append(el); }
 function fsBack(el){ if(!el) return; const m=FS.marks.get(el); if(m){ m.replaceWith(el); FS.marks.delete(el); } }
 const FS_HUD_R=['gpsTile','sAltBox','sHdgBox','sGsBox','sClsBox'], FS_HUD_L=['sCtafBox','sAreaBox','gCtafBox','gAreaBox','sNav'], FS_HUD_A=['sOut','sTraffic','sWires','sMbz','sClrReq','sInbound','sClr','sInSua','sNxCls','sAhead','sLastRow','sFuel','sSar','sChk','sStt'], FS_HUD_T=['sTapeA'], FS_HUD=FS_HUD_L.concat(FS_HUD_R,FS_HUD_A,FS_HUD_T);
-const FS_LAY=['mapCtaf','mapTer','mapElev','mapSat','mapChart','mapWire','mapCoast','mapFuel','mapRadar','mapLead','mapRange','mapMeas','mapLog','mapWx','mapSide'];
+const FS_LAY=['mapCtaf','mapTer','mapElev','mapSat','mapChart','mapWire','mapCoast',...(NZ?['mapHems']:[]),'mapFuel','mapRadar','mapLead','mapRange','mapMeas','mapLog','mapWx','mapSide'];
 const FS_TABS=[['Aerodrome','adCard'],['Radio calls','calls'],['Flight plan','fpBox'],['Go to','goBox'],['Legend','fsLayers'],['Traffic','ntSet'],['Nearby','fsNear'],['More','moreCtl']];
 const FS_NEAR=document.querySelector('.wrap>.sec-h'); if(FS_NEAR) FS_NEAR.id='fsNear';
 function fsSecs(){ return [$('effBanner'),$('adCard'),$('colA'),$('ntSet'),FS_NEAR,$('list'),$('moreCtl'),$('foot')].filter(Boolean); }
@@ -2943,6 +2943,27 @@ function coastDec(n){ let d=COAST.dec.get(n); if(d) return d;   // n = 'S38E144'
       COAST.dec.set(n,{full,coarse}); if(COAST.on) render(); })
     .catch(e=>{ COAST.dec.delete(n); COAST.err=e.message; COAST.errT=Date.now(); });
   return 'loading'; }
+/* ---------- rescue helicopter routes (New Zealand, 1 Jan 2027): AIP NZ ENR 3.4, DATA.hr from tools/nzhems.py. IFR routes, mostly for approved rescue
+   operators: shown so a VFR pilot knows where those helicopters may be. They are never points to fly to: not in the search, MAP.hits or plans. ---------- */
+const HEMS={on:NZ&&ls.get('mapHems',false)};
+const hemsAlt=l=>l[3]? 'min '+[].concat(l[3]).map(v=>v.toLocaleString('en-AU')).join(' / ')+' ft' : 'altitude: see chart';
+function hemsNear(la,lo,nm){ const H=NZ&&DATA.hr; if(!H) return [];
+  return H.l.map(l=>{ const a=H.w[l[0]], b=H.w[l[1]]; return {l,d:segDist(a[0],a[1],b[0],b[1],la,lo)[0]}; }).filter(q=>q.d<=nm).sort((p,q)=>p.d-q.d); }
+function drawHems(g,P,C,W,Hh){ const H=DATA.hr; if(!HEMS.on||!H) return; const col=cssv('--hems'); HEMS.cap='';
+  if(MAP.range>80){ HEMS.cap='Rescue routes: zoom in to 80 NM or less'; return; }
+  const pt={}; for(const n in H.w) pt[n]=P(H.w[n][0],H.w[n][1]); const L=[];
+  for(const l of H.l){ const a=pt[l[0]], b=pt[l[1]]; if(Math.max(a[0],b[0])<0||Math.min(a[0],b[0])>W||Math.max(a[1],b[1])<0||Math.min(a[1],b[1])>Hh) continue; L.push([l,a,b]); }
+  if(!L.length) return; g.save(); g.lineCap='butt';
+  for(const pass of [0,1]){ g.beginPath(); for(const [,a,b] of L){ g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); } g.setLineDash(pass?[9,4,2,4]:[]); g.strokeStyle=pass?col:C.bg; g.globalAlpha=pass?.95:.7; g.lineWidth=pass?2:4.5; g.stroke(); }
+  g.setLineDash([]); g.globalAlpha=1;
+  if(MAP.range<=40){ g.font='600 9.5px "IBM Plex Mono", monospace'; g.textAlign='center'; g.textBaseline='middle';
+    for(const [l,a,b] of L){ const t=(l[2]||'IFR')+' '+hemsAlt(l); let t0=0, t1=1; const dx=b[0]-a[0], dy=b[1]-a[1];   /* the part on screen */
+      for(const [p,q] of [[-dx,a[0]-8],[dx,W-8-a[0]],[-dy,a[1]-8],[dy,Hh-8-a[1]]]){ if(!p){ if(q<0) t1=-1; continue; } const k=q/p; if(p<0) t0=Math.max(t0,k); else t1=Math.min(t1,k); }
+      if((t1-t0)*Math.hypot(dx,dy)<g.measureText(t).width+14) continue; const m=(t0+t1)/2; let an=Math.atan2(dy,dx); if(an>Math.PI/2) an-=Math.PI; if(an<-Math.PI/2) an+=Math.PI;
+      g.save(); g.translate(a[0]+dx*m,a[1]+dy*m); g.rotate(an); g.lineWidth=3.5; g.strokeStyle=C.bg; g.strokeText(t,0,-8); g.fillStyle=col; g.fillText(t,0,-8); g.restore(); } }
+  g.restore(); HEMS.cap='Rescue IFR routes: awareness only'; }
+function hemsCap(g,Hh){ if(!HEMS.on||!HEMS.cap) return; g.save(); g.font='600 11px "IBM Plex Sans", sans-serif'; const w=g.measureText(HEMS.cap).width; g.fillStyle=cssv('--bg'); g.fillRect(7,Hh-68,w+10,18); g.fillStyle=cssv('--hems'); g.textAlign='left'; g.textBaseline='middle'; g.fillText(HEMS.cap,12,Hh-58.5); g.restore(); }   /* over the scale bar, drawn last */
+if(NZ){ const b=$('mapHems'); b.setAttribute('aria-pressed',HEMS.on); b.onclick=()=>{ HEMS.on=!HEMS.on; ls.set('mapHems',HEMS.on); b.setAttribute('aria-pressed',HEMS.on); render(); }; }
 function drawCoast(g,P,C,W,Hh,inv,sc){ if(!COAST.on) return;
   if(MAP.range>160){ g.font='600 11px "IBM Plex Mono", monospace'; g.fillStyle=cssv('--dim'); g.textAlign='left'; g.fillText('Coast: zoom in to 160 NM or less',8,Hh-8); return; }
   if(!COAST.idx){ if(!COAST.ixP) COAST.ixP=coastIndex().then(()=>{ COAST.ixP=null; render(); },e=>{ COAST.err=e.message; COAST.errT=Date.now(); setTimeout(()=>COAST.ixP=null,30e3); });
@@ -3655,7 +3676,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
   pfMark('terrain');
   drawRadar(g,W,Hh,P,invPx,cosl,sc); pfMark('radar');
   drawWires(g,P,C,W,Hh,la,lo,reach,cosl,sc); pfMark('power lines');
-  drawCoast(g,P,C,W,Hh,invPx,sc); pfMark('coastline');
+  drawCoast(g,P,C,W,Hh,invPx,sc); pfMark('coastline'); if(NZ){ drawHems(g,P,C,W,Hh); pfMark('rescue routes'); }
   // CTAF layer (drawCtaf: cached picture of the merged 10 NM areas per frequency)
   let ctafAt=[];
   if(MAP.ctaf && MAP.range>80) $('ctafLeg').innerHTML='<span>CTAF areas show at 80 NM and closer</span>';   // hundreds of aerodromes: too slow to draw further out
@@ -4022,7 +4043,7 @@ function drawMap0(la,lo,h,pick,AS,altFt){
     g.fillStyle=C.bg; g.globalAlpha=.92; g.fillRect(W/2-tw/2-9,Hh-34,tw+18,24); g.globalAlpha=1; g.strokeStyle=C.acc; g.lineWidth=1.5; g.strokeRect(W/2-tw/2-9,Hh-34,tw+18,24); g.fillStyle=C.acc; g.textAlign='center'; g.fillText(t,W/2,Hh-17); g.restore(); }
   if(MAP.traffic&&MAP.trWarn) MAP.trWarn();
   if(MAP.traffic&&MAP.trBox) MAP.trBox();   // selected traffic details, on top
-  scaleBar(g,W,Hh,sc,C);
+  scaleBar(g,W,Hh,sc,C); if(NZ) hemsCap(g,Hh);
   // north pointer
   g.save(); g.translate(W-18,18); g.rotate(-rot*R); g.fillStyle=C.ink; g.font='700 11px "Barlow Condensed", sans-serif'; g.textAlign='center';
   g.beginPath(); g.moveTo(0,-11); g.lineTo(4,-3); g.lineTo(-4,-3); g.closePath(); g.fill(); g.fillText('N',0,8); g.restore();
@@ -6515,6 +6536,7 @@ const ICO={
   lead:'<path d="M12 21V4M7.5 8.5 12 3.5l4.5 5"/><path d="M8.5 17h7M9.5 13h5"/>',
   wire:'<path d="M12 2 7 22M12 2l5 20M5 7h14M6.8 12h10.4M8.5 12l7 5.5M15.5 12l-7 5.5"/><path d="M5 7v2.5M19 7v2.5"/>',
   fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+  hems:'<path d="M4 5h16M12 5v4"/><path d="M5 14a7 5 0 0 1 14 0c0 2-2 3-5 3h-4c-3 0-5-1-5-3Z"/><path d="M8 21h9M12 11.5v4M10 13.5h4"/>',
   coast:'<path d="M3 2.5c2.5 2 1 4.5 3.5 6.5s4.5.5 5 4-2 5.5 0 8.5"/><path d="M14 8.5c1.6-1.2 3.2-1.2 4.8 0s2.2 1 3 .5M14 13c1.6-1.2 3.2-1.2 4.8 0s2.2 1 3 .5M14.5 17.5c1.6-1.2 3.2-1.2 4.8 0s1.7 1 2.5.5"/>',
   radar:'<path d="M7 15.5h10a3.6 3.6 0 0 0 .4-7.2A5.5 5.5 0 0 0 6.7 9.6 3 3 0 0 0 7 15.5Z"/><path d="M8.5 18.5 7.6 21M12.5 18.5l-.9 2.5M16.5 18.5l-.9 2.5"/>',
   meas:'<circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M6.6 17.4 17.4 6.6" stroke-dasharray="2.4 2.2"/><path d="M14 17h7M17.5 15v4"/>',
@@ -6531,7 +6553,7 @@ const ICO={
 };
 function icoBtn(id,k,label){ const b=$(id); if(!b) return; b.classList.add('icob'); b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="il"></span>`; b.querySelector('.il').textContent=label; }
 function icoLbl(id,t){ const s=$(id)&&$(id).querySelector('.il'); if(s){ if(s.textContent!==t) s.textContent=t; } else if($(id)) $(id).textContent=t; }
-for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapElev','elev','Elev'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],['mapFuel','fuel','Fuel'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapTimers','timer','Timers'],['mapCl','clist','Checklists'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
+for(const [id,k,l] of [['mapCtaf','ctaf','CTAF'],['mapTer','ter','Terrain'],['mapElev','elev','Elev'],['mapSat','sat','Sat'],['mapChart','chart','Charts'],['mapLead','lead','Lead'],['mapWire','wire','Wires'],['mapCoast','coast','Coast'],...(NZ?[['mapHems','hems','Rescue']]:[]),['mapFuel','fuel','Fuel'],['mapRadar','radar','Radar'],['mapMeas','meas','Measure'],['mapRange','range','Range'],['mapLog','log','Log'],['mapWx','wx','Wx'],['mapSide','side','Side'],['mapTraffic','trf','Traffic'],['mapUp','up','Track up'],['mapHome','home','Centre'],['mapTimers','timer','Timers'],['mapCl','clist','Checklists'],['mapLayers','layers','Layers']]) icoBtn(id,k,l);
 // full-screen map: the ten layer buttons are in a grid over the map, opened by Layers (next to the other map buttons);
 // it stays open while you switch layers and closes on a tap anywhere else
 // the grid lives at page level (fixed, above the floating tiles: inside #mapSec, z-index 5, it went under them on a narrow phone)
@@ -7151,6 +7173,7 @@ function mmShow(la,lo,focus,bare){ $('mmBtns').classList.remove('mm-pick'); MAP.
   try{ const n=DATA.ap.filter(a=>Math.abs(a.la-la)<0.06&&Math.abs(a.lo-lo)<0.08).map(a=>[distBrg(la,lo,a.la,a.lo)[0],a]).filter(q=>q[0]<=3).sort((p,q)=>p[0]-q[0])[0];
     if(n&&FDB){ const F=FDB.items[n[1].i]; $('mmFq').insertAdjacentHTML('beforeend',`<div class="mm-ob"><span><b>Fuel ${esc(n[1].i)}</b> <small>${F&&F.f.length? esc(F.f.join(', '))+(F.h24?' · H24':'') : F? 'see ERSA' : 'none listed in ERSA'}</small></span></div>`); } }catch(e){}
   try{ const L=supNear(la,lo,5); if(L.length) $('mmFq').insertAdjacentHTML('beforeend','<div class="mm-ob mm-sup">'+L.slice(0,4).map(x=>`<span><b style="color:var(--accent)">${x.k} ${x.id}</b> <small>${esc(x.subj)}</small></span>`).join('')+'</div>'); }catch(e){}
+  if(HEMS.on){ const L=hemsNear(la,lo,2); if(L.length) $('mmFq').insertAdjacentHTML('beforeend','<div class="mm-grp mm-hems"><div class="mm-h">Rescue helicopter IFR routes within 2 NM (awareness only)</div>'+L.slice(0,4).map(({l,d})=>`<span><b>${esc(l[2]||'IFR route')}</b> <small>${esc(l[0])} – ${esc(l[1])} · ${hemsAlt(l)} · ${d.toFixed(1)} NM</small></span>`).join('')+'</div>'); }
   $('mmSua').innerHTML=suaHere(la,lo);
   { const Z=sigAt(la,lo); if(Z.length){ const d=document.createElement('div'); d.className='mm-sig';
       d.innerHTML=Z.map(z=>`<details class="notams"><summary><b style="color:var(--as-q)">${esc(z.name)}</b> ${esc(sigLine(z))}</summary><div class="tx mono" style="white-space:pre-wrap">${esc(z.raw)}</div></details>`).join(''); $('mmSua').appendChild(d); } }

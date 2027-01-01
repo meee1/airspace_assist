@@ -17,6 +17,7 @@
 <tr><td>Airspace, MBZ, CFZ, GAA, transit lanes, restricted, danger and military areas, with zone frequencies, reporting intervals and contacts</td><td>CAA NZ data, checked against the NZANR Part 71 register (effective date at the foot of the app). Boundaries are simplified for the map.</td></tr>
 <tr><td>Tower, ground, approach, ATIS, AWIB and flight service frequencies</td><td>AIP New Zealand GEN 3.7. The chart or the ATIS may give another of the listed frequencies first.</td></tr>
 <tr><td>Flight information (FIS) areas and frequencies</td><td>AIP New Zealand GEN 3.4 charts, traced. The area edges are approximate.</td></tr>
+<tr><td>Rescue helicopter routes</td><td>AIP New Zealand ENR 3.4 charts</td></tr>
 <tr><td>Right-hand circuits</td><td>NZANR Part 93</td></tr>
 <tr><td>Aerodrome positions, runways and unattended aerodrome frequencies</td><td>OurAirports, <b>unofficial</b>. Tagged in the app. Check AIP NZ Vol 4 or the chart.</td></tr>
 <tr><td>Terrain</td><td>SRTM, highest point in each 15″ cell. For awareness only: no buildings, masts or wires.</td></tr>
@@ -48,6 +49,33 @@
 
 <h2>The MBZ row</h2>
 <p>It appears within 5 NM of an MBZ at your altitude and stays while you are in it. It has the frequency, limits, whether a transponder is mandatory, and a call to make. Tap it when you have made a call: it then shows the time since that call. It also shows the reporting interval published for that zone, and reminds you when it is due. To use a different time, or none, change it in Options → Voice.</p>
+
+<h2 id="rescue">Rescue helicopter routes</h2>
+<p>Layers → <b>Rescue</b> draws the helicopter routes from AIP NZ ENR 3.4 as purple dashed lines. It is off until you turn it on, and shows at 80 NM range and closer. These are instrument routes, and most are for approved rescue (HEMS) operators only. <b>They are for awareness, not for navigation</b>, so the app does not offer their points as waypoints.</p>
+<p>The AIP says these flights go at short notice and cannot be coordinated with other traffic. Keep a good lookout near a route: a helicopter may descend out of cloud. From 40 NM range each line has its designator and the minimum altitude printed on the chart. Press and hold the map to list the routes within 2 NM.</p>
+<ul>
+<li>A helicopter can be anywhere, not only on these lines. Approaches and departures at hospitals are not shown.</li>
+<li>Where two charts print different altitudes for the same leg, both are shown. Where the app could not read one, it says to see the chart.</li>
+<li>One leg is missing: north from KABUV to BEDAV, at the top of the West Coast chart. The position of BEDAV is not in ENR 3.4.</li>
+</ul>
+
+<h2 id="minima">VFR weather minima</h2>
+<p>From AIP New Zealand ENR 1.2, which summarises rule 91.301. Commercial and air transport flights have other minima as well (Parts 121, 125 and 135).</p>
+<table>
+<tr><th>Airspace</th><th>Distance from cloud</th><th>Flight visibility</th></tr>
+<tr><td>Class C and D</td><td>2 km horizontally; 1,000 ft vertically outside a control zone, 500 ft vertically within one</td><td>5 km below 10,000 ft; 8 km at or above</td></tr>
+<tr><td>Class G, above 3,000 ft or 1,000 ft above terrain, whichever is higher</td><td>2 km horizontally, 1,000 ft vertically</td><td>5 km below 10,000 ft; 8 km at or above</td></tr>
+<tr><td>Class G, at or below that height</td><td>Clear of cloud and in sight of the surface</td><td>5 km</td></tr>
+</table>
+<p><b>Helicopters in class G</b> may fly with less than 5 km visibility, at a speed that gives adequate opportunity to see other traffic or obstructions and avoid them.</p>
+<table>
+<tr><th>At an aerodrome</th><th>Ceiling</th><th>Visibility</th></tr>
+<tr><td>In a control zone, day and night</td><td>1,500 ft</td><td>5 km</td></tr>
+<tr><td>Uncontrolled, day</td><td>600 ft</td><td>1,500 m</td></tr>
+<tr><td>Uncontrolled, night</td><td>1,500 ft</td><td>8 km</td></tr>
+<tr><td>Special VFR in a control zone, day only</td><td>600 ft</td><td>1,500 m</td></tr>
+</table>
+<p><b>Special VFR</b> needs an ATC clearance, two-way radio, and staying clear of cloud. Helicopters may operate below those two figures at a speed that gives adequate opportunity to see and avoid. Ask by radio or phone 5 to 10 minutes before your entry time, and give the time you expect to reach the entry point. The minimum heights still apply.</p>
 
 <h2>Cruising levels and minimum heights</h2>
 <p>Suggested levels follow the New Zealand VFR table: magnetic track 270–089 odd thousands plus 500 ft, 090–269 even thousands plus 500 ft. Minimum heights are 1,000 ft over urban areas and 500 ft elsewhere, from terrain only.</p>
